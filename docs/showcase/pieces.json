@@ -1,11 +1,12 @@
 [
   {
     "kind": "banner",
-    "title": "One Breath",
-    "alt": "A small girl in a yellow dress stands on a dark hill and blows a dandelion. Its seeds turn into stars and stream across the violet night sky as a glowing pink and cream Milky Way.",
+    "title": "Umbrella Weather, wide",
+    "request": "A wide banner of the orca leaping over the small boat at sunset, with the woman under her umbrella. The whole leap in view, clear when small, thick brush strokes and chalk, no words. 1920 x 820.",
+    "alt": "A wide painting of an orca leaping over a small red boat at sunset, where a woman sits calmly under a green umbrella with her dog.",
     "media": "docs/media/banner.jpg",
-    "painter": "engine 0.2.0",
-    "source": "gallery/one-breath"
+    "source": "gallery/umbrella-weather-wide",
+    "painter": "engine 0.2.0"
   },
   {
     "kind": "still",
