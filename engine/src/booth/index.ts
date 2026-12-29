@@ -1,5 +1,6 @@
 // A painted photobooth: one to four pictures in, a strip of four painted ones out, each in a moment of the same painted world.
 import { highlights } from "../flipbook/aim.ts";
+import { drawTitle } from "../flipbook/title.ts";
 import { toMp4 } from "../flipbook/film.ts";
 import { MM, SIZES, writePdf } from "../flipbook/print.ts";
 import { createFinder, createRepainter } from "../repaint/index.ts";
@@ -74,7 +75,6 @@ function placing({ box, cut }: ReturnType<typeof find>, s: Sitting, spot: Spot, 
   return { x: x + dx * Math.cos(turn) - dy * Math.sin(turn), y: y + dx * Math.sin(turn) + dy * Math.cos(turn), w, h, turn, flip: spot.flip };
 }
 
-const HAND = "'Bradley Hand', 'Segoe Print', 'Chalkboard SE', 'Comic Neue', 'Comic Sans MS', cursive";
 async function mount(createStage: (o: StageOptions) => Promise<Stage>, pictures: OffscreenCanvas[][], world: World, title: string, seed: string): Promise<OffscreenCanvas[]> {
   const { width, height, picture: { width: W, height: H }, edge, step } = STRIP, stage = await createStage({ width, height, seed, paper: world.paper }), out: OffscreenCanvas[] = [];
   try {
@@ -85,8 +85,7 @@ async function mount(createStage: (o: StageOptions) => Promise<Stage>, pictures:
         const l = stage.layer({ w: W, h: H, seed: seed + "edge" + i + phase }), o = { color: "#000000" as Hex, opacity: 1, mottle: 0, variation: 0, patches: 0, pooling: 0 }; l.wash(rect(9, 9, W - 18, H - 18), { ...o, wobble: 5, rough: 0.9 }).wash(rect(20, 20, W - 40, H - 40), { ...o, wobble: 2, rough: 0.3, seed: "in" });
         const cut = l.toCanvas(), q = cut.getContext("2d")!; q.globalCompositeOperation = "source-in"; q.drawImage(pictures[i]![phase]!, 0, 0); x.drawImage(cut, edge, edge + i * step); l.dispose();
       }
-      let size = 118; do { x.font = `600 ${size}px ${HAND}`; size *= 0.94; } while (x.measureText(title).width > width - 160 && size > 20);
-      x.fillStyle = world.ink; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(title, width / 2, (4 * step + edge + height) / 2 - 24); out.push(c);
+      drawTitle(x, () => stage.layer({ w: width, h: height, seed: seed + "words" + phase }), title, { x: width / 2, y: (4 * step + edge + height) / 2 - 24, most: 88, wide: width - 170, ink: world.ink, lines: 2 }); out.push(c);
     }
   } finally { stage.dispose(); }
   return out;

@@ -235,13 +235,119 @@ function limb(spine, widths, { cap = 0.5 } = {}) {
   return { pts: [...left, ...end, ...right.reverse(), ...start], closed: !0, spine: mid, spread };
 }
 
+// engine/src/library/comic.ts
+var GLYPHS = {
+  A: [0.62, "0 1 .31 0 .62 1", ".13 .64 .5 .64"],
+  B: [0.56, "0 0 0 1", "~0 0 .42 .05 .44 .38 0 .47", "~0 .47 .54 .55 .52 .95 0 1"],
+  C: [0.6, "~.58 .16 .3 0 .02 .3 .04 .78 .32 1 .6 .84"],
+  D: [0.62, "0 0 0 1", "~0 0 .5 .1 .62 .5 .48 .92 0 1"],
+  E: [0.5, ".5 0 0 0 0 1 .5 1", "0 .48 .4 .48"],
+  F: [0.48, ".48 0 0 0 0 1", "0 .48 .38 .48"],
+  G: [0.64, "~.6 .16 .32 0 .02 .3 .05 .8 .34 1 .62 .86", ".62 .9 .62 .54 .36 .54"],
+  H: [0.6, "0 0 0 1", ".6 0 .6 1", "0 .5 .6 .5"],
+  I: [0.12, ".06 0 .06 1"],
+  J: [0.44, "~.42 0 .42 .5 .4 .86 .2 1 0 .82"],
+  K: [0.56, "0 0 0 1", ".54 0 0 .56", ".17 .42 .56 1"],
+  L: [0.46, "0 0 0 1 .46 1"],
+  M: [0.76, "0 1 .06 0 .38 .66 .7 0 .76 1"],
+  N: [0.62, "0 1 0 0 .62 1 .62 0"],
+  O: [0.66, "~.33 0 .04 .2 0 .55 .1 .9 .36 1 .62 .8 .66 .4 .56 .1 .33 0"],
+  P: [0.54, "0 1 0 0", "~0 0 .48 .06 .52 .4 0 .54"],
+  Q: [0.68, "~.33 0 .04 .2 0 .55 .1 .9 .36 1 .62 .8 .66 .4 .56 .1 .33 0", ".42 .72 .7 1.08"],
+  R: [0.58, "0 1 0 0", "~0 0 .48 .06 .5 .4 0 .52", ".2 .52 .58 1"],
+  S: [0.52, "~.5 .14 .26 0 .03 .2 .14 .42 .4 .54 .5 .78 .28 1 0 .86"],
+  T: [0.58, "0 0 .58 0", ".29 0 .29 1"],
+  U: [0.6, "~0 0 .01 .6 .1 .92 .32 1 .54 .9 .6 .6 .6 0"],
+  V: [0.6, "0 0 .3 1 .6 0"],
+  W: [0.84, "0 0 .2 1 .42 .34 .64 1 .84 0"],
+  X: [0.58, "0 0 .58 1", ".58 0 0 1"],
+  Y: [0.56, "0 0 .28 .5 .56 0", ".28 .5 .28 1"],
+  Z: [0.56, "0 0 .56 0 0 1 .56 1"],
+  0: [0.54, "~.27 0 .02 .3 .04 .8 .27 1 .5 .75 .52 .25 .27 0"],
+  1: [0.24, "0 .2 .18 0 .18 1"],
+  2: [0.5, "~.02 .22 .2 0 .46 .14 .42 .42 .02 1", ".02 1 .5 1"],
+  3: [0.5, "~.02 .1 .3 0 .46 .2 .2 .46", "~.2 .46 .52 .6 .44 .94 .2 1 0 .88"],
+  4: [0.54, ".4 1 .4 0 0 .68 .54 .68"],
+  5: [0.5, ".46 0 .06 0 .04 .42", "~.04 .42 .4 .4 .5 .7 .3 1 0 .9"],
+  6: [0.5, "~.42 0 .08 .4 .02 .8 .26 1 .5 .8 .36 .52 .04 .66"],
+  7: [0.5, "0 0 .5 0 .16 1"],
+  8: [0.5, "~.25 0 .04 .2 .25 .46 .5 .76 .25 1 0 .76 .25 .46 .46 .2 .25 0"],
+  9: [0.5, "~.48 .34 .22 .5 .02 .26 .24 0 .48 .2 .44 .7 .16 1"],
+  ".": [0.1, ".04 .97 .07 1"],
+  ",": [0.12, ".08 .93 .02 1.14"],
+  "!": [0.12, ".06 0 .06 .68", ".05 .97 .07 1"],
+  "?": [0.46, "~.02 .18 .22 0 .45 .18 .24 .46 .22 .68", ".21 .97 .23 1"],
+  "'": [0.1, ".06 0 .04 .22"],
+  '"': [0.26, ".05 0 .04 .22", ".2 0 .19 .22"],
+  "-": [0.34, "0 .55 .34 .53"],
+  ":": [0.1, ".04 .4 .06 .43", ".04 .94 .06 .97"],
+  "&": [0.6, "~.58 1 .1 .3 .24 0 .4 .2 .06 .66 .16 1 .42 .9 .58 .56"],
+  "(": [0.22, "~.2 -.05 .02 .5 .2 1.05"],
+  ")": [0.22, "~.02 -.05 .2 .5 .02 1.05"]
+}, letters = Object.keys(GLYPHS).join("");
+function lettering(text2, { x = 0, y = 0, size = 24, width = 1 / 0, align = "center", leading = 1.5, spacing = 0.2, seed = "letters", loose = 1 } = {}) {
+  let clean = String(text2).normalize("NFC").replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, "-").replace(/…/g, "...").toUpperCase(), missing = [...new Set(clean.replace(/\s/g, ""))].filter((c) => !GLYPHS[c]);
+  missing.length && bad("lettering: no hand-drawn form for " + missing.join(" ") + ". It has " + letters + ". Set other scripts as HTML or canvas text with a suitable font.");
+  let wide = (word) => [...word].reduce((s, c) => s + (GLYPHS[c][0] + spacing) * size, -spacing * size), gap = 0.62 * size, lines2 = [];
+  for (let para of clean.split(`
+`)) {
+    let line = [], used = 0;
+    for (let word of para.split(/\s+/).filter(Boolean)) {
+      let n2 = wide(word);
+      line.length && used + gap + n2 > width && (lines2.push({ line, used }), line = [], used = 0), used += (line.length ? gap : 0) + n2, line.push(word);
+    }
+    lines2.push({ line, used });
+  }
+  let w = Math.max(...lines2.map((l) => l.used)), rng = makeRng(seed + text2), strokes = [];
+  return lines2.forEach(({ line, used }, row) => {
+    let px = x + (align === "center" ? (w - used) / 2 : align === "right" ? w - used : 0);
+    for (let word of line) {
+      for (let ch of word) {
+        let [gw, ...marks] = GLYPHS[ch], dy = (rng() - 0.5) * 0.07 * size * loose, lean = (rng() - 0.5) * 0.09 * loose, grow2 = 1 + (rng() - 0.5) * 0.08 * loose;
+        for (let m of marks) {
+          let smooth = m[0] === "~", v = m.replace("~", "").split(" ").map(Number), pts = [];
+          for (let i = 0; i < v.length; i += 2) {
+            let gy = v[i + 1] * grow2, p = [px + (v[i] - (gy - 0.5) * lean) * size, y + row * size * leading + dy + gy * size];
+            pts.push(smooth ? p : [...p, 1]);
+          }
+          strokes.push(curve(pts, { steps: smooth ? 6 : 4 }));
+        }
+        px += (gw + spacing) * size;
+      }
+      px += gap - spacing * size;
+    }
+  }), { strokes, w, h: size + (lines2.length - 1) * size * leading, lines: lines2.length };
+}
+
+// engine/src/flipbook/title.ts
+var HAND = "'Bradley Hand', 'Segoe Print', 'Chalkboard SE', 'Comic Neue', 'Comic Sans MS', cursive", plain = (text2) => text2.normalize("NFC").replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, "-").replace(/…/g, "...").toUpperCase();
+function drawTitle(ctx, layer, text2, o) {
+  if ([...plain(text2).replace(/\s/g, "")].some((c) => !letters.includes(c))) {
+    let size2 = o.most * 1.5;
+    do
+      ctx.font = `600 ${size2}px ${HAND}`, size2 *= 0.94;
+    while (ctx.measureText(text2).width > o.wide && size2 > 8);
+    ctx.fillStyle = o.ink, ctx.textAlign = "center", ctx.textBaseline = "middle", ctx.fillText(text2, o.x, o.y);
+    return;
+  }
+  let seed = o.seed ?? "title", most = lettering(text2, { size: 1, seed }).w, size = Math.min(o.most, o.wide / most), width = 1 / 0;
+  if (o.lines === 2 && size < o.most * 0.7) for (let s = o.most * 0.8; s > size; s *= 0.96) {
+    let m2 = lettering(text2, { size: s, width: o.wide, seed });
+    if (m2.lines <= 2 && m2.w <= o.wide) {
+      size = s, width = o.wide;
+      break;
+    }
+  }
+  let m = lettering(text2, { size, width, seed }), l = layer();
+  l.stroke(lettering(text2, { x: o.x - m.w / 2, y: o.y - m.h / 2, size, width: width === 1 / 0 ? width : m.w + 1, seed }).strokes, { color: o.ink, width: size * 0.15, tooth: 0.3, wobble: size * 0.012, taper: 0.2, seed: "words" }), ctx.drawImage(l.toCanvas(), 0, 0), l.dispose();
+}
+
 // engine/src/flipbook/leaf.ts
 var LEAF = { width: 105, height: 74.25, strip: 14, rim: 5 }, ART = { w: LEAF.width - LEAF.strip - LEAF.rim, h: LEAF.height - 2 * LEAF.rim }, PICTURE = ART.w / ART.h;
 function planLeaf(long = 1016, bound = "left") {
   let k = long / ART.w, px = (mm) => Math.round(mm * k), width = px(LEAF.width), height = px(LEAF.height), h = px(ART.h), a = px(LEAF.strip), b = px(LEAF.rim);
   return bound === "top" ? { bound, width: height, height: width, art: { x: b, y: a, w: h, h: long } } : { bound, width, height, art: { x: a, y: b, w: long, h } };
 }
-var HAND = "'Bradley Hand', 'Segoe Print', 'Chalkboard SE', 'Comic Neue', 'Comic Sans MS', cursive";
 function createLeafMaker(stage, plan) {
   let { art } = plan, du = Math.min(art.w, art.h) / 1e3, stock = new OffscreenCanvas(plan.width, plan.height), ink = "#0d4b8c";
   stage.render(), stock.getContext("2d").drawImage(stage.canvas, 0, 0, plan.width, plan.height);
@@ -256,13 +362,7 @@ function createLeafMaker(stage, plan) {
   }, trim = (cut2, i) => {
     let c = cut2.getContext("2d");
     return c.globalCompositeOperation = "destination-in", c.drawImage(edges[Math.floor(i / 2) % 4], 0, 0), cut2;
-  }, write = (ctx, text2, y, most, wide) => {
-    let size = most;
-    do
-      ctx.font = `600 ${size}px ${HAND}`, size *= 0.94;
-    while (ctx.measureText(text2).width > wide && size > 14 * du);
-    ctx.textAlign = "center", ctx.textBaseline = "middle", ctx.fillText(text2, art.w / 2, y);
-  }, label = (y, h, seed) => {
+  }, write = (ctx, text2, y, most, wide, lines2 = 1) => drawTitle(ctx, () => stage.layer({ w: art.w, h: art.h, seed: "words" }), text2, { x: art.w / 2, y, most, wide, ink, lines: lines2 }), label = (y, h, seed) => {
     let l = stage.layer({ w: art.w, h: art.h, seed }), x0 = art.w * 0.11, x1 = art.w * 0.89, shape = blob([[x0, y + h * 0.12], [art.w * 0.4, y - h * 0.04], [x1, y + h * 0.06], [x1 + 14 * du, y + h * 0.9], [art.w * 0.55, y + h * 1.04], [x0 - 12 * du, y + h * 0.92]]);
     l.wash(shape, { color: ["#ffecd0", "#fff6e6"], opacity: 1, rough: 0.5, wobble: 5 * du }).contour(shape, { color: ink, width: 6 * du });
     let c = l.toCanvas();
@@ -272,11 +372,11 @@ function createLeafMaker(stage, plan) {
     finish: (painting, i) => bind(trim(painting.toCanvas(), i)),
     cover(title, picture) {
       let cut2 = new OffscreenCanvas(art.w, art.h), ctx = cut2.getContext("2d");
-      return ctx.drawImage(picture, art.x, art.y, art.w, art.h, 0, 0, art.w, art.h), ctx.drawImage(label(art.h * 0.66, art.h * 0.22, "cover"), 0, 0), ctx.fillStyle = ink, write(ctx, title, art.h * 0.772, 120 * du, art.w * 0.7), bind(trim(cut2, 0));
+      return ctx.drawImage(picture, art.x, art.y, art.w, art.h, 0, 0, art.w, art.h), ctx.drawImage(label(art.h * 0.66, art.h * 0.22, "cover"), 0, 0), write(ctx, title, art.h * 0.772, 84 * du, art.w * 0.68, 2), bind(trim(cut2, 0));
     },
     ending() {
       let cut2 = new OffscreenCanvas(art.w, art.h), ctx = cut2.getContext("2d");
-      return ctx.drawImage(label(art.h * 0.36, art.h * 0.28, "ending"), 0, 0), ctx.fillStyle = ink, write(ctx, "The end", art.h * 0.5, 130 * du, art.w * 0.6), bind(cut2);
+      return ctx.drawImage(label(art.h * 0.36, art.h * 0.28, "ending"), 0, 0), write(ctx, "The end", art.h * 0.5, 92 * du, art.w * 0.6), bind(cut2);
     }
   };
 }
@@ -290,7 +390,7 @@ function layOut({ count, width, height, paper, bound = "left" }) {
     return i < count ? i : -1;
   }, art: { x: (top ? rim : strip) + (roomW - aw) / 2, y: rim + (roomH - ah) / 2, w: aw, h: ah } };
 }
-var plain = (s) => s.replace(/[^\x20-\x7e]/g, "?").replace(/[\\()]/g, "\\$&"), utf16 = (s) => "<FEFF" + Array.from({ length: s.length }, (_, i) => s.charCodeAt(i).toString(16).padStart(4, "0")).join("").toUpperCase() + ">", n = (v) => v.toFixed(3).replace(/\.?0+$/, ""), say = (x, y, size, text2, font = "F") => `BT /${font} ${size} Tf ${n(x)} ${n(y)} Td (${plain(text2)}) Tj ET
+var plain2 = (s) => s.replace(/[^\x20-\x7e]/g, "?").replace(/[\\()]/g, "\\$&"), utf16 = (s) => "<FEFF" + Array.from({ length: s.length }, (_, i) => s.charCodeAt(i).toString(16).padStart(4, "0")).join("").toUpperCase() + ">", n = (v) => v.toFixed(3).replace(/\.?0+$/, ""), say = (x, y, size, text2, font = "F") => `BT /${font} ${size} Tf ${n(x)} ${n(y)} Td (${plain2(text2)}) Tj ET
 `;
 function guide({ paper, sheets, cols, rows }, count) {
   let top = cols === 4, [pw, ph] = [Math.min(...paper), Math.max(...paper)], edge = top ? "top" : "left", x = 25 * MM, y = ph - 30 * MM, out = `0.05 0.29 0.55 rg ${say(x, y, 26, "Make your flipbook", "B")}0.2 g `, steps = [
@@ -1088,7 +1188,7 @@ function findFaces(light, w, h, least = 28, sure = 12) {
 
 // engine/src/repaint/figure.ts
 var STEP = 3, logit = (v) => Math.log(clamp(v, 0.02, 0.98) / (1 - clamp(v, 0.02, 0.98)));
-function figure(p, use, colours, count, flow, seen, was, spots) {
+function figure(p, use, colours, count, flow, seen, was, spots, changed = null, old = null) {
   let { w, h } = p, W = Math.ceil(w / STEP), H2 = Math.ceil(h / STEP), n2 = W * H2, bin = new Uint8Array(w * h), small = new Uint8Array(n2);
   for (let i = 0; i < bin.length; i++) bin[i] = nearest(colours, count, p.L[i], p.a[i], p.b[i]);
   let from = (x, y) => Math.min(h - 1, y * STEP + 1) * w + Math.min(w - 1, x * STEP + 1), rim = new Float32Array(count), all = new Float32Array(count), cx = new Float32Array(count), cy = new Float32Array(count), far = new Float32Array(count), band = Math.max(2, Math.round(Math.min(W, H2) * 0.05)), edge = 0;
@@ -1122,15 +1222,15 @@ function figure(p, use, colours, count, flow, seen, was, spots) {
         let k = kin(b, c);
         x += f[c] * k, y += g[c] * k;
       }
-      return smoothstep(0.45, 0.7, x / (x + y));
+      return smoothstep(0.28, 0.55, x / (x + y));
     });
   }) : [], prior = new Float32Array(n2);
   for (let y = 0, i = 0; y < H2; y++) for (let x = 0; x < W; x++, i++) {
     let j2 = from(x, y), mid = 1 - smoothstep(0.2, 0.75, Math.hypot((x / W - 0.5) * 1.1, y / H2 - 0.52)), s = seen ? seen[j2] : tell[small[i]] * (0.45 + 0.55 * mid);
-    flow && (s = Math.max(s, 0.85 * smoothstep(seen ? 1.6 : 0.7, seen ? 4 : 2.6, Math.hypot(flow.u[j2] - us, flow.v[j2] - vs)) * (seen ? smoothstep(0.55, 0.85, tell[small[i]]) : 1))), was && (s = seen ? s + (was[j2] - s) * (flow && Math.hypot(flow.u[j2] - us, flow.v[j2] - vs) < 0.8 ? 0.58 : 0.35) : 0.35 * s + 0.65 * was[j2]);
+    flow && (s = Math.max(s, 0.85 * smoothstep(seen ? 1.6 : 0.7, seen ? 4 : 2.6, Math.hypot(flow.u[j2] - us, flow.v[j2] - vs)) * (seen ? smoothstep(0.55, 0.85, tell[small[i]]) * (changed ? smoothstep(0.03, 0.08, changed[j2]) : 1) * (1 - (old?.[j2] ?? 0)) : 1))), was && (s = seen ? s + (was[j2] - s) * (changed ? lerp(0.72, 0.12, smoothstep(0.01, 0.05, changed[j2])) : 0.35) : 0.35 * s + 0.65 * was[j2]);
     for (let [k, q2] of spots.entries()) {
       let r = Math.hypot(x * STEP - q2.x, y * STEP - q2.y) / q2.size;
-      (seen ? r < 0.72 : r < 0.55) && (s = Math.max(s, q2.sure * (own[k] ? own[k][small[i]] * (1 - smoothstep(0.5, 0.72, r)) : 1)));
+      (seen ? r < 0.72 : r < 0.55) && (s = Math.max(s, q2.sure * (own[k] ? Math.max(own[k][small[i]], 1 - smoothstep(0.26, 0.34, r)) * (1 - smoothstep(0.5, 0.72, r)) : 1)));
     }
     prior[i] = use[j2] > 0.5 ? s : 0;
   }
@@ -1191,7 +1291,7 @@ function keepWhole(on, w, h) {
   let most = Math.max(0, ...parts.filter((p) => p.value).map((p) => p.at.length));
   for (let p of parts) {
     if (p.value && (p.at.length < most * 0.1 || p.at.length < n2 * 4e-3)) for (let i of p.at) on[i] = 0;
-    if (!p.value && !p.rim && p.at.length < most * (seen ? 0.02 : 0.12)) for (let i of p.at) on[i] = 1;
+    if (!p.value && !p.rim && p.at.length < most * (seen ? 0.05 : 0.12)) for (let i of p.at) on[i] = 1;
   }
 }
 
@@ -1413,8 +1513,8 @@ function mixer(colours) {
       let d = 1.1 * (c[0] - L) ** 2 + 3.2 * ((c[1] - a) ** 2 + (c[2] - b) ** 2), k2 = Math.exp(-d / 5e-3) + 1e-9 / (1e-4 + d);
       l += c[0] * k2, A += c[1] * k2, B += c[2] * k2, n2 += k2;
     }
-    let C = Math.hypot(a, b), most = 0.09 + 0.1 * (1 - Math.exp(-Math.max(0, C - 0.09) / 0.08)), k = C > 0.09 ? most / C : 1.12, dark = 1 - smoothstep(0.12, 0.42, L), t = skin ? 0 : pull, plain2 = 0.07 + 0.925 * L;
-    return labHex(lerp(plain2, lerp(l / n2, plain2, 0.45), t), lerp(a * k, A / n2, t), lerp(b * k - 0.018 * dark, B / n2, t));
+    let C = Math.hypot(a, b), most = 0.09 + 0.1 * (1 - Math.exp(-Math.max(0, C - 0.09) / 0.08)), k = C > 0.09 ? most / C : 1.12, dark = 1 - smoothstep(0.12, 0.42, L), t = skin ? 0 : pull, plain3 = 0.07 + 0.925 * L;
+    return labHex(lerp(plain3, lerp(l / n2, plain3, 0.45), t), lerp(a * k, A / n2, t), lerp(b * k - 0.018 * dark, B / n2, t));
   };
 }
 function createRepainter(stage, options) {
@@ -1467,7 +1567,7 @@ function createRepainter(stage, options) {
       }
     kept = kept.filter((f) => f.left > 0);
     let add = (f, left) => {
-      let same = kept.find((o) => Math.hypot(o.x - f.x, o.y - f.y) < (o.size + f.size) * 0.3);
+      let same = kept.find((o) => !(f.score >= 99 && o.score >= 99) && Math.hypot(o.x - f.x, o.y - f.y) < (o.size + f.size) * 0.3);
       same ? Object.assign(same, { x: lerp(same.x, f.x, 0.6), y: lerp(same.y, f.y, 0.6), size: lerp(same.size, f.size, 0.5), left: Math.max(same.left, left) }) : kept.push({ ...f, left });
     };
     for (let f of findFaces(light2, w, h, Math.round(Math.min(w, h) * 0.06), 3)) (f.score > 5 || kept.some((o) => Math.hypot(o.x - f.x, o.y - f.y) < o.size * 0.5)) && add(f, 8);
@@ -1571,7 +1671,7 @@ function createRepainter(stage, options) {
     if (was && flow) for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) flow.miss[i] < 0.06 && (old[i] = was[at2(x - flow.u[i] + 0.5, y - flow.v[i] + 0.5)]);
     for (let q2 = 0; q2 < o.count; q2++) {
       let L = pots[q2 * 3], a = pots[q2 * 3 + 1], b = pots[q2 * 3 + 2];
-      for (let i = 0; i < one.length; i++) one[i] = Math.min(0.05, (seen.L[i] - L) ** 2 + 5 * ((p.a[i] - a) ** 2 + (p.b[i] - b) ** 2)) - (old[i] === q2 ? 22e-4 : 0);
+      for (let i = 0; i < one.length; i++) one[i] = Math.min(0.05, (seen.L[i] - L) ** 2 + (o.told ? 5 : 11) * ((p.a[i] - a) ** 2 + (p.b[i] - b) ** 2)) - (old[i] === q2 ? 22e-4 : 0);
       let s = blur(one, w, h, o.settle);
       for (let i = 0; i < s.length; i++) s[i] < cost[i] && (cost[i] = s[i], next[i] = q2);
     }
@@ -1745,6 +1845,32 @@ function createRepainter(stage, options) {
     let tone = (L) => toHex(L, mixes[1] * 0.8, mixes[2] * 0.8);
     deep.length && layer.stroke(deep, { color: tone(0.24), width: 7 * du, tooth: 0.9, pressure: 0.6, taper: 0.8, wobble: 3 * du, opacity: 0.8, seed: "deep" }), pale.length && layer.stroke(pale, { color: tone(0.82), width: 8 * du, tooth: 1, pressure: 0.6, taper: 0.8, wobble: 3 * du, opacity: 0.9, seed: "pale" });
   }
+  function bars(p) {
+    let s = Math.min(w, h), found = [], clear = blur(body, w, h, 3);
+    for (let up of [!0, !1]) {
+      let r = Math.max(1, Math.round(s * 9e-3)), d = Math.max(3, Math.round(s * 0.02)), c = blur(p.L, w, h, r), g = { angle: new Float32Array(w * h), sure: new Float32Array(w * h), edge: new Float32Array(w * h), gx: new Float32Array(w * h), gy: new Float32Array(w * h) }, weight = Float32Array.from(clear, (v) => v > 0.05 ? 0 : 1);
+      for (let y = d; y < h - d; y++) for (let x = d; x < w - d; x++) {
+        let i = y * w + x, m = 2 * c[i], k2 = up ? -1 : 1, xx = (c[i - d] + c[i + d] - m) * k2, yy = (c[i - d * w] + c[i + d * w] - m) * k2, xy = (c[i + d * w + d] + c[i - d * w - d] - c[i + d * w - d] - c[i - d * w + d]) * k2 / 4, half2 = Math.hypot((xx - yy) / 2, xy), most = (xx + yy) / 2 + half2, other = (xx + yy) / 2 - half2;
+        if (most < 0.02 || Math.abs(other) > most * 0.6) continue;
+        let across = 0.5 * Math.atan2(2 * xy, xx - yy);
+        g.edge[i] = most, g.angle[i] = across + Math.PI / 2, g.gx[i] = Math.cos(across), g.gy[i] = Math.sin(across);
+      }
+      for (let l of lines(g, w, h, 0.1, 0.04, Math.round(s * 0.16), weight)) {
+        let a = l.pts[0], b = l.pts[l.pts.length - 1], long = 0;
+        for (let q2 = 8; q2 < l.pts.length; q2 += 8) long += Math.hypot(l.pts[q2][0] - l.pts[q2 - 8][0], l.pts[q2][1] - l.pts[q2 - 8][1]);
+        let chord = Math.hypot(a[0] - b[0], a[1] - b[1]);
+        chord > s * 0.2 && chord > long * 0.9 && found.push({ pts: l.pts, strength: l.strength, up });
+      }
+    }
+    found.sort((a, b) => b.strength * b.pts.length - a.strength * a.pts.length);
+    for (let [n2, l] of found.slice(0, 9).entries()) {
+      let A = 0, B = 0;
+      for (let [x, y] of l.pts)
+        A += p.a[at2(x, y)], B += p.b[at2(x, y)];
+      let L = blur1(p.L, l.pts), c = toHex(clamp(L + (l.up ? 0.16 : -0.14), 0.12, 0.9), A / l.pts.length, B / l.pts.length), line2 = { closed: !1, pts: ease(l.pts, 14, 10, !1).map(([x, y]) => [x * k, y * k]) };
+      line2.pts.length < 3 || layer.stroke(line2, { color: c, width: 21 * du, tooth: 0.8, pressure: 0.8, taper: 0.35, wobble: 3 * du, opacity: 0.85, seed: "bar" + n2 });
+    }
+  }
   let blur1 = (c, pts) => pts.reduce((s, [x, y]) => s + c[at2(x, y)], 0) / pts.length;
   return {
     paint(frame, { mask, fresh, keep, figure: told, ground = !0 } = {}) {
@@ -1755,24 +1881,25 @@ function createRepainter(stage, options) {
         for (let m of back2.miss) miss += m;
         miss / back2.miss.length > 0.084 ? reset() : flow = back2;
       }
+      let last = before, changed = flow && last ? blur(seen.map((v, i) => Math.abs(v - last[i])), w, h, 2) : null;
       before = seen, light && brighten(picture, use), grade(picture);
-      let plain2 = calm(picture, 3), was = body, moved = null;
+      let plain3 = calm(picture, 3), was = body, moved = null;
       if (was && flow) {
         moved = new Float32Array(w * h);
         for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) moved[i] = was[at2(x - flow.u[i] + 0.5, y - flow.v[i] + 0.5)];
       }
-      mixes = mixColours(plain2, use, MIXES, mixes), attend(picture.L, flow, keep, frame);
+      mixes = mixColours(plain3, use, MIXES, mixes), attend(picture.L, flow, keep, frame);
       let seeds = kept.flatMap((f) => f.score >= 99 ? [{ ...f, sure: 0.97 }] : told ? [] : [{ ...f, size: f.size * 1.3, sure: 0.95 }, { x: f.x, y: f.y + f.size * 1.5, size: f.size * 2.2, sure: 0.75 }]);
-      body = figure(plain2, use, mixes, MIXES, flow, told ? drape(told, frame) : null, moved, seeds), focus = body, spots(picture, flow);
-      for (let p of [plain2, picture])
+      body = figure(plain3, use, mixes, MIXES, flow, told ? drape(told, frame) : null, moved, seeds, changed, was), focus = body, spots(picture, flow);
+      for (let p of [plain3, picture])
         warm(p, body), part(p, body);
       layer.clear();
-      let s = Math.min(w, h), back = behind(plain2, body), field = calm(calm(back, Math.round(s * 0.024)), Math.round(s * 0.03)), shape = between(plain2, calm(picture, 1), near);
+      let s = Math.min(w, h), back = behind(plain3, body), field = calm(calm(back, Math.round(s * 0.024)), Math.round(s * 0.03)), shape = between(plain3, calm(picture, 1), near);
       ground && shapes(field, (i) => use[i] > 0.5, flow, earth, { count: GROUND, settle: Math.round(s * 0.03), least: 0.035, calm: 0.035, tone: 1, told: null, over: 7, soft: 20, name: "ground" });
       let view2 = between(field, shape, body.map((v) => v > 0.5 ? 1 : 0)), looks = { ground: soften(field, 4), figure: soften(calm(shape, 6), 2), near: shape, all: view2 }, broad = grain(soften(field, 6), Math.round(s * 0.04), 4e-3), g = grain(shape, 3), run = (c, i) => {
         track(c, i, looks[c.where], c.where === "ground" || c.stick ? broad : g, use, flow), c.stick || landed(c, looks[c.where]), lay(c, i);
       };
-      ground && run(coats[0], 0), ground && hints(back, grain(soften(calm(back, 5), 2), 3));
+      ground && run(coats[0], 0), ground && bars(plain3), ground && hints(back, grain(soften(calm(back, 5), 2), 3));
       let inside = body;
       return shapes(between(calm(shape, Math.round(s * 8e-3)), shape, near), (i) => inside[i] > 0.5 && use[i] > 0.5, flow, form, { count: FIGURE, settle: 2, least: 9e-4, calm: 0.012, tone: 0.85, told: near, over: 1, soft: 0, name: "figure" }), coats.forEach((c, i) => {
         i && run(c, i);

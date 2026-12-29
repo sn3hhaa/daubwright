@@ -118,7 +118,7 @@ export function createRepainter(stage: Pick<Stage, "layer">, options: RepaintOpt
   function attend(light: Float32Array, flow: Flow | null, keep: PaintOptions["keep"], frame: Pixels): void {
     for (const f of kept) { f.left--; if (flow) { const u = sample(flow.u, w, h, f.x, f.y), v = sample(flow.v, w, h, f.x, f.y); f.x += u; f.y += v; } }
     kept = kept.filter((f) => f.left > 0);
-    const add = (f: Face, left: number) => { const same = kept.find((o) => Math.hypot(o.x - f.x, o.y - f.y) < (o.size + f.size) * 0.3); if (same) Object.assign(same, { x: lerp(same.x, f.x, 0.6), y: lerp(same.y, f.y, 0.6), size: lerp(same.size, f.size, 0.5), left: Math.max(same.left, left) }); else kept.push({ ...f, left }); };
+    const add = (f: Face, left: number) => { const same = kept.find((o) => !(f.score >= 99 && o.score >= 99) && Math.hypot(o.x - f.x, o.y - f.y) < (o.size + f.size) * 0.3); if (same) Object.assign(same, { x: lerp(same.x, f.x, 0.6), y: lerp(same.y, f.y, 0.6), size: lerp(same.size, f.size, 0.5), left: Math.max(same.left, left) }); else kept.push({ ...f, left }); };
     for (const f of findFaces(light, w, h, Math.round(Math.min(w, h) * 0.06), 3)) if (f.score > 5 || kept.some((o) => Math.hypot(o.x - f.x, o.y - f.y) < o.size * 0.5)) add(f, 8);
     const c = cover(frame.width, frame.height, w / h);
     for (const q of keep ?? []) add({ x: ((q.x * frame.width - c.x) / c.w) * w, y: ((q.y * frame.height - c.y) / c.h) * h, size: ((q.size * frame.height) / c.h) * h, score: 99 }, q.frames ?? 1e9);
@@ -177,7 +177,7 @@ export function createRepainter(stage: Pick<Stage, "layer">, options: RepaintOpt
     if (was && flow) for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) if (flow.miss[i]! < 0.06) old[i] = was[at(x - flow.u[i]! + 0.5, y - flow.v[i]! + 0.5)]!;
     for (let q = 0; q < o.count; q++) {
       const L = pots[q * 3]!, a = pots[q * 3 + 1]!, b = pots[q * 3 + 2]!;
-      for (let i = 0; i < one.length; i++) one[i] = Math.min(0.05, (seen.L[i]! - L) ** 2 + 5 * ((p.a[i]! - a) ** 2 + (p.b[i]! - b) ** 2)) - (old[i] === q ? 0.0022 : 0);
+      for (let i = 0; i < one.length; i++) one[i] = Math.min(0.05, (seen.L[i]! - L) ** 2 + (o.told ? 5 : 11) * ((p.a[i]! - a) ** 2 + (p.b[i]! - b) ** 2)) - (old[i] === q ? 0.0022 : 0);
       const s = blur(one, w, h, o.settle); for (let i = 0; i < s.length; i++) if (s[i]! < cost[i]!) { cost[i] = s[i]!; next[i] = q; }
     }
     for (let i = 0; i < next.length; i++) if (!use[i]) next[i] = 255;
@@ -302,6 +302,23 @@ export function createRepainter(stage: Pick<Stage, "layer">, options: RepaintOpt
     if (deep.length) layer.stroke(deep, { color: tone(0.24), width: 7 * du, tooth: 0.9, pressure: 0.6, taper: 0.8, wobble: 3 * du, opacity: 0.8, seed: "deep" });
     if (pale.length) layer.stroke(pale, { color: tone(0.82), width: 8 * du, tooth: 1, pressure: 0.6, taper: 0.8, wobble: 3 * du, opacity: 0.9, seed: "pale" });
   }
+  /** Long pale bars against the dark, or dark ones against the pale: rails, posts, branches. Each gets one or two loose dry strokes. */
+  function bars(p: Picture): void {
+    const s = Math.min(w, h), found: { pts: Pt[]; strength: number; up: boolean }[] = [], clear = blur(body!, w, h, 3);
+    for (const up of [true, false]) {
+      const r = Math.max(1, Math.round(s * 0.009)), d = Math.max(3, Math.round(s * 0.02)), c = blur(p.L, w, h, r), g: Grain = { angle: new Float32Array(w * h), sure: new Float32Array(w * h), edge: new Float32Array(w * h), gx: new Float32Array(w * h), gy: new Float32Array(w * h) }, weight = Float32Array.from(clear, (v) => (v > 0.05 ? 0 : 1));
+      for (let y = d; y < h - d; y++) for (let x = d; x < w - d; x++) {
+        const i = y * w + x, m = 2 * c[i]!, k = up ? -1 : 1, xx = (c[i - d]! + c[i + d]! - m) * k, yy = (c[i - d * w]! + c[i + d * w]! - m) * k, xy = ((c[i + d * w + d]! + c[i - d * w - d]! - c[i + d * w - d]! - c[i - d * w + d]!) * k) / 4, half = Math.hypot((xx - yy) / 2, xy), most = (xx + yy) / 2 + half, other = (xx + yy) / 2 - half;
+        if (most < 0.02 || Math.abs(other) > most * 0.6) continue; const across = 0.5 * Math.atan2(2 * xy, xx - yy); g.edge[i] = most; g.angle[i] = across + Math.PI / 2; g.gx[i] = Math.cos(across); g.gy[i] = Math.sin(across);
+      }
+      for (const l of lines(g, w, h, 0.1, 0.04, Math.round(s * 0.16), weight)) { const a = l.pts[0]!, b = l.pts[l.pts.length - 1]!; let long = 0; for (let q = 8; q < l.pts.length; q += 8) long += Math.hypot(l.pts[q]![0] - l.pts[q - 8]![0], l.pts[q]![1] - l.pts[q - 8]![1]); const chord = Math.hypot(a[0] - b[0], a[1] - b[1]); if (chord > s * 0.2 && chord > long * 0.9) found.push({ pts: l.pts, strength: l.strength, up }); }
+    }
+    found.sort((a, b) => b.strength * b.pts.length - a.strength * a.pts.length);
+    for (const [n, l] of found.slice(0, 9).entries()) {
+      let A = 0, B = 0; for (const [x, y] of l.pts) { A += p.a[at(x, y)]!; B += p.b[at(x, y)]!; } const L = blur1(p.L, l.pts), c = toHex(clamp(L + (l.up ? 0.16 : -0.14), 0.12, 0.9), A / l.pts.length, B / l.pts.length), line = { closed: false, pts: ease(l.pts, 14, 10, false).map(([x, y]) => [x * k, y * k] as const) }; if (line.pts.length < 3) continue;
+      layer.stroke(line, { color: c, width: 21 * du, tooth: 0.8, pressure: 0.8, taper: 0.35, wobble: 3 * du, opacity: 0.85, seed: "bar" + n });
+    }
+  }
   const blur1 = (c: Float32Array, pts: readonly Pt[]) => pts.reduce((s, [x, y]) => s + c[at(x, y)]!, 0) / pts.length;
 
   return {
@@ -314,7 +331,7 @@ export function createRepainter(stage: Pick<Stage, "layer">, options: RepaintOpt
       const bare = blur(picture.L, w, h, 1), mean = bare.reduce((t, v) => t + v, 0) / bare.length, spread = Math.sqrt(bare.reduce((t, v) => t + (v - mean) ** 2, 0) / bare.length) + 0.02, seen = bare.map((v) => 0.5 + ((v - mean) * 0.2) / spread);
       let flow: Flow | null = null;
       if (before) { const back = follow(before, seen, w, h); let miss = 0; for (const m of back.miss) miss += m; if (miss / back.miss.length > 0.084) reset(); else flow = back; }
-      before = seen;
+      const last = before, changed = flow && last ? blur(seen.map((v, i) => Math.abs(v - last[i]!)), w, h, 2) : null; before = seen;
       if (light) brighten(picture, use);
       grade(picture);
       const plain = calm(picture, 3), was = body; let moved: Float32Array | null = null;
@@ -323,13 +340,13 @@ export function createRepainter(stage: Pick<Stage, "layer">, options: RepaintOpt
       attend(picture.L, flow, keep, frame);
       // A face has a person under it.
       const seeds = kept.flatMap((f) => (f.score >= 99 ? [{ ...f, sure: 0.97 }] : told ? [] : [{ ...f, size: f.size * 1.3, sure: 0.95 }, { x: f.x, y: f.y + f.size * 1.5, size: f.size * 2.2, sure: 0.75 }]));
-      body = figure(plain, use, mixes, MIXES, flow, told ? drape(told, frame) : null, moved, seeds); focus = body;
+      body = figure(plain, use, mixes, MIXES, flow, told ? drape(told, frame) : null, moved, seeds, changed, was); focus = body;
       spots(picture, flow); for (const p of [plain, picture]) { warm(p, body); part(p, body); }
       layer.clear();
       const s = Math.min(w, h), back = behind(plain, body), field = calm(calm(back, Math.round(s * 0.024)), Math.round(s * 0.03)), shape = between(plain, calm(picture, 1), near);
       if (ground) shapes(field, (i) => use[i]! > 0.5, flow, earth, { count: GROUND, settle: Math.round(s * 0.03), least: 0.035, calm: 0.035, tone: 1, told: null, over: 7, soft: 20, name: "ground" });
       const view = between(field, shape, body.map((v) => (v > 0.5 ? 1 : 0))), looks: Record<Where, Picture> = { ground: soften(field, 4), figure: soften(calm(shape, 6), 2), near: shape, all: view }, broad = grain(soften(field, 6), Math.round(s * 0.04), 0.004), g = grain(shape, 3), run = (c: (typeof coats)[number], i: number) => { track(c, i, looks[c.where], c.where === "ground" || c.stick ? broad : g, use, flow); if (!c.stick) landed(c, looks[c.where]); lay(c, i); };
-      if (ground) run(coats[0]!, 0); if (ground) hints(back, grain(soften(calm(back, 5), 2), 3));
+      if (ground) run(coats[0]!, 0); if (ground) bars(plain); if (ground) hints(back, grain(soften(calm(back, 5), 2), 3));
       const inside = body; shapes(between(calm(shape, Math.round(s * 0.008)), shape, near), (i) => inside[i]! > 0.5 && use[i]! > 0.5, flow, form, { count: FIGURE, settle: 2, least: 0.0009, calm: 0.012, tone: 0.85, told: near, over: 1, soft: 0, name: "figure" });
       coats.forEach((c, i) => { if (i) run(c, i); });
       outlines(shape, grain(soften(shape, 1), 1), body, flow);

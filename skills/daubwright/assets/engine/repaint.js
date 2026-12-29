@@ -379,7 +379,7 @@ function findFaces(light, w, h, least = 28, sure = 12) {
 
 // engine/src/repaint/figure.ts
 var STEP = 3, logit = (v) => Math.log(clamp(v, 0.02, 0.98) / (1 - clamp(v, 0.02, 0.98)));
-function figure(p, use, colours, count, flow, seen, was, spots) {
+function figure(p, use, colours, count, flow, seen, was, spots, changed = null, old = null) {
   let { w, h } = p, W = Math.ceil(w / STEP), H = Math.ceil(h / STEP), n = W * H, bin = new Uint8Array(w * h), small = new Uint8Array(n);
   for (let i = 0; i < bin.length; i++) bin[i] = nearest(colours, count, p.L[i], p.a[i], p.b[i]);
   let from = (x, y) => Math.min(h - 1, y * STEP + 1) * w + Math.min(w - 1, x * STEP + 1), rim = new Float32Array(count), all = new Float32Array(count), cx = new Float32Array(count), cy = new Float32Array(count), far = new Float32Array(count), band = Math.max(2, Math.round(Math.min(W, H) * 0.05)), edge = 0;
@@ -413,15 +413,15 @@ function figure(p, use, colours, count, flow, seen, was, spots) {
         let k = kin(b, c);
         x += f[c] * k, y += g[c] * k;
       }
-      return smoothstep(0.45, 0.7, x / (x + y));
+      return smoothstep(0.28, 0.55, x / (x + y));
     });
   }) : [], prior = new Float32Array(n);
   for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) {
     let j = from(x, y), mid = 1 - smoothstep(0.2, 0.75, Math.hypot((x / W - 0.5) * 1.1, y / H - 0.52)), s = seen ? seen[j] : tell[small[i]] * (0.45 + 0.55 * mid);
-    flow && (s = Math.max(s, 0.85 * smoothstep(seen ? 1.6 : 0.7, seen ? 4 : 2.6, Math.hypot(flow.u[j] - us, flow.v[j] - vs)) * (seen ? smoothstep(0.55, 0.85, tell[small[i]]) : 1))), was && (s = seen ? s + (was[j] - s) * (flow && Math.hypot(flow.u[j] - us, flow.v[j] - vs) < 0.8 ? 0.58 : 0.35) : 0.35 * s + 0.65 * was[j]);
+    flow && (s = Math.max(s, 0.85 * smoothstep(seen ? 1.6 : 0.7, seen ? 4 : 2.6, Math.hypot(flow.u[j] - us, flow.v[j] - vs)) * (seen ? smoothstep(0.55, 0.85, tell[small[i]]) * (changed ? smoothstep(0.03, 0.08, changed[j]) : 1) * (1 - (old?.[j] ?? 0)) : 1))), was && (s = seen ? s + (was[j] - s) * (changed ? lerp(0.72, 0.12, smoothstep(0.01, 0.05, changed[j])) : 0.35) : 0.35 * s + 0.65 * was[j]);
     for (let [k, q] of spots.entries()) {
       let r = Math.hypot(x * STEP - q.x, y * STEP - q.y) / q.size;
-      (seen ? r < 0.72 : r < 0.55) && (s = Math.max(s, q.sure * (own[k] ? own[k][small[i]] * (1 - smoothstep(0.5, 0.72, r)) : 1)));
+      (seen ? r < 0.72 : r < 0.55) && (s = Math.max(s, q.sure * (own[k] ? Math.max(own[k][small[i]], 1 - smoothstep(0.26, 0.34, r)) * (1 - smoothstep(0.5, 0.72, r)) : 1)));
     }
     prior[i] = use[j] > 0.5 ? s : 0;
   }
@@ -482,7 +482,7 @@ function keepWhole(on, w, h) {
   let most = Math.max(0, ...parts.filter((p) => p.value).map((p) => p.at.length));
   for (let p of parts) {
     if (p.value && (p.at.length < most * 0.1 || p.at.length < n * 4e-3)) for (let i of p.at) on[i] = 0;
-    if (!p.value && !p.rim && p.at.length < most * (seen ? 0.02 : 0.12)) for (let i of p.at) on[i] = 1;
+    if (!p.value && !p.rim && p.at.length < most * (seen ? 0.05 : 0.12)) for (let i of p.at) on[i] = 1;
   }
 }
 
@@ -758,7 +758,7 @@ function createRepainter(stage, options) {
       }
     kept = kept.filter((f) => f.left > 0);
     let add = (f, left) => {
-      let same = kept.find((o) => Math.hypot(o.x - f.x, o.y - f.y) < (o.size + f.size) * 0.3);
+      let same = kept.find((o) => !(f.score >= 99 && o.score >= 99) && Math.hypot(o.x - f.x, o.y - f.y) < (o.size + f.size) * 0.3);
       same ? Object.assign(same, { x: lerp(same.x, f.x, 0.6), y: lerp(same.y, f.y, 0.6), size: lerp(same.size, f.size, 0.5), left: Math.max(same.left, left) }) : kept.push({ ...f, left });
     };
     for (let f of findFaces(light2, w, h, Math.round(Math.min(w, h) * 0.06), 3)) (f.score > 5 || kept.some((o) => Math.hypot(o.x - f.x, o.y - f.y) < o.size * 0.5)) && add(f, 8);
@@ -862,7 +862,7 @@ function createRepainter(stage, options) {
     if (was && flow) for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) flow.miss[i] < 0.06 && (old[i] = was[at(x - flow.u[i] + 0.5, y - flow.v[i] + 0.5)]);
     for (let q = 0; q < o.count; q++) {
       let L = pots[q * 3], a = pots[q * 3 + 1], b = pots[q * 3 + 2];
-      for (let i = 0; i < one.length; i++) one[i] = Math.min(0.05, (seen.L[i] - L) ** 2 + 5 * ((p.a[i] - a) ** 2 + (p.b[i] - b) ** 2)) - (old[i] === q ? 22e-4 : 0);
+      for (let i = 0; i < one.length; i++) one[i] = Math.min(0.05, (seen.L[i] - L) ** 2 + (o.told ? 5 : 11) * ((p.a[i] - a) ** 2 + (p.b[i] - b) ** 2)) - (old[i] === q ? 22e-4 : 0);
       let s = blur(one, w, h, o.settle);
       for (let i = 0; i < s.length; i++) s[i] < cost[i] && (cost[i] = s[i], next[i] = q);
     }
@@ -1036,6 +1036,32 @@ function createRepainter(stage, options) {
     let tone = (L) => toHex(L, mixes[1] * 0.8, mixes[2] * 0.8);
     deep.length && layer.stroke(deep, { color: tone(0.24), width: 7 * du, tooth: 0.9, pressure: 0.6, taper: 0.8, wobble: 3 * du, opacity: 0.8, seed: "deep" }), pale.length && layer.stroke(pale, { color: tone(0.82), width: 8 * du, tooth: 1, pressure: 0.6, taper: 0.8, wobble: 3 * du, opacity: 0.9, seed: "pale" });
   }
+  function bars(p) {
+    let s = Math.min(w, h), found = [], clear = blur(body, w, h, 3);
+    for (let up of [!0, !1]) {
+      let r = Math.max(1, Math.round(s * 9e-3)), d = Math.max(3, Math.round(s * 0.02)), c = blur(p.L, w, h, r), g = { angle: new Float32Array(w * h), sure: new Float32Array(w * h), edge: new Float32Array(w * h), gx: new Float32Array(w * h), gy: new Float32Array(w * h) }, weight = Float32Array.from(clear, (v) => v > 0.05 ? 0 : 1);
+      for (let y = d; y < h - d; y++) for (let x = d; x < w - d; x++) {
+        let i = y * w + x, m = 2 * c[i], k2 = up ? -1 : 1, xx = (c[i - d] + c[i + d] - m) * k2, yy = (c[i - d * w] + c[i + d * w] - m) * k2, xy = (c[i + d * w + d] + c[i - d * w - d] - c[i + d * w - d] - c[i - d * w + d]) * k2 / 4, half2 = Math.hypot((xx - yy) / 2, xy), most = (xx + yy) / 2 + half2, other = (xx + yy) / 2 - half2;
+        if (most < 0.02 || Math.abs(other) > most * 0.6) continue;
+        let across = 0.5 * Math.atan2(2 * xy, xx - yy);
+        g.edge[i] = most, g.angle[i] = across + Math.PI / 2, g.gx[i] = Math.cos(across), g.gy[i] = Math.sin(across);
+      }
+      for (let l of lines(g, w, h, 0.1, 0.04, Math.round(s * 0.16), weight)) {
+        let a = l.pts[0], b = l.pts[l.pts.length - 1], long = 0;
+        for (let q = 8; q < l.pts.length; q += 8) long += Math.hypot(l.pts[q][0] - l.pts[q - 8][0], l.pts[q][1] - l.pts[q - 8][1]);
+        let chord = Math.hypot(a[0] - b[0], a[1] - b[1]);
+        chord > s * 0.2 && chord > long * 0.9 && found.push({ pts: l.pts, strength: l.strength, up });
+      }
+    }
+    found.sort((a, b) => b.strength * b.pts.length - a.strength * a.pts.length);
+    for (let [n, l] of found.slice(0, 9).entries()) {
+      let A = 0, B = 0;
+      for (let [x, y] of l.pts)
+        A += p.a[at(x, y)], B += p.b[at(x, y)];
+      let L = blur1(p.L, l.pts), c = toHex(clamp(L + (l.up ? 0.16 : -0.14), 0.12, 0.9), A / l.pts.length, B / l.pts.length), line2 = { closed: !1, pts: ease(l.pts, 14, 10, !1).map(([x, y]) => [x * k, y * k]) };
+      line2.pts.length < 3 || layer.stroke(line2, { color: c, width: 21 * du, tooth: 0.8, pressure: 0.8, taper: 0.35, wobble: 3 * du, opacity: 0.85, seed: "bar" + n });
+    }
+  }
   let blur1 = (c, pts) => pts.reduce((s, [x, y]) => s + c[at(x, y)], 0) / pts.length;
   return {
     paint(frame, { mask, fresh, keep, figure: told, ground = !0 } = {}) {
@@ -1046,6 +1072,7 @@ function createRepainter(stage, options) {
         for (let m of back2.miss) miss += m;
         miss / back2.miss.length > 0.084 ? reset() : flow = back2;
       }
+      let last = before, changed = flow && last ? blur(seen.map((v, i) => Math.abs(v - last[i])), w, h, 2) : null;
       before = seen, light && brighten(picture, use), grade(picture);
       let plain = calm(picture, 3), was = body, moved = null;
       if (was && flow) {
@@ -1054,7 +1081,7 @@ function createRepainter(stage, options) {
       }
       mixes = mixColours(plain, use, MIXES, mixes), attend(picture.L, flow, keep, frame);
       let seeds = kept.flatMap((f) => f.score >= 99 ? [{ ...f, sure: 0.97 }] : told ? [] : [{ ...f, size: f.size * 1.3, sure: 0.95 }, { x: f.x, y: f.y + f.size * 1.5, size: f.size * 2.2, sure: 0.75 }]);
-      body = figure(plain, use, mixes, MIXES, flow, told ? drape(told, frame) : null, moved, seeds), focus = body, spots(picture, flow);
+      body = figure(plain, use, mixes, MIXES, flow, told ? drape(told, frame) : null, moved, seeds, changed, was), focus = body, spots(picture, flow);
       for (let p of [plain, picture])
         warm(p, body), part(p, body);
       layer.clear();
@@ -1063,7 +1090,7 @@ function createRepainter(stage, options) {
       let view = between(field, shape, body.map((v) => v > 0.5 ? 1 : 0)), looks = { ground: soften(field, 4), figure: soften(calm(shape, 6), 2), near: shape, all: view }, broad = grain(soften(field, 6), Math.round(s * 0.04), 4e-3), g = grain(shape, 3), run = (c, i) => {
         track(c, i, looks[c.where], c.where === "ground" || c.stick ? broad : g, use, flow), c.stick || landed(c, looks[c.where]), lay(c, i);
       };
-      ground && run(coats[0], 0), ground && hints(back, grain(soften(calm(back, 5), 2), 3));
+      ground && run(coats[0], 0), ground && bars(plain), ground && hints(back, grain(soften(calm(back, 5), 2), 3));
       let inside = body;
       return shapes(between(calm(shape, Math.round(s * 8e-3)), shape, near), (i) => inside[i] > 0.5 && use[i] > 0.5, flow, form, { count: FIGURE, settle: 2, least: 9e-4, calm: 0.012, tone: 0.85, told: near, over: 1, soft: 0, name: "figure" }), coats.forEach((c, i) => {
         i && run(c, i);
