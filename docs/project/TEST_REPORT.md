@@ -1,6 +1,6 @@
 # Test report
 
-2026-12-30, Skill 0.2.1. Run from a fresh clone of the commit before this page was last edited; only this page changed afterwards.
+2026-12-30, Skill 0.2.1. Run from a fresh clone of the commit before this page was last edited. Afterwards only this page changed and new gallery pictures were merged in from `main`.
 
 Machine: Ubuntu 24.04, x86-64, 2 processors, no graphics card. Chrome, FFmpeg 6.1.1.
 
@@ -8,14 +8,16 @@ Machine: Ubuntu 24.04, x86-64, 2 processors, no graphics card. Chrome, FFmpeg 6.
 
 | what | result |
 |---|---|
-| Node.js 24.22.3, `npm test` | @N24@ |
-| Node.js 22.24.0, the same tests | @N22@ |
-| `npm run test:visual` | @VIS@ |
+| Node.js 24.22.3, `npm test` | 113 tests: 112 passed, 0 failed, 1 skipped |
+| Node.js 22.24.0, the same tests | 113 tests: 112 passed, 0 failed, 1 skipped |
+| `npm run test:visual` | 71 passed, 0 failed |
 | `npm run typecheck`, `npm run validate`, `skills-ref` validator | clean |
 | `npm run build` | changes no committed file |
 
 - **Skipped:** animal poses in the Node tests; they need a browser and are covered in the browser tests.
 - **Fixed in 0.2.1:** the browser test that shows a real video to the exact picture used to fail now and then. There were two faults, both real: the video reader could take the old picture just after a seek, and an export could draw its first frame before the picture had arrived. After the fixes the test passed 40 times out of 40.
+
+- **Changed limit:** the browser test that drops a film on the flipbook page now waits up to six minutes for the painting. It takes about a minute and a half here on its own, before and after 0.2.1, but passed the old two-minute limit when the machine was busy.
 
 ## Install
 
@@ -43,7 +45,7 @@ Each agent got a clean install and one plain sentence with no style words.
 
 What the third round found wrong, and what was done: grey-olive stains on pale paint and patches like stubble on faces (fixed in `hand.js`; the pictures were painted again and looked at), a time limit reached without saying how to raise it, and advice about outlines that contradicted itself for landscapes (both corrected). Still open: some results are tidier than the examples, foliage can look like cut paper, and foam is too solid.
 
-After that round the outline was changed again: it is now a darker shade of the thing's own colour unless a program gives one. This was checked on a brown bear, the brown hedgehog, a pale figure and a black cat and a white figure at night. No fresh agent has worked with it yet.
+After that round the outline was changed again: it is now a darker shade of the thing's own colour unless a program gives one. This was checked on a brown bear, the brown hedgehog, a pale figure and a black cat and a white figure at night. No fresh agent has worked with it yet, nor with the rule to make what was asked and nothing extra.
 
 The film guidance and the film starter are new in 0.2.1. The starter's cut was checked with `--joins`; no fresh agent has made a film with them yet.
 
