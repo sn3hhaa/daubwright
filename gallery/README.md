@@ -4,7 +4,7 @@ The pictures on the [front page](../README.md) were painted by the Daubwright en
 
 | Picture | Program |
 |---|---|
-| One Breath | [`one-breath`](one-breath) |
+| Umbrella Weather, wide | [`umbrella-weather-wide`](umbrella-weather-wide) |
 | Umbrella Weather | [`umbrella-weather`](umbrella-weather) |
 | Noon in the River | [`noon-in-the-river`](noon-in-the-river) |
 | Goose on Duty | [`goose-on-duty`](goose-on-duty) |

@@ -5,10 +5,6 @@ export { blob, bounds, createStage, curve, ellipse, limb, makeRng, mix, poly, re
 const list = (v) => (Array.isArray(v) ? v : [v]);
 
 export const flat = (s, shapes, color, o = {}) => { const how = { color, variation: 0.12, mottle: 0.1, patches: 0, pooling: 0, family: 0, blooms: 0, wobble: 0.5, rough: 0.06, ...o }; s.wash(shapes, how); return s.wash(shapes, how); };   // two coats, so nothing shows through
-/** An outline that shoots up into points and drops back in round valleys: spray, grass, flame. tips: [x, y] in order, base: y of the valleys. */
-export const crest = (tips, base, lean = 0) => { const p = [[tips[0][0] - 30, base, 1]]; tips.forEach(([x, y, b], i) => { p.push([x, y, 1]); const n = tips[i + 1]; if (n) p.push([(x + n[0]) / 2 + lean, b ?? base - (base - Math.max(y, n[1])) * 0.35]); }); p.push([tips.at(-1)[0] + 30, base, 1]); return blob(p); };
-export const cut = (pts) => blob(pts);
-
 /** Local coordinates along a spine: x runs 0..length along it, y is the distance to its right-hand side. */
 export function bend(spine, length) {
   const p = resample(spine, 2).pts, n = p.length - 1;
@@ -38,9 +34,9 @@ export function brush(s, shape, colors, { seed = "brush", n = 40, len = [60, 140
 /** Thin drawn line, gone over once: construction lines of a frame. */
 export const pencil = (s, lines, color, o = {}) => { s.stroke(lines, { color, width: 2.4, tooth: 0.35, wobble: 1.6, taper: 0.2, pressure: 0.85, ...o }); return s; };
 /** Paint inside one shape, in layers: a pooled coat, loaded strokes in neighbouring colours along the form, then chalk where the light falls. */
-export function model(s, h, shape, { coat, strokes, light, dark, angle = 0, n = 30, len = [70, 160], wid = [16, 36], lit, shade, seed, press = 0.6, dry = 0.25 }) {
+export function model(s, h, shape, { coat, strokes, light, dark, angle = 0, n = 30, len = [70, 160], wid = [16, 36], lit, shade, seed, press = 0.6, dry = 0.25, taper = false }) {
   s.wash(shape, { color: coat, patches: 0.6, pooling: 0.7, mottle: 1, variation: 1, family: 0.3, rough: 0.5, wobble: 2.6, angle: typeof angle === "number" ? angle : 0.2, seed: seed + "coat" });
-  if (strokes) brush(s, shape, strokes, { seed: seed + "strokes", n, len, wid, angle, jitter: 0.2, dry, opacity: 0.85 });
+  if (strokes) brush(s, shape, strokes, { seed: seed + "strokes", n, len, wid, angle, jitter: 0.2, dry, taper, opacity: 0.85 });
   if (shade) { s.wash(shade, { color: dark, soft: 16, opacity: 0.55, patches: 0, mottle: 1, within: shape, seed: seed + "shade" }); h.rub(s, shade, dark, { seed: seed + "shade chalk", press: 0.5, film: 0.1, within: shape, angle: typeof angle === "number" ? angle + 0.3 : -0.7 }); }
   if (lit) h.rub(s, lit, light, { seed: seed + "light chalk", press, film: 0.2, within: shape, angle: typeof angle === "number" ? angle : 0.1 });
   return s;

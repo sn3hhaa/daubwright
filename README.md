@@ -1,6 +1,6 @@
 <!-- showcase:banner -->
 <p align="center">
-  <img src="docs/media/banner.jpg" alt="A small girl in a yellow dress stands on a dark hill and blows a dandelion. Its seeds turn into stars and stream across the violet night sky as a glowing pink and cream Milky Way." width="100%">
+  <img src="docs/media/banner.jpg" alt="A wide painting of an orca leaping over a small red boat at sunset, where a woman sits calmly under a green umbrella with her dog." width="100%">
 </p>
 <!-- /showcase:banner -->
 
@@ -11,10 +11,10 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/image_generators-0-c9628a?style=flat-square" alt="No image generators">
-  <img src="https://img.shields.io/badge/TypeScript_%2B_GLSL-WebGL2-2e2a78?style=flat-square" alt="TypeScript, GLSL and WebGL2">
-  <img src="https://img.shields.io/badge/PNG_%C2%B7_GIF_%C2%B7_MP4-stills_to_films-6b4bab?style=flat-square" alt="PNG, GIF and MP4, from stills to films">
-  <img src="https://img.shields.io/badge/Node.js-22%2B-2e2a78?style=flat-square" alt="Node.js 22 or newer">
+  <img src="https://img.shields.io/badge/image_generators-0-d9482b?style=flat-square" alt="No image generators">
+  <img src="https://img.shields.io/badge/TypeScript_%2B_GLSL-WebGL2-14505c?style=flat-square" alt="TypeScript, GLSL and WebGL2">
+  <img src="https://img.shields.io/badge/PNG_%C2%B7_GIF_%C2%B7_MP4-stills_to_films-1f7a80?style=flat-square" alt="PNG, GIF and MP4, from stills to films">
+  <img src="https://img.shields.io/badge/Node.js-22%2B-14505c?style=flat-square" alt="Node.js 22 or newer">
   <img src="https://img.shields.io/badge/licence-Apache--2.0-c98f1e?style=flat-square" alt="Apache-2.0 licence">
 </p>
 
@@ -76,9 +76,9 @@ flowchart LR
   ASK --> AG --> EN --> LOOK --> OUT
   LOOK -->|repaint| AG
   OUT ~~~ END["&nbsp;<br/>&nbsp;<br/>&nbsp;"]
-  classDef make fill:#e8e3f6,stroke:#6b4bab,color:#231f4d
-  classDef look fill:#fae3ec,stroke:#c9628a,color:#231f4d
-  classDef out fill:#fdf0cf,stroke:#c98f1e,color:#231f4d
+  classDef make fill:#dcefee,stroke:#1f7a80,color:#12323a
+  classDef look fill:#fbe0d6,stroke:#d9482b,color:#12323a
+  classDef out fill:#fdf0cf,stroke:#c98f1e,color:#12323a
   class ASK,AG,EN make
   class LOOK look
   class OUT out

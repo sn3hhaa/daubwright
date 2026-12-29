@@ -14,7 +14,7 @@ Copy each prompt, fill in the `[brackets]` and send it to Capy. They are adapted
 
 You'll finish with a Skill that anyone can install, and a set of pieces made with it. This one was painted by Daubwright, with code:
 
-![A small girl in a yellow dress stands on a dark hill and blows a dandelion. Its seeds turn into stars and stream across the violet night sky as a glowing pink and cream Milky Way.](media/banner.jpg)
+![A wide painting of an orca leaping over a small red boat at sunset, where a woman sits calmly under a green umbrella with her dog.](media/banner.jpg)
 
 The code is at [github.com/sn3hhaa/daubwright](https://github.com/sn3hhaa/daubwright).
 
