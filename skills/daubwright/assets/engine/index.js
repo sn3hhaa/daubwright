@@ -905,14 +905,20 @@ var attachMotion = (core) => {
     loop({ seconds, fps = 12, update, once: once2 = !1, repeat = !once2, joins = [] }) {
       let frames = frameCount(seconds, fps);
       actors.use({ frames, fps, once: once2 }), start(once2 ? "film" : "loop");
-      let restore = actors.save(), home = { x: core.camera.x, y: core.camera.y, zoom: core.camera.zoom }, shown2 = -1, playing = !1, origin = null, enter = (f) => {
+      let restore = actors.save(), home = { x: core.camera.x, y: core.camera.y, zoom: core.camera.zoom }, shown2 = -1, drawing = null, playing = !1, origin = null, enter = (f) => {
         actors.at(f), update?.(timeAt(f, frames, fps)), eye.snap();
       }, seek = (frame) => {
         Number.isFinite(frame) || fail("bad-argument", "loop.seek: frame must be a number, got " + frame);
         let f = wrap(Math.floor(frame), frames);
         if (f !== shown2)
           for (f !== shown2 + 1 && (actors.at(0), restore(), Object.assign(core.camera, home), shown2 = -1); shown2 < f; ) enter(++shown2);
-        return paint(timeAt(f, frames, fps));
+        else if (drawing) return drawing;
+        let later = paint(timeAt(f, frames, fps));
+        drawing = later ? later.finally(() => {
+          drawing === mine && (drawing = null);
+        }) : null;
+        let mine = drawing;
+        return drawing ?? void 0;
       }, hook = publish({ kind: once2 ? "film" : "loop", fps, frames, joins, render: seek }), busy = !1, live = (f) => {
         let later = seek(f);
         later && (busy = !0, later.catch((error) => {
@@ -4417,6 +4423,23 @@ var COMMON2 = [12, 15, 24, 25, 30, 48, 50, 60], once = (el, good, ms, why) => ne
   }, yes = () => done(), bad2 = () => done(why), timer = setTimeout(() => done(why), ms);
   el.addEventListener(good, yes), el.addEventListener("error", bad2);
 }), CANNOT = "This browser cannot read that video. Try an MP4 (H.264), or open it in Chrome or Edge.";
+function arrived(v, t, within) {
+  if (!v.requestVideoFrameCallback) return async () => {
+  };
+  let id = 0, up = () => {
+  }, seen = !1, look2 = (_, m) => {
+    m.mediaTime <= t + 1e-3 && m.mediaTime > t - within ? (seen = !0, up()) : id = v.requestVideoFrameCallback(look2);
+  };
+  return id = v.requestVideoFrameCallback(look2), () => new Promise((ok) => {
+    if (seen) return ok();
+    let stop = setTimeout(() => {
+      v.cancelVideoFrameCallback(id), ok();
+    }, 333);
+    up = () => {
+      clearTimeout(stop), ok();
+    };
+  });
+}
 async function measureRate(v) {
   if (!v.requestVideoFrameCallback) return 30;
   let times = [];
@@ -4450,8 +4473,8 @@ async function openVideo(file, options = {}) {
       if (closed) throw new DaubwrightError("disposed", "video is closed");
       let t = Math.min(from + (n + 0.5) / fps, v.duration - 1e-3);
       if (Math.abs(v.currentTime - t) > 1e-6) {
-        let there = once(v, "seeked", 2e4, "The video stopped decoding at " + t.toFixed(2) + " s.");
-        v.currentTime = t, await there;
+        let there = once(v, "seeked", 2e4, "The video stopped decoding at " + t.toFixed(2) + " s."), drawn = arrived(v, t, 1.5 / fps);
+        v.currentTime = t, await there, await drawn();
       }
       return createImageBitmap(v, { resizeWidth: width, resizeHeight: height, resizeQuality: "medium" });
     };

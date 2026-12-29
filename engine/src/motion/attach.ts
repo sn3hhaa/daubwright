@@ -61,7 +61,7 @@ export const attachMotion: AttachMotion = (core) => {
       actors.use({ frames, fps, once });
       start(once ? "film" : "loop");
       const restore = actors.save(), home = { x: core.camera.x, y: core.camera.y, zoom: core.camera.zoom };
-      let shown = -1, playing = false, origin: number | null = null;
+      let shown = -1, drawing: Promise<void> | null = null, playing = false, origin: number | null = null;
       const enter = (f: number) => { actors.at(f); update?.(timeAt(f, frames, fps)); eye.snap(); };
       const seek = (frame: number): void | Promise<void> => {
         if (!Number.isFinite(frame)) fail("bad-argument", "loop.seek: frame must be a number, got " + frame);
@@ -70,7 +70,11 @@ export const attachMotion: AttachMotion = (core) => {
           if (f !== shown + 1) { actors.at(0); restore(); Object.assign(core.camera, home); shown = -1; }
           while (shown < f) enter(++shown);
         }
-        return paint(timeAt(f, frames, fps));
+        else if (drawing) return drawing;   // the same frame, still waiting for its picture
+        const later = paint(timeAt(f, frames, fps));
+        drawing = later ? later.finally(() => { if (drawing === mine) drawing = null; }) : null;
+        const mine = drawing;
+        return drawing ?? undefined;
       };
       const hook = publish({ kind: once ? "film" : "loop", fps, frames, joins, render: seek });
       let busy = false;

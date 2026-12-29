@@ -20,6 +20,10 @@ Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic V
 - Pale areas take less dark mottling, so cream, sand and white no longer look stained. Faces have `plain: true`, and arms and hands use it, so skin stays even.
 - A capture that runs out of time says how to give it more.
 
+### Fixed
+
+- Video: the reader could take the old picture just after a seek, and an export could draw its first frame before the picture had arrived.
+
 ## 0.2.0, 2026-12-29
 
 ### Added

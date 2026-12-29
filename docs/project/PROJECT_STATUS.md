@@ -1,21 +1,21 @@
 # Project status
 
-As of 2026-12-29, Skill 0.2.0, unreleased.
+As of 2026-12-30, Skill 0.2.1. Released: what is on `main` is what `npx skills add sn3hhaa/daubwright` installs.
 
 | part | state |
 |---|---|
 | Skill: guidance, starters, scripts, examples | working, on the engine |
 | Engine: painting, motion, films, games, 3D | working, with the final chalk and paint brushes |
-| The look from a plain request | the brushes and default hand are approved; a new test with fresh agents is still to come |
+| The look from a plain request | passed with five agents outside the project; light and colour now vary, see the test report |
 | Tests | see the [test report](TEST_REPORT.md) |
 | Documents and tutorials | written; what was run is in the test report |
 | Gallery | four pieces |
-| Tagged release | none |
+| Tagged release | none yet; installs follow `main` |
 
 ## Known weaknesses
 
-- In the first plain-request test on the engine, five fresh agents each made a painted picture, but the car, the cook and the comic came out too tidy. The default hand was loosened afterwards. The test has not been repeated yet.
-- Ground close to the camera in 3D looks smooth. Hands and small faces are simple.
+- Results of plain requests can still be a little tidy, with fewer rough chalk marks than the examples. Hands are plain mittens, and a bent arm in a sleeve sometimes needs drawing by hand.
+- Ground close to the camera in 3D looks smooth. Small faces are simple.
 - Only Linux has been tested, with Chrome, and only with Claude agents.
 
 Next steps are in the [roadmap](../../ROADMAP.md); single tasks are in the [ledger](TASK_LEDGER.md).
