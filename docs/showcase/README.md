@@ -2,7 +2,7 @@
 
 The front page shows one wide banner and pictures in rows of three, all made by following the Skill. The rest belong in the [gallery](../../gallery/README.md). To swap a picture, change its entry in `pieces.json` and run the script again. `README.md` needs no editing by hand.
 
-1. Keep the program that made it in the repository, for example in `gallery/night-tram/`.
+1. Keep the program that made it in the repository, for example in `gallery/pictures/night-tram/`. The files a section shares, such as its brushes, sit beside its pieces.
 2. Save a picture or GIF in `docs/media/`, 8 MB or less, or point to one already in `gallery/`. About 1200 px wide suits a still; 640 px and a few seconds suit a GIF.
 3. Put video files in a [GitHub release](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository) or on a video site, never in the repository. Nothing for the front page goes in `skills/`, because everyone who installs the Skill downloads that folder.
 4. Add the piece to [`pieces.json`](pieces.json):
