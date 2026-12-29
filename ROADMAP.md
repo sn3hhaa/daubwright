@@ -8,7 +8,7 @@ Working: stills, comics and books, loops, films, browser scenes and games, real 
 
 ## Next
 
-- a painted view inside a finger frame
+- the finger frame tested on real hands
 - a gallery of larger pieces with source: a comic strip, a short film, a 3D place, a complete small game, a storybook
 - a clean-install test on macOS and Windows, and in more agents
 - a first tagged release

@@ -9,8 +9,8 @@ As of 2026-12-30, Skill 0.2.1. Released: what is on `main` is what `npx skills a
 | The look from a plain request | passed with five agents outside the project; light and colour now vary, see the test report |
 | Tests | see the [test report](TEST_REPORT.md) |
 | Documents and tutorials | written; what was run is in the test report |
-| Gallery | four pieces |
-| Tagged release | none yet; installs follow `main` |
+| Gallery | a banner and six pictures on the README; more to come |
+| Tagged release | none |
 
 ## Known weaknesses
 

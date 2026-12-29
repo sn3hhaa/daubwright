@@ -10,6 +10,9 @@ Checked 2026-12-29. Not legal advice.
 | gifenc 1.0.3, included | MIT, [notice kept](../skills/daubwright/scripts/vendor/gifenc-LICENSE.md) |
 | the pico face cascade and its method, ported | MIT, [notice kept](../skills/daubwright/scripts/vendor/pico-LICENSE.md) |
 | U²-Netp, the small network that finds figures, repacked | Apache-2.0, [notice kept](../skills/daubwright/scripts/vendor/u2net-LICENSE.txt) |
+| mp4-muxer 5.2.2, built into the finger frame page | MIT, [notice kept](../skills/daubwright/assets/finger-frame/mp4-muxer-LICENSE.txt) |
+| MediaPipe Tasks Vision 0.10.21 and Hand Landmarker model | Apache-2.0; not included, downloaded only when the user asks |
+| Finger frame test clip | hands MIT, background CC0; see [its sources](../engine/tests/fixtures/SOURCES.md) |
 | What you make | yours; the project claims nothing |
 
 Apache-2.0 was chosen over MIT for its express [patent grant](https://choosealicense.com/licenses/apache-2.0/). Creative Commons [advises against](https://creativecommons.org/faq/) using its licences for software, so pictures and code are kept apart.
