@@ -70,20 +70,14 @@ A Skill is a folder of instructions and tools that your AI agent reads. You add 
    - Chrome, Chromium or Edge.
    - [FFmpeg](https://ffmpeg.org), only if you want MP4 videos.
 2. **Make a new folder** and open a terminal in it.
-3. **Add the Skill.** For Claude Code, run:
-
-   ```bash
-   npx skills add sn3hhaa/daubwright -a claude-code --copy -y
-   ```
-
-   For another agent, run this and choose yours from the list:
+3. **Add the Skill.** Run:
 
    ```bash
    npx skills add sn3hhaa/daubwright
    ```
 
-   If you are asked to install a package called `skills`, say yes. It is the installer.
-4. **Start your agent in the same folder.** For Claude Code, type `claude`.
+   It asks which agent you use. Pick yours. If you are asked to install a package called `skills`, say yes. It is the installer.
+4. **Start your agent in the same folder.** For example, type `claude` for Claude Code.
 5. **Ask for what you want, in your own words.** For example:
    - A picture: "Paint a fox asleep on a red armchair, late afternoon light."
    - A poster: "Paint a poster of a lemon tree with the words SUMMER MARKET, SATURDAY 10 TO 4."
