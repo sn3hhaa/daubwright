@@ -170,7 +170,7 @@ export interface Opening {
 const ramp = (from: number, to: number, x: number): number => Math.max(0, Math.min(1, (x - from) / (to - from)));
 export const area = (loop: readonly Pt[]): number => Math.abs(loop.reduce((s, p, i) => { const q = loop[(i + 1) % loop.length]!; return s + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
 const between = (a: Pt, b: Pt, c: Pt): number => { const ux = a[0] - b[0], uy = a[1] - b[1], vx = c[0] - b[0], vy = c[1] - b[1]; return Math.abs(Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy)); };
-const segment = (p: Pt, a: Pt, b: Pt): number => { const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); };
+export const segment = (p: Pt, a: Pt, b: Pt): number => { const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); };
 
 /** Thumb and index of one hand: tip of the index, down to the web of the hand, out to the tip of the thumb. */
 const jaw = ({ pts: p }: Hand): Pt[] => [p[8]!, p[7]!, p[6]!, p[5]!, lerp(lerp(p[5]!, p[2]!, 0.5), p[0]!, 0.12), p[2]!, p[3]!, p[4]!];
@@ -205,7 +205,7 @@ export interface Bloom { /** 0 shut, 1 fully painted. */ grow: number; /** Frame
  * When the painting is there. It grows over `grow` seconds once a real frame is held, and is gone within `fade` seconds of the frame breaking.
  * clear is the radius of the largest circle that fits in it, in index finger lengths. The whole clip is known, so the fade finishes on the last good frame.
  */
-export function bloomTimes(sure: readonly number[], clear: readonly number[], fps: number, { grow = 0.7, fade = 0.45 } = {}): Bloom[] {
+export function bloomTimes(sure: readonly number[], clear: readonly number[], fps: number, { grow = 0.95, fade = 0.6 } = {}): Bloom[] {
   const n = sure.length, on: boolean[] = [];
   let state = false;
   for (let i = 0; i < n; i++) { state = state ? sure[i]! > 0.15 && clear[i]! > SHUT : sure[i]! > 0.45 && clear[i]! > SHUT * 1.35; on.push(state); }
@@ -218,7 +218,7 @@ export function bloomTimes(sure: readonly number[], clear: readonly number[], fp
     if (!on[i - 1]) { visit++; age = 0; }
     let left = 0; while (on[i + left] && left < fps * fade) left++;
     const held = i + left >= n ? 1 : Math.min(1, left / (fps * fade)), t = Math.min(1, (age + 1) / (fps * grow));
-    out.push({ grow: (1 - (1 - t) ** 3) * held, age: age++, visit });
+    out.push({ grow: t * (2 - t) * held, age: age++, visit });
   }
   return out;
 }

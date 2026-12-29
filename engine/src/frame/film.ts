@@ -1,15 +1,17 @@
 // Second pass: everything becomes paint, and the view between the fingers becomes somewhere else.
 import { fillLoop, boxBlur, regionOf } from "./matte.ts";
 import { apply, chain, still, undo } from "./camera.ts";
+import { segment } from "./geometry.ts";
 import { mixSkin, paintHand } from "./painted-hands.ts";
 import { paintSurroundings } from "./surroundings.ts";
 import type { Box, Move } from "./camera.ts";
+import type { Opening } from "./geometry.ts";
 import type { Matte } from "./matte.ts";
 import type { Skin } from "./painted-hands.ts";
 import type { Surroundings } from "./surroundings.ts";
 import type { World } from "./worlds.ts";
 import type { Study } from "./study.ts";
-import type { Layer, Stage } from "../types.ts";
+import type { Hex, Layer, Stage } from "../types.ts";
 import { createStage } from "../index.ts";
 
 type Pt = [number, number];
@@ -69,12 +71,14 @@ export async function makeFilm(study: Study, options: FilmOptions): Promise<Film
   function inside(ctx: OffscreenCanvasRenderingContext2D, n: number, m: Matte, k: number): void {
     const v = visits.find((q) => n >= q.from && n <= q.to); if (!v || !place || !cast) return;
     if (!life || life.frame > n || n - life.frame >= hold) { cast.clear(); world.cast(cast, spot, (n - visits[0]!.from) / fps); life = { frame: n, art: cast.toCanvas() }; }
-    const { region: r } = m, iw = Math.round(r.w * k), ih = Math.round(r.h * k), [x, y] = v.at[n - v.from]!, q = k / sharp;
-    fit(mask, r.w, r.h); mg.putImageData(maskPixels(m, looks[n]!.bloom.grow, v, v.since[n - v.from]!), 0, 0); fit(inner, iw, ih);
+    let wet: ReturnType<typeof spreadPaint>; const { region: r } = m, iw = Math.round(r.w * k), ih = Math.round(r.h * k), [x, y] = v.at[n - v.from]!, q = k / sharp;
+    wet = spreadPaint(m, looks[n]!.opening!, looks[n]!.bloom.grow, v, v.since[n - v.from]!, world.rim); fit(mask, r.w, r.h); mg.putImageData(wet.paint, 0, 0); fit(inner, iw, ih);
     ig.globalCompositeOperation = "source-over"; ig.imageSmoothingQuality = "high"; ig.clearRect(0, 0, iw, ih);
     for (const a of [place, life.art]) ig.drawImage(a, (x - r.x) * k - spot.x * q, (y - r.y) * k - spot.y * q, a.width * q, a.height * q);
     // Fingers in front let less light onto the paper beside them.
     if (!whole) { fit(shade, r.w, r.h); sg.putImageData(shadow(m, looks[n]!.opening!.size), 0, 0); ig.drawImage(shade, 0, 0, iw, ih); }
+    // The colour runs ahead of the picture.
+    if (looks[n]!.bloom.grow < 1) { fit(shade, r.w, r.h); sg.putImageData(wet.edge, 0, 0); ig.drawImage(shade, 0, 0, iw, ih); }
     ig.globalCompositeOperation = "destination-in"; ig.drawImage(mask, 0, 0, iw, ih);
     ctx.drawImage(inner, Math.round(r.x * k), Math.round(r.y * k));
   }
@@ -101,15 +105,26 @@ export async function makeFilm(study: Study, options: FilmOptions): Promise<Film
 const lattice = (x: number, y: number) => { let h = Math.imul(x, 374761393) + Math.imul(y, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const noise = (x: number, y: number) => { const X = Math.floor(x), Y = Math.floor(y), u = ease(x - X), v = ease(y - Y); return (lattice(X, Y) * (1 - u) + lattice(X + 1, Y) * u) * (1 - v) + (lattice(X, Y + 1) * (1 - u) + lattice(X + 1, Y + 1) * u) * v; };
 
-/** Opening, less the fingers, less what has not bloomed yet. The rim of the bloom is ragged like a loaded brush, and stays put on the scene. */
-function maskPixels(m: Matte, grow: number, v: Visit, since: Move): ImageData {
-  const { region: r, hand, inside } = m, out = new ImageData(r.w, r.h), g = grow, full = g >= 0.995, o = openBox(m), far = Math.hypot(o.w, o.h) * 0.56, back = undo(since), s = 7 / Math.max(40, v.size[0]);
+/**
+ * Opening, less the fingers, less what the paint has not reached. It runs in from the fingers' own edges, in lobes that stay put on the scene.
+ * edge is the plain wet colour that runs ahead of the picture.
+ */
+function spreadPaint(m: Matte, o: Opening, grow: number, v: Visit, since: Move, rim: Hex): { paint: ImageData; edge: ImageData } {
+  const { region: r, hand, inside } = m, paint = new ImageData(r.w, r.h), edge = new ImageData(r.w, r.h), n = r.w * r.h;
+  if (grow >= 1) { for (let i = 0; i < n; i++) paint.data[i * 4 + 3] = Math.round(inside[i]! * (1 - hand[i]!) * 255); return { paint, edge }; }
+  const half = o.loop.length / 2, lines = o.loop.flatMap((a, i) => (i % half === half - 1 ? [] : [[a, o.loop[i + 1]!] as const])), away = new Float32Array(n), back = undo(since), s = 1 / Math.max(40, v.size[1]), skin = o.size * 0.1; let deep = 1;
+  for (let y = 0, i = 0; y < r.h; y++) for (let x = 0; x < r.w; x++, i++) if (inside[i]! > 0) { let d = Infinity; for (const [a, b] of lines) d = Math.min(d, segment([x + r.x, y + r.y], a, b)); away[i] = Math.max(0, d - skin); if (away[i]! > deep) deep = away[i]!; }
+  const c = [1, 3, 5].map((i) => parseInt(rim.slice(i, i + 2), 16));
   for (let y = 0, i = 0; y < r.h; y++) for (let x = 0; x < r.w; x++, i++) {
-    let a = inside[i]! * (1 - hand[i]!); if (a <= 0) continue;
-    if (!full) { const X = x + r.x, Y = y + r.y, [u, w] = apply(back, X, Y), d = Math.hypot(X - o.cx, (Y - o.cy) * 1.25) / far, ragged = 0.65 * noise(u * s, w * s * 2.2) + 0.35 * noise(u * s * 6, w * s * 6); a *= Math.max(0, Math.min(1, (g * 1.42 - d - 0.42 * ragged) * 14)); }
-    out.data[i * 4 + 3] = Math.round(a * 255);
+    const a = inside[i]! * (1 - hand[i]!); if (a <= 0) continue;
+    const [X, Y] = apply(back, x + r.x, y + r.y), u = X * s, w = Y * s, bend = noise(u * 2.6 + 31, w * 2.6) - 0.5, lobe = noise(u * 3.4 + bend * 1.6, w * 3.4 - bend * 1.6), fine = noise(u * 11 + bend * 3, w * 11), grit = noise(u * 46, w * 46);
+    // Two washes, each with its own edge, then the place itself comes up through the colour. The span is chosen so that nothing shows at 0 and nothing is missing at 1.
+    const next = noise(u * 3.1 + 57 + bend, w * 3.1 + 9), way = grow * 1.95 - away[i]! / deep, first = way - 0.5 * lobe - 0.05 * fine, second = way - 0.14 - 0.5 * (0.6 * lobe + 0.4 * next) - 0.06 * fine, drop = ease((noise(u * 9 + 80, w * 9 + bend) - 0.8) / 0.03) * ease((first + 0.2) / 0.06), up = (v: number) => ease((v + 0.012) / 0.024), one = Math.max(up(first), drop), two = up(second), all = ease((second - 0.05) / 0.2);
+    const rimmed = Math.max(0, 1 - Math.abs(first - 0.012) / 0.016) * 0.22 + Math.max(0, 1 - Math.abs(second - 0.012) / 0.016) * 0.3;
+    paint.data[i * 4 + 3] = Math.round(255 * a * Math.min(1, 0.4 * one + 0.32 * two * one + 0.28 * all + rimmed * 0.5));
+    for (let q = 0; q < 3; q++) edge.data[i * 4 + q] = c[q]! * (1 - rimmed * 0.7) + 12 * (grit - 0.5); edge.data[i * 4 + 3] = Math.round(255 * Math.max(rimmed, 1 - ease((second + 0.02) / 0.34)));
   }
-  return out;
+  return { paint, edge };
 }
 
 function shadow(m: Matte, size: number): ImageData {
