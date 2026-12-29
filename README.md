@@ -122,7 +122,7 @@ The installed Skill has no packages to download and paints without a network. On
 
 - Hands and small faces are simple.
 - An agent can still draw too neatly. Asking for "rougher, fewer outlines" helps.
-- Finger frames are tested on computer-made hands only, not yet on a real person's. They need good light and a one-time 17 MB hand-tracking download ([how](skills/daubwright/references/finger-frame.md)).
+- Finger frames are tested on computer-made hands and a few stock clips of real ones, not yet on a clip filmed for it. They need good light and a one-time 17 MB hand-tracking download ([how](skills/daubwright/references/finger-frame.md)).
 - There is no sound, and it isn't made for photoreal, pixel-art or flat vector pictures.
 - So far it has been tested only on Linux, with Chrome and Claude agents.
 

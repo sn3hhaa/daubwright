@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { apply, cameraMove, chain, spread, thumb, undo } from "../../src/frame/camera.ts";
 import { bloomTimes, findOpening, followEach, followHands, handSize, handsToDraw } from "../../src/frame/geometry.ts";
-import { cutHands } from "../../src/frame/matte.ts";
+import { cutHands, shapeHands } from "../../src/frame/matte.ts";
 import { mixSkin } from "../../src/frame/painted-hands.ts";
 import { skyline } from "../../src/frame/scene.ts";
 import { quiet } from "../../src/frame/surroundings.ts";
@@ -50,6 +50,11 @@ test("a squeezed frame has no room in it, however big its corners", () => {
   assert.ok(room(0.62) > 0.12, String(room(0.62))); assert.ok(room(0.22) < 0.1, String(room(0.22)));
 });
 
+test("painted hands open and close the frame by their own shapes, whatever is seen through it", () => {
+  const room = (gap: number) => { const h = frame(gap) as [Hand, Hand]; return shapeHands(h, findOpening(h)!, W, H).clear; };
+  assert.ok(room(0.62) > 0.135, String(room(0.62))); assert.ok(room(0.22) < 0.1, String(room(0.22)));
+});
+
 test("trembling points are steadied without lag, short losses are filled, and one misreading is ignored", () => {
   const rng = (i: number) => Math.sin(i * 127.1) * 1.4, clean = Array.from({ length: 60 }, (_, i) => frame(0.62, i * 1.5)), rough = clean.map((f, i) => f.map((h, k) => ({ ...h, pts: h.pts.map(([x, y], q): Pt => [x + rng(i * 43 + q + k * 7), y + rng(i * 59 + q * 3 + k)]) })));
   rough[20] = [rough[20]![0]!]; rough[21] = []; rough[22] = [rough[22]![1]!];
@@ -66,6 +71,10 @@ test("the painting blooms in, forgives a blink, and is gone when the frame break
   assert.equal(b[9]!.grow, 0); assert.ok(b[12]!.grow > 0 && b[12]!.grow < 0.5); assert.equal(b[40]!.grow, 1); assert.equal(b[30]!.visit, 1);
   assert.ok(b[69]!.grow < 0.3); assert.equal(b[70]!.grow, 0);
   assert.ok(bloomTimes(sure, clear.map((c, i) => (i > 45 ? 0.03 : c)), 30).slice(46).every((x) => x.grow === 0));
+});
+
+test("a frame held only briefly still opens fully before it shuts", () => {
+  for (const long of [12, 20, 34]) { const b = bloomTimes([...Array(5).fill(0), ...Array(long).fill(1), ...Array(5).fill(0)], Array(long + 10).fill(0.2), 30); assert.ok(b.filter((x) => x.grow === 1).length >= 0.2 * long, String(long)); assert.ok(b[5]!.grow < 0.5 && b[4 + long]!.grow < 0.5); }
 });
 
 test("the camera's move is found behind moving hands, and moves can be undone", () => {

@@ -17,7 +17,7 @@ const say = (text: string, wrong = false) => { const p = $("say"); p.textContent
 const show = (id: string, on: boolean) => { $(id).hidden = !on; };
 
 let pack: HandsPack | null = null, finder: HandFinder | null = null, clip: Blob | null = null, world: WorldName = "lantern-tide", job: AbortController | null = null, results: { name: ShapeName; url: string }[] = [], length = 0;
-let studied: { clip: Blob; from: number; seconds: number; fps: number | undefined; study: Study } | null = null;
+let studied: { clip: Blob; from: number; seconds: number; fps: number | undefined; around: string; study: Study } | null = null;
 
 export interface Job { from?: number; seconds?: number; world?: WorldName; around?: "painted" | "filmed"; shapes?: ShapeName[]; fps?: number; sound?: boolean }
 export interface Report { blobs: Map<ShapeName, Blob>; study: Study; seconds: { hands: number; paint: number } }
@@ -25,19 +25,19 @@ export interface Report { blobs: Map<ShapeName, Blob>; study: Study; seconds: { 
 async function run(file: Blob, o: Job, progress: (words: string, share: number) => void, stop?: AbortSignal): Promise<Report> {
   if (!pack) throw new Error("Hand tracking is not here yet.");
   progress("Opening the clip", 0);
-  const from = o.from ?? 0, seconds = Math.min(LONGEST, o.seconds ?? LONGEST), source = await openVideo(file, { from, to: from + seconds, maxSide: 1920, ...(o.fps ? { fps: o.fps } : {}) });
+  const around = o.around ?? "painted", from = o.from ?? 0, seconds = Math.min(LONGEST, o.seconds ?? LONGEST), source = await openVideo(file, { from, to: from + seconds, maxSide: 1920, ...(o.fps ? { fps: o.fps } : {}) });
   try {
     const t0 = performance.now(); let study: Study;
-    if (studied && studied.clip === file && studied.from === from && studied.seconds === seconds && studied.fps === o.fps) study = studied.study;
+    if (studied && studied.clip === file && studied.from === from && studied.seconds === seconds && studied.fps === o.fps && studied.around === around) study = studied.study;
     else {
       finder ??= await loadHands(pack); finder.restart();
       study = await studyClip(source, finder, (s, n, all) => progress(s === "hands" ? "Looking for your hands" : "Tracing your fingers", s === "hands" ? (0.2 * n) / all : 0.2 + (0.15 * n) / all), stop);
-      studied = { clip: file, from, seconds, fps: o.fps, study };
+      studied = { clip: file, from, seconds, fps: o.fps, around, study };
     }
     const t1 = performance.now(), { notes, looks } = study;
     if (!notes.framed) throw new Error(notes.none > looks.length * 0.6 ? "No hands found in this clip. Film them larger and in better light, with both hands fully in the picture." : notes.oneHand > notes.twoHands ? "Only one hand could be followed. Keep both hands fully in the picture, with sleeves off the fingers and some light on both." : "Both hands were found, but never a closed frame. Hold thumbs and first fingers straight, with the tips touching or nearly touching.");
     const view = $<HTMLCanvasElement>("view"), g = view.getContext("2d")!, sound = o.sound === false ? null : await readSound(file);
-    const blobs = await makePosts(source, study, { world: worlds[o.world ?? world], around: o.around ?? "painted", shapes: o.shapes ?? ["vertical", "square", "landscape"], sound, from, ...(stop ? { stop } : {}), progress: (_, n, all) => progress("Painting", 0.35 + (0.65 * n) / all), watch: (frame) => { const k = Math.min(1, 960 / Math.max(frame.width, frame.height)); if (view.width !== Math.round(frame.width * k)) { view.width = Math.round(frame.width * k); view.height = Math.round(frame.height * k); } g.drawImage(frame, 0, 0, view.width, view.height); } });
+    const blobs = await makePosts(source, study, { world: worlds[o.world ?? world], around, shapes: o.shapes ?? ["vertical", "square", "landscape"], sound, from, ...(stop ? { stop } : {}), progress: (_, n, all) => progress("Painting", 0.35 + (0.65 * n) / all), watch: (frame) => { const k = Math.min(1, 960 / Math.max(frame.width, frame.height)); if (view.width !== Math.round(frame.width * k)) { view.width = Math.round(frame.width * k); view.height = Math.round(frame.height * k); } g.drawImage(frame, 0, 0, view.width, view.height); } });
     return { blobs, study, seconds: { hands: (t1 - t0) / 1000, paint: (performance.now() - t1) / 1000 } };
   } finally { source.close(); }
 }

@@ -1,6 +1,6 @@
 // First pass over a clip: where the hands are, what they frame, and how the camera moves. No painting yet.
 import { bloomTimes, distinct, findOpening, followEach, handsToDraw, handSize, likeness } from "./geometry.ts";
-import { cutHands } from "./matte.ts";
+import { cutHands, shapeHands } from "./matte.ts";
 import { cameraMove, still, thumb } from "./camera.ts";
 import type { Bloom, DrawnHand, Found, Hand, Opening, Pair } from "./geometry.ts";
 import type { HandFinder } from "./hands.ts";
@@ -20,7 +20,8 @@ export type Progress = (stage: "hands" | "frame" | "paint", done: number, total:
 
 const LONG = 1280;
 
-export async function studyClip(source: FrameSource, finder: HandFinder, progress: Progress = () => {}, stop?: AbortSignal): Promise<Study> {
+/** around: filmed hands are cut out by their colours, painted ones by their drawn shapes. */
+export async function studyClip(source: FrameSource, finder: HandFinder, progress: Progress = () => {}, stop?: AbortSignal, around: "painted" | "filmed" = "painted"): Promise<Study> {
   const k = Math.min(1, LONG / Math.max(source.width, source.height)), width = Math.round(source.width * k), height = Math.round(source.height * k), n = source.frames;
   const pad = new OffscreenCanvas(width, height), g = pad.getContext("2d", { willReadFrequently: true })!, kept: Blob[] = [], forward: Found[] = [], backward: Found[] = [], close: Found[] = [];
   const good = (f: Found) => { const d = distinct(f); return d.length === 2 && d.every((h) => likeness(h) > 0.35); };
@@ -61,7 +62,7 @@ export async function studyClip(source: FrameSource, finder: HandFinder, progres
     const hidden = [...(pair ?? []), ...(was ?? []), ...distinct(forward[i]!)].flatMap((h) => { const s = handSize(h), [wx, wy] = h.pts[0]!, [mx, my] = h.pts[9]!, l = Math.hypot(wx - mx, wy - my) || 1; return [{ x: h.pts[9]![0], y: h.pts[9]![1], r: s * 1.35 }, ...[0.4, 1.2, 2].map((d) => ({ x: wx + ((wx - mx) / l) * s * d, y: wy + ((wy - my) / l) * s * d, r: s * 0.7 }))]; });
     moves.push(before ? cameraMove(before, now, (x, y) => hidden.some((c) => (x - c.x) ** 2 + (y - c.y) ** 2 < c.r * c.r)) : still);
     before = now; was = pair;
-    if (o && o.sure > 0.05) mattes.push(cutHands(p, pair!, o)); else mattes.push(null);
+    if (o && o.sure > 0.05) mattes.push(around === "filmed" ? cutHands(p, pair!, o) : shapeHands(pair!, o, width, height)); else mattes.push(null);
     progress("frame", i + 1, n);
   }
   const blooms = bloomTimes(openings.map((o) => o?.sure ?? 0), mattes.map((m) => m?.clear ?? 0), source.fps), count = pairs.map((p, i) => (p ? 2 : distinct([...forward[i]!, ...backward[i]!, ...close[i]!]).length));

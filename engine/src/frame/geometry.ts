@@ -212,12 +212,13 @@ export function bloomTimes(sure: readonly number[], clear: readonly number[], fp
   const drop = (value: boolean, shorter: number) => { for (let i = 0; i < n; ) { let j = i; while (j < n && on[j] === on[i]) j++; if (on[i] === value && j - i < shorter && i > 0 && j < n) on.fill(!value, i, j); i = j; } };
   drop(false, fps * 0.12); drop(true, fps * 0.25);
   const out: Bloom[] = [];
-  let visit = 0, age = 0;
+  let visit = 0, age = 0, quick = 1;
   for (let i = 0; i < n; i++) {
     if (!on[i]) { age = 0; out.push({ grow: 0, age: 0, visit }); continue; }
-    if (!on[i - 1]) { visit++; age = 0; }
-    let left = 0; while (on[i + left] && left < fps * fade) left++;
-    const held = i + left >= n ? 1 : Math.min(1, left / (fps * fade)), t = Math.min(1, (age + 1) / (fps * grow));
+    // A frame held only briefly opens and shuts faster, so that it is still seen whole in between.
+    if (!on[i - 1]) { visit++; age = 0; let long = 0; while (on[i + long]) long++; quick = Math.min(1, (0.7 * long) / (fps * (grow + fade))); }
+    const shut = fps * fade * quick; let left = 0; while (on[i + left] && left < shut) left++;
+    const held = i + left >= n ? 1 : Math.min(1, left / shut), t = Math.min(1, (age + 1) / (fps * grow * quick));
     out.push({ grow: t * (2 - t) * held, age: age++, visit });
   }
   return out;
