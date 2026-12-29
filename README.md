@@ -58,6 +58,7 @@ Ask your agent in plain words:
 - "Here is my sketch of a dragon. Make it a poster, dark blue and silver only."
 - "A one-page comic about a snail who is late for school."
 - "A small game where a fox collects falling stars."
+- "Turn this video of my dog into a flipbook I can print."
 
 Or use the scripts yourself:
 
@@ -69,6 +70,14 @@ node skills/daubwright/scripts/capture.mjs ../my-piece --out ../my-piece/out/fir
 ```
 
 Open `../my-piece/out/first.png`, then edit `../my-piece/main.js` and capture again. The [quick start](docs/quick-start.md) continues from here.
+
+## Turn your own video into a flipbook
+
+Open `skills/daubwright/assets/flipbook/flipbook.html` with a double click, drop in a video, and get it back painted, page by page. Flip it by dragging, or save an MP4, a GIF, or a PDF to print, cut and staple. Your video stays on your computer: no upload, account or tracking. An agent can do the same with `scripts/flipbook.mjs`.
+
+## Step into a painted photobooth
+
+Open `skills/daubwright/assets/photobooth/photobooth.html`, drop in one to four photos or a short video, and pick a painted world. You get a strip of four pictures to save, print or share as a short film. Ask your agent for a world of your own and it paints one from your words. Your photos stay on your computer.
 
 ## How it works
 
@@ -91,7 +100,7 @@ Because each mark is code, the same picture comes out every time on the same mac
 
 - Ground near your feet in 3D looks smooth. Hands and small faces are simple.
 - An agent can still draw too much and too neatly. "Rougher, fewer outlines" helps.
-- Not here: sound, painted flipbooks from your own video, imported 3D models.
+- Not here: sound, imported 3D models.
 - Tested on Linux with Chrome only. See the [test report](docs/project/TEST_REPORT.md).
 - It is not for photoreal, pixel-art or flat vector work.
 

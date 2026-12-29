@@ -48,12 +48,12 @@ export function serve(root, port = 0) {
   });
 }
 
-export async function openPage(url, { width = 1280, height = 900, timeout = 120000, scale = 1 } = {}) {
+export async function openPage(url, { width = 1280, height = 900, timeout = 120000, scale = 1, args: more = [] } = {}) {
   if (typeof WebSocket === "undefined") throw new Error("Node 22 or newer is required (this is " + process.version + ")");
   const profile = mkdtempSync(path.join(tmpdir(), "daubwright-"));
   const args = ["--headless=new", "--enable-unsafe-swiftshader", "--remote-debugging-port=0", "--user-data-dir=" + profile, "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--hide-scrollbars", "--mute-audio", "--force-color-profile=srgb", "--force-device-scale-factor=1", "--window-size=" + width + "," + height];
   if (process.env.DAUBWRIGHT_NO_SANDBOX === "1" || process.getuid?.() === 0) args.push("--no-sandbox");
-  const chrome = spawn(findChrome(), [...args, "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
+  const chrome = spawn(findChrome(), [...args, ...more, "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
   let log = "", ws;
   const close = async () => {
     try { ws?.close(); } catch {}

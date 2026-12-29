@@ -6,3 +6,11 @@ Pictures in gallery/, docs/media/ and docs/tutorials/images/ are licensed under 
 
 Includes gifenc 1.0.3, copyright 2017 Matt DesLauriers, MIT licence
 (skills/daubwright/scripts/vendor/gifenc-LICENSE.md).
+
+The video-to-flipbook painter includes a face detector ported from picojs and the
+facefinder cascade of pico, copyright (c) 2013 Nenad Markus, MIT licence
+(skills/daubwright/scripts/vendor/pico-LICENSE.md). It runs on the user's machine and only finds where faces are.
+
+It also includes the U2-Netp network by Xuebin Qin and others (https://github.com/xuebinqin/U-2-Net),
+Apache License 2.0 (skills/daubwright/scripts/vendor/u2net-LICENSE.txt), converted to 16-bit weights and run by our own code,
+to tell figures from their background. It too runs only on the user's machine.
