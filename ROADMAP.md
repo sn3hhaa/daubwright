@@ -4,11 +4,11 @@ No dates: things ship when they pass their checks. Everything below "Now" is pla
 
 ## Now
 
-Working: stills, comics and books, loops, films, browser scenes and games, and real 3D places, all painted by the engine inside the Skill. In progress: testing with fresh agents that a plain request never comes out tidy.
+Working: stills, comics and books, loops, films, browser scenes and games, real 3D places, and flipbooks, films and photobooth strips from your own videos and photos, all painted by the engine inside the Skill. In progress: testing with fresh agents that a plain request never comes out tidy.
 
 ## Next
 
-- painted flipbooks from your own video, and a painted view inside a finger frame
+- a painted view inside a finger frame
 - a gallery of larger pieces with source: a comic strip, a short film, a 3D place, a complete small game, a storybook
 - a clean-install test on macOS and Windows, and in more agents
 - a first tagged release

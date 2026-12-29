@@ -1,6 +1,6 @@
 ---
 name: daubwright
-description: Makes hand-painted looking pictures, animations and games with code, that look like real gouache, chalk and crayon on paper, drawn with a loose hand. Use for illustrations, comics, storybooks, portraits, characters, groups of people, animals, fantasy creatures, buildings, interiors, vehicles, objects, landscapes, posters, looping GIFs, MP4 clips, interactive browser scenes and small playable browser games that should look painted, storybook, watercolour, gouache, crayon, chalk or picture-book, from words, a photo, a sketch, a painting or a screenshot, at any size, in any colours. Not for photoreal, pixel-art or flat vector work.
+description: Makes hand-painted looking pictures, animations and games with code, that look like real gouache, chalk and crayon on paper, drawn with a loose hand. Use for illustrations, comics, storybooks, portraits, characters, groups of people, animals, fantasy creatures, buildings, interiors, vehicles, objects, landscapes, posters, looping GIFs, MP4 clips, interactive browser scenes and small playable browser games, and for turning a person's own video into a flipbook or painted film or their photos into a photobooth strip, that should look painted, storybook, watercolour, gouache, crayon, chalk or picture-book, from words, a photo, a sketch, a painting or a screenshot, at any size, in any colours. Not for photoreal, pixel-art or flat vector work.
 license: Apache-2.0
 compatibility: Needs Node.js 22 or newer and Chrome, Chromium or Edge to render. MP4 also needs FFmpeg installed by the user. No packages to install.
 metadata:
@@ -14,6 +14,10 @@ Paint with code: opaque uneven gouache, chalk and crayon rubbed over it, one loo
 **That look is the default for every request**, however short, and the person need not know any style words. Subject, place, colours, mood, size and format come from their request. Another style only if they ask for one. Any subject is welcome.
 
 `$S` below is the absolute path of this folder. Everything runs on the person's machine with the painting engine in `$S/assets/engine/`. Do not answer a request with a prompt for an image generator.
+
+## Someone brings a video or photos of themselves
+
+To turn a film into a hand-painted flipbook, read [references/flipbook.md](references/flipbook.md): `scripts/flipbook.mjs` makes it, or the person opens `assets/flipbook/flipbook.html` and drops the film there. It works offline and is painted by the engine. For a photobooth strip from photos, read [references/photobooth.md](references/photobooth.md).
 
 ## Make something
 
@@ -90,6 +94,8 @@ If the brief asks for another style, keep the workflow, choose which rules to dr
 | interactive scenes and games | [references/interactive.md](references/interactive.md) |
 | a real 3D world to walk into, or a film with a travelling camera | [references/space.md](references/space.md) |
 | starting from a photo, sketch, painting or screenshot; series; revisions | [references/workflows.md](references/workflows.md) |
+| photos of a person or pet into a painted photobooth strip: page, script, a world from words | [references/photobooth.md](references/photobooth.md) |
+| turning someone's own video into a painted flipbook: page, script, printing | [references/flipbook.md](references/flipbook.md) |
 | judging the result | [references/evaluation.md](references/evaluation.md) |
 | files, sizes, sharing | [references/export.md](references/export.md) |
 | every painting call, shapes, people and animal scaffolds | [references/painting.md](references/painting.md) |
@@ -97,7 +103,7 @@ If the brief asks for another style, keep the workflow, choose which rules to dr
 
 Worked examples, to read or start from with `new-study.mjs my-piece --example <name>`: `still-soup-ferry` (the look in full: start here), `still-tailor-of-fog` (how loose a large person should be, on a calm wall), `still-whale-village` (plain marks, a scene with one movement), `loop-hung-sea` (held poses, seamless), `world-sleeping-cat` (a small game with an ending). Take their methods, never their places, colours or layouts.
 
-Not in this version: turning the person's own video into a painted flipbook, sound. Say so if asked; do not imitate them.
+Not in this version: sound. Say so if asked; do not imitate it.
 
 ## When something fails
 

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src blob: data:; media-src blob:; connect-src 'none'; form-action 'none'">
+<title>Daubwright: painted video and flipbook</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header>
+  <h1>Turn your video into a painting that moves</h1>
+  <p id="private"><strong>Your video stays on this computer.</strong> This page paints it here. It has no upload, account or tracking, and works offline.</p>
+</header>
+<main>
+  <section id="open">
+    <label id="drop"><input id="file" type="file" accept="video/*,.mp4,.mov,.m4v,.webm,.ogv"><span class="big">Drop a video here</span><span class="button">Choose a file</span><small>MP4, MOV or WebM, any length, upright or wide</small></label>
+  </section>
+  <p id="say" role="alert" hidden></p>
+  <section id="plan" hidden>
+    <div class="stage"><div id="screen"><canvas id="film" aria-label="The chosen moment of your video. Click a face or hand to keep it clear."></canvas></div><p class="note" id="tip">Faces that look at the camera get finer strokes. Click anything else that must stay clear at the start, such as a hand. <button type="button" class="link" id="forget" hidden>Clear marks</button></p></div>
+    <form id="form">
+      <p id="about" class="note"></p>
+      <fieldset><legend>Make</legend><label class="pick"><input type="radio" name="make" value="book" checked><span>A flipbook</span></label><label class="pick"><input type="radio" name="make" value="film"><span>The whole video, painted</span></label></fieldset>
+      <label>Start <output id="startSays"></output><input id="start" type="range" min="0" step="0.05" value="0"></label>
+      <label>Length <output id="lengthSays"></output><input id="length" type="range" min="0.5" max="30" step="any" value="3"></label>
+      <label class="for-film" hidden>Paintings <select id="drawings"><option value="12">12 a second, smoother</option><option value="8">8 a second, quicker to make</option></select></label>
+      <label class="for-book">Pages <output id="pagesSays"></output><input id="pages" type="range" min="14" max="118" step="8" value="30"></label>
+      <label class="for-book">Title on the cover <input id="title" type="text" maxlength="40"></label>
+      <fieldset><legend>Colours</legend><label class="pick"><input type="radio" name="colours" value="own" checked><span>From the video</span></label><label class="pick"><input type="radio" name="colours" value="lamplight-room"><span>Lamplight</span></label><label class="pick"><input type="radio" name="colours" value="ink-and-one-red"><span>Ink and one red</span></label></fieldset>
+      <label>Brush <output id="detailSays"></output><input id="detail" type="range" min="0.2" max="1" step="0.1" value="0.6"></label>
+      <div class="row"><button type="button" id="try" class="quiet">Try one page</button><button type="submit" id="go">Paint the flipbook</button></div>
+      <p class="note" id="guess"></p>
+    </form>
+  </section>
+  <section id="work" hidden aria-live="polite">
+    <div class="pair"><figure><canvas id="seen"></canvas><figcaption>Video</figcaption></figure><figure><canvas id="made"></canvas><figcaption>Painted</figcaption></figure></div>
+    <div class="bar"><progress id="done" max="1" value="0"></progress><span id="doing"></span><button type="button" id="stop" class="quiet">Stop</button></div>
+  </section>
+  <section id="painted" hidden>
+    <video id="result" controls loop playsinline></video>
+    <div class="row centre"><button type="button" id="keepFilm">Save MP4</button></div>
+    <p class="note" id="savedFilm" aria-live="polite">Same length as the part you chose. The sound of the video is left out.</p>
+    <div class="row centre"><button type="button" class="link" data-back>Change the settings</button><button type="button" class="link" data-other>Use another video</button></div>
+  </section>
+  <section id="book" hidden>
+    <canvas id="pad"></canvas>
+    <p class="note">Drag left or right to flip, slowly or fast. Arrow keys and the scroll wheel work too.</p>
+    <div class="row centre"><button type="button" id="play">Flip it</button><label class="speed">Speed <input id="rate" type="range" min="2" max="16" step="0.5"></label><span id="where"></span></div>
+    <div class="row centre save"><button type="button" data-save="mp4">Save MP4</button><button type="button" data-save="pair">Save before and after</button><button type="button" data-save="gif">Save GIF</button><span class="print"><select id="paper" aria-label="Paper"><option value="a4">A4</option><option value="letter">Letter</option></select><button type="button" data-save="pdf">Save PDF to print</button><button type="button" data-save="sheet" class="quiet">One sheet, 8 best</button></span></div>
+    <p class="note" id="saved" aria-live="polite">The sound of the video is left out.</p>
+    <div class="row centre"><button type="button" class="link" data-back>Change the settings</button><button type="button" class="link" data-other>Use another video</button></div>
+  </section>
+</main>
+<footer>Painted by Daubwright, an open-source engine that places every wash, brush touch, crayon stroke and outline. No image generator is involved.</footer>
+<script>/*SCRIPT*/</script>
+</body>
+</html>
