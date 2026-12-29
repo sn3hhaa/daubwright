@@ -1,1 +1,42 @@
-[]
+[
+  {
+    "kind": "banner",
+    "title": "The whale village",
+    "alt": "A pale whale rises from a dark sea at sunset with a small village asleep on its back",
+    "media": "gallery/studies/whale-village.webp",
+    "source": "skills/daubwright/examples/still-whale-village",
+    "painter": "engine 0.2.0"
+  },
+  {
+    "kind": "still",
+    "title": "The fog tailor",
+    "alt": "An old tailor bends to sew a red hem along a bank of fog that hangs like cloth",
+    "media": "gallery/studies/tailor-of-fog.webp",
+    "source": "skills/daubwright/examples/still-tailor-of-fog",
+    "painter": "engine 0.2.0"
+  },
+  {
+    "kind": "loop",
+    "title": "The sea, hung out to dry",
+    "alt": "A sheet of sea hangs on a washing line, with a small boat still sailing across it",
+    "media": "gallery/studies/hung-sea.gif",
+    "source": "skills/daubwright/examples/loop-hung-sea",
+    "painter": "engine 0.2.0"
+  },
+  {
+    "kind": "still",
+    "title": "The late ferry",
+    "alt": "A small ferry crosses an enormous bowl of tomato soup",
+    "media": "gallery/studies/soup-ferry.webp",
+    "source": "skills/daubwright/examples/still-soup-ferry",
+    "painter": "engine 0.2.0"
+  },
+  {
+    "kind": "game",
+    "title": "Do not wake the dark",
+    "alt": "A child walks along the dark back of a giant sleeping cat",
+    "media": "gallery/studies/sleeping-cat.webp",
+    "source": "skills/daubwright/examples/world-sleeping-cat",
+    "painter": "engine 0.2.0"
+  }
+]

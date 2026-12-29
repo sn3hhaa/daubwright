@@ -20,7 +20,7 @@ Apache-2.0 was chosen over MIT for its express [patent grant](https://choosealic
 - **The FFmpeg that Playwright downloads is no substitute.** The Linux build we ran (1013) encodes only PNG and VP9.
 - **The engine has no runtime dependencies.** esbuild, TypeScript and Playwright are used to build and test it, and are not shipped.
 - **Before adding a dependency, check the licence of what it installs, not only its npm label.** `@ffmpeg-installer/ffmpeg` is labelled LGPL-2.1, but its Linux x64 package is GPLv3. gifski is AGPL-3.0 or later. Neither may be bundled.
-- **Copy no code or text from Pixelcore by default.** It is MIT, so copying is allowed if its notice is kept in `NOTICE`; log the file and commit.
+- **Bring in code or text from another project only if its licence allows it.** Keep its notice, list it in `NOTICE`, and log the file and commit.
 - **Bring only pictures you have the right to share.** Do not trace or imitate a named living artist.
 
 ## Left open

@@ -6,7 +6,7 @@ Newest last. All dated 2026-12-29.
 2. **The name is Daubwright.** The working title was already used by a studio and by several apps. "Daubwright", a maker of daubs, had no matching package, repository or app in our searches. India's official trademark register was not searched.
 3. **Apache-2.0 for code and Skill, CC BY 4.0 for gallery pictures.** Reasons are in the [licensing notes](../licensing.md). What people make with Daubwright belongs to them.
 4. **GIF through gifenc, included. MP4 through the user's own FFmpeg.** Common FFmpeg builds are GPL, and the one Playwright downloads can write neither format.
-5. **Learn from Pixelcore's method, copy none of it.** Text and code are original, and it is credited as an influence.
+5. **Say what is included from others.** Code and models from other projects keep their notices and are listed in [NOTICE](../../NOTICE).
 6. **The Skill lives in `skills/daubwright/`.** The Agent Skills specification wants the folder named after the skill, and the `skills` CLI looks in `skills/`.
 7. **Self-contained and agent-neutral.** No packages, network, accounts or machine paths. It installs by CLI or by copying a folder.
 8. **The house style is a default, not a limit.** Any subject is welcome, and a brief can change palette and style.
