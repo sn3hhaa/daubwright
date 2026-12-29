@@ -42,9 +42,10 @@ function outline(of: Int32Array, w: number, h: number, id: number, first: number
   const DX = [1, 0, -1, 0], DY = [0, 1, 0, -1], AHEAD_R = [[0, 0], [-1, 0], [-1, -1], [0, -1]], AHEAD_L = [[0, -1], [0, 0], [-1, 0], [-1, -1]];
   for (let guard = 0; guard < 4 * w * h; guard++) {
     pts.push([x, y]); x += DX[dir]!; y += DY[dir]!;
-    if (x === x0 && y === y0) break;
     const r = AHEAD_R[dir]!, l = AHEAD_L[dir]!;
     if (on(x + l[0]!, y + l[1]!)) dir = (dir + 3) % 4; else if (!on(x + r[0]!, y + r[1]!)) dir = (dir + 1) % 4;
+    // A patch may touch its own first corner on the way round; only the first heading again is the end.
+    if (x === x0 && y === y0 && dir === 0) break;
   }
   return pts;
 }

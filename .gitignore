@@ -3,3 +3,4 @@ out/
 .DS_Store
 test-results/
 node_modules
+skills/daubwright/assets/finger-frame/hand-tracking.js

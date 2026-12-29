@@ -74,6 +74,7 @@ No image generator is involved. To paint with the scripts yourself, follow the [
 - Hands and small faces are simple. In 3D, the ground near your feet looks smooth.
 - An agent can still draw too much, too neatly. Asking for "rougher, fewer outlines" helps.
 - There is no sound, and you can't bring in 3D models.
+- Finger frames are tested on computer-made hands only, not yet on a real person's. They need good light and a one-time 17 MB hand-tracking download ([how](skills/daubwright/references/finger-frame.md)).
 - It isn't made for photoreal, pixel-art or flat vector pictures.
 - So far it has been tested on Linux with Chrome and Claude agents. See the [test report](docs/project/TEST_REPORT.md).
 
