@@ -16,6 +16,7 @@ Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic V
 - Quick start, five tutorials, architecture and licensing notes, contribution guide, code of conduct and project records.
 - A README showcase, filled from `docs/showcase/pieces.json` by `tools/showcase.mjs`.
 - A README with a wide banner, painted pictures and a flowchart, which says how Daubwright was built with Capy.
+- A gallery of pictures, posters and comics, each with its request and its program.
 - A guide to building a creative Agent Skill with Capy, in `docs/built-with-capy.md`.
 - Finger frame: a page and a script that turn a clip of someone framing a view with their fingers into a painting, hands and scenery included, with another world inside the frame. Four worlds; an option keeps the surroundings as filmed; vertical, square and landscape MP4. Tested on computer-made hands only.
 
