@@ -65,7 +65,7 @@ piece and the program behind it, so you can change one leaf and keep everything 
 A Skill is a folder of instructions and tools that your AI agent reads. You add it once, then ask for pictures in plain words.
 
 1. **Check what you need.**
-   - An AI agent that can run commands and look at pictures, such as [Claude Code](https://claude.com/claude-code).
+   - An AI agent on your computer that can run commands and look at pictures. [Claude Code](https://claude.com/claude-code) is one example.
    - [Node.js](https://nodejs.org) 22 or newer.
    - Chrome, Chromium or Edge.
    - [FFmpeg](https://ffmpeg.org), only if you want MP4 videos.
@@ -160,9 +160,7 @@ The installed Skill has no packages to download and paints without a network. On
 - **There is no sound.** Add it in a video editor.
 - **It isn't for photoreal, pixel-art or flat vector pictures.**
 - **Finger frames are tested on computer-made hands only**, not yet on a real person's. They need good light and a one-time 17 MB hand-tracking download ([how](skills/daubwright/references/finger-frame.md)).
-- **It is made for agents that run on your computer**, such as Claude Code. It has not been tested in Claude in the browser (claude.ai).
 - **It is tested mainly on Linux.** On Windows there has been one small test, on one laptop: installing, starting a piece and saving a picture worked. It has not been tested on a Mac.
-- **Only Claude agents have been tested.** Others may work, but nobody has checked.
 
 The [test report](docs/test-report.md) has the details.
 
