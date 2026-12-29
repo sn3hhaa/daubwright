@@ -27,6 +27,16 @@ const once = (el: HTMLMediaElement, good: string, ms: number, why: string): Prom
 
 const CANNOT = "This browser cannot read that video. Try an MP4 (H.264), or open it in Chrome or Edge.";
 
+/** "seeked" can fire while the old picture, or none, is still up. This waits for the picture of time t itself, or a third of a second after
+ *  the seek when the browser has nothing new to show. Call it before seeking, and what it returns after. */
+function arrived(v: HTMLVideoElement, t: number, within: number): () => Promise<void> {
+  if (!v.requestVideoFrameCallback) return async () => {};
+  let id = 0, up = () => {}, seen = false;
+  const look = (_: number, m: { mediaTime: number }) => { if (m.mediaTime <= t + 0.001 && m.mediaTime > t - within) { seen = true; up(); } else id = v.requestVideoFrameCallback(look); };
+  id = v.requestVideoFrameCallback(look);
+  return () => new Promise((ok) => { if (seen) return ok(); const stop = setTimeout(() => { v.cancelVideoFrameCallback(id); ok(); }, 333); up = () => { clearTimeout(stop); ok(); }; });
+}
+
 /** Time between shown pictures, from a moment of muted playback. */
 async function measureRate(v: HTMLVideoElement): Promise<number> {
   if (!v.requestVideoFrameCallback) return 30;
@@ -61,7 +71,10 @@ export async function openVideo(file: Blob, options: ReadOptions = {}): Promise<
     const read = async (n: number): Promise<ImageBitmap> => {
       if (closed) throw new DaubwrightError("disposed", "video is closed");
       const t = Math.min(from + (n + 0.5) / fps, v.duration - 0.001);
-      if (Math.abs(v.currentTime - t) > 1e-6) { const there = once(v, "seeked", 20000, "The video stopped decoding at " + t.toFixed(2) + " s."); v.currentTime = t; await there; }
+      if (Math.abs(v.currentTime - t) > 1e-6) {
+        const there = once(v, "seeked", 20000, "The video stopped decoding at " + t.toFixed(2) + " s."), drawn = arrived(v, t, 1.5 / fps);
+        v.currentTime = t; await there; await drawn();
+      }
       return createImageBitmap(v, { resizeWidth: width, resizeHeight: height, resizeQuality: "medium" });
     };
     return {

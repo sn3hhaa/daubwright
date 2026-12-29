@@ -1,9 +1,10 @@
 // Painted with plain marks, not the hand: how far a few large areas, one pale shape and one broken line go.
 // A whale heaves up out of a dark evening sea with a sleeping village on its back.
-import { blob, createStage, curve, follow, limb, poly, union } from "./engine/index.js";
+import { blob, createStage, curve, follow, limb, poly, tint, union } from "./engine/index.js";
 
 const wind = curve([[-40, 470], [220, 250], [520, 90], [860, 40], [1240, 110]]), swell = curve([[-40, 690], [260, 742], [640, 716], [940, 760], [1240, 690]]);
 const s = await createStage({ width: 1200, height: 835, seed: "whale-village", paper: "#f8ecd6", flow: follow([wind, swell, curve([[260, 690], [560, 520], [900, 380], [1120, 330]])]) });
+// The line is a darker shade of the whale's own pale blue; each house has its own.
 const line = "#1f3c8c", chalk = "#fffaf0";
 s.wash(blob([[210, -30], [1230, -30, 1], [1230, 800, 1], [-30, 800, 1], [-30, 150], [70, 96], [130, 20]]), { color: ["#e8a064", "#f0c68c", "#dcb2a0"] });
 s.wash(blob([[-30, 170], [120, 90], [400, 150], [330, 330], [150, 470], [-30, 540]]), { color: ["#b9503f", "#d97a58"], soft: 18 });
@@ -36,7 +37,7 @@ const homes = [[610, 316, 44, 52, -0.42, "#f4e6cc", "#b9503f"], [676, 278, 52, 8
 s.wash(blob([[560, 354], [650, 288], [780, 226], [900, 192], [890, 214], [780, 250], [660, 312], [576, 372]]), { color: ["#5c6b34", "#7f8b45"] });
 for (const [x, y, w, h, turn, wall, roof] of homes) {
   const v = s.view({ x, y, rotate: turn, seed: "home" + x }), front = poly([[-w / 2, 10], [-w / 2 + 4, -h], [w / 2, -h - 5], [w / 2 - 3, 8]]), top = poly([[-w / 2 - 11, -h + 5], [w * 0.05, -h - w * 0.72], [w / 2 + 12, -h - 6]]);
-  v.wash(front, { color: wall }).wash(top, { color: roof }).stroke([curve([[-w / 2, 10], [-w / 2 + 4, -h]]), curve([[w / 2, -h - 5], [w / 2 - 3, 8]]), curve([[-w / 2 - 13, -h + 6], [w * 0.05, -h - w * 0.74], [w / 2 + 6, -h - 14]])], { color: line, width: 4 });
+  v.wash(front, { color: wall }).wash(top, { color: roof }).stroke([curve([[-w / 2, 10], [-w / 2 + 4, -h]]), curve([[w / 2, -h - 5], [w / 2 - 3, 8]]), curve([[-w / 2 - 13, -h + 6], [w * 0.05, -h - w * 0.74], [w / 2 + 6, -h - 14]])], { color: tint(wall, { l: -0.42, c: 1.7 }), width: 4 });
   v.wash(blob([[-6, -h * 0.62], [7, -h * 0.64], [8, -h * 0.3], [-5, -h * 0.28]]), { color: "#f6c243" });
 }
 s.stroke(curve([[850, 104], [832, 70], [878, 40], [960, 62], [1020, 40], [1010, 8], [1090, -10]]), { color: chalk, width: 8 });

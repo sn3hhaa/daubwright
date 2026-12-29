@@ -5,7 +5,7 @@
     "request": "A wide banner of the orca leaping over the small boat at sunset, with the woman under her umbrella. The whole leap in view, clear when small, thick brush strokes and chalk, no words. 1920 x 820.",
     "alt": "A wide painting of an orca leaping over a small red boat at sunset, where a woman sits calmly under a green umbrella with her dog.",
     "media": "docs/media/banner.jpg",
-    "source": "gallery/umbrella-weather-wide",
+    "source": "gallery/pictures/umbrella-weather-wide",
     "painter": "engine 0.2.0"
   },
   {
@@ -13,8 +13,8 @@
     "title": "Umbrella Weather",
     "request": "An orca leaping right over a small boat at sunset, and the woman in the boat has calmly put up an umbrella. A few bold colours, thick visible brush strokes, chalk, no words. 4:5.",
     "alt": "An orca arcs across a burning red-orange sky over a small red boat where a woman sits under a green umbrella with her dog, in front of a huge pale sun.",
-    "media": "docs/media/umbrella-weather.webp",
-    "source": "gallery/umbrella-weather",
+    "media": "gallery/pictures/umbrella-weather/umbrella-weather.webp",
+    "source": "gallery/pictures/umbrella-weather",
     "painter": "engine 0.2.0"
   },
   {
@@ -22,8 +22,8 @@
     "title": "Noon in the River",
     "request": "A water buffalo standing belly-deep in a river with an egret on its back, seen through an arch on a hot pink ground. Loose separate brush strokes with the pink showing through, thin drawn frame lines, no words. 4:5.",
     "alt": "A dark water buffalo stands in a green river inside an arch on hot pink, a white egret on its back facing the other way.",
-    "media": "docs/media/noon-in-the-river.webp",
-    "source": "gallery/noon-in-the-river",
+    "media": "gallery/pictures/noon-in-the-river/noon-in-the-river.webp",
+    "source": "gallery/pictures/noon-in-the-river",
     "painter": "engine 0.2.0"
   },
   {
@@ -31,8 +31,35 @@
     "title": "Goose on Duty",
     "request": "A white goose in a hi-vis vest guarding a very small puddle with one traffic cone, on a big empty road in early light. Deadpan, painted, lots of space, no words. 4:5.",
     "alt": "A white goose in a yellow hi-vis vest stands guard beside a traffic cone and a small puddle on an empty road in low morning light.",
-    "media": "docs/media/goose-on-duty.webp",
-    "source": "gallery/goose-on-duty",
+    "media": "gallery/pictures/goose-on-duty/goose-on-duty.webp",
+    "source": "gallery/pictures/goose-on-duty",
+    "painter": "engine 0.2.0"
+  },
+  {
+    "kind": "still",
+    "title": "Doing Its Best",
+    "request": "A polar bear sitting on a folding garden chair in the middle of a huge summer lawn, eyes shut, in front of one very small electric fan. Deadpan, painted, lots of space, no words. 4:5.",
+    "alt": "A polar bear sits on a small striped folding chair on a wide green lawn, eyes closed, enjoying the breeze from a tiny electric fan.",
+    "media": "gallery/pictures/doing-its-best/doing-its-best.webp",
+    "source": "gallery/pictures/doing-its-best",
+    "painter": "engine 0.2.0"
+  },
+  {
+    "kind": "still",
+    "title": "The Long Way Home",
+    "request": "An ostrich driving an open car through a red desert at sunset, scarf streaming behind, with one large egg belted into the back seat. Strong colours, thick brush strokes and chalk, no words. 4:5.",
+    "alt": "An ostrich in a long yellow scarf drives a turquoise open car through a red desert at sunset, with a large egg strapped into the back seat.",
+    "media": "gallery/pictures/the-long-way-home/the-long-way-home.webp",
+    "source": "gallery/pictures/the-long-way-home",
+    "painter": "engine 0.2.0"
+  },
+  {
+    "kind": "still",
+    "title": "Slow Light",
+    "request": "A giant snail carrying a lit lighthouse on its back through a night storm at sea, with one small boat below the light. Thick brush strokes, rain and chalk, no words. 4:5.",
+    "alt": "A giant snail wades through a stormy night sea carrying a red and white lighthouse on its shell, its beam sweeping over a tiny sailing boat.",
+    "media": "gallery/pictures/slow-light/slow-light.webp",
+    "source": "gallery/pictures/slow-light",
     "painter": "engine 0.2.0"
   }
 ]

@@ -1,20 +1,68 @@
 # Gallery
 
-The pictures on the [front page](../README.md) were painted by the Daubwright engine, by following the Skill. These are their programs.
+Pictures, posters and comics made with Daubwright. Every one is a program you can open, change and run again. The words in quotes are the request behind each piece.
 
-| Picture | Program |
-|---|---|
-| Umbrella Weather, wide | [`umbrella-weather-wide`](umbrella-weather-wide) |
-| Umbrella Weather | [`umbrella-weather`](umbrella-weather) |
-| Noon in the River | [`noon-in-the-river`](noon-in-the-river) |
-| Goose on Duty | [`goose-on-duty`](goose-on-duty) |
+<p align="center"><a href="#pictures"><b>Pictures</b></a> &nbsp;·&nbsp; <a href="#posters"><b>Posters</b></a> &nbsp;·&nbsp; <a href="#comics"><b>Comics</b></a> &nbsp;·&nbsp; <a href="#paint-one-yourself"><b>Paint one yourself</b></a></p>
 
-To paint one yourself, start a new piece, put the program in it and save the picture:
+## Pictures
+
+<table align="center">
+<tr>
+<td align="center" valign="top" width="33%"><a href="pictures/umbrella-weather/umbrella-weather.webp"><img src="pictures/umbrella-weather/umbrella-weather.webp" alt="An orca arcs across a burning red-orange sky over a small red boat, where a woman sits under a green umbrella with her dog in front of a huge pale sun." width="290"></a><br><b>Umbrella Weather</b><br><sub>“An orca leaping right over a small boat at sunset, and the woman in the boat has calmly put up an umbrella. A few bold colours, thick visible brush strokes, chalk, no words. 4:5.”</sub><br><a href="pictures/umbrella-weather/main.js">Program</a></td>
+<td align="center" valign="top" width="33%"><a href="pictures/noon-in-the-river/noon-in-the-river.webp"><img src="pictures/noon-in-the-river/noon-in-the-river.webp" alt="A dark water buffalo stands in a green river inside an arch on hot pink, with a white egret on its back facing the other way." width="290"></a><br><b>Noon in the River</b><br><sub>“A water buffalo standing belly-deep in a river with an egret on its back, seen through an arch on a hot pink ground. Loose separate brush strokes with the pink showing through, thin drawn frame lines, no words. 4:5.”</sub><br><a href="pictures/noon-in-the-river/main.js">Program</a></td>
+<td align="center" valign="top" width="33%"><a href="pictures/goose-on-duty/goose-on-duty.webp"><img src="pictures/goose-on-duty/goose-on-duty.webp" alt="A white goose in a yellow hi-vis vest stands guard beside a traffic cone and a small puddle on an empty road in low morning light." width="290"></a><br><b>Goose on Duty</b><br><sub>“A white goose in a hi-vis vest guarding a very small puddle with one traffic cone, on a big empty road in early light. Deadpan, painted, lots of space, no words. 4:5.”</sub><br><a href="pictures/goose-on-duty/main.js">Program</a></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="33%"><a href="pictures/doing-its-best/doing-its-best.webp"><img src="pictures/doing-its-best/doing-its-best.webp" alt="A polar bear sits on a small striped folding chair on a wide green lawn, eyes closed, enjoying the breeze from a tiny electric fan." width="290"></a><br><b>Doing Its Best</b><br><sub>“A polar bear sitting on a folding garden chair in the middle of a huge summer lawn, eyes shut, in front of one very small electric fan. Deadpan, painted, lots of space, no words. 4:5.”</sub><br><a href="pictures/doing-its-best/main.js">Program</a></td>
+<td align="center" valign="top" width="33%"><a href="pictures/the-long-way-home/the-long-way-home.webp"><img src="pictures/the-long-way-home/the-long-way-home.webp" alt="An ostrich in a long yellow scarf drives a turquoise open car through a red desert at sunset, with a large egg strapped into the back seat." width="290"></a><br><b>The Long Way Home</b><br><sub>“An ostrich driving an open car through a red desert at sunset, scarf streaming behind, with one large egg belted into the back seat. Strong colours, thick brush strokes and chalk, no words. 4:5.”</sub><br><a href="pictures/the-long-way-home/main.js">Program</a></td>
+<td align="center" valign="top" width="33%"><a href="pictures/slow-light/slow-light.webp"><img src="pictures/slow-light/slow-light.webp" alt="A giant snail wades through a stormy night sea carrying a red and white lighthouse on its shell, its beam sweeping over a tiny sailing boat." width="290"></a><br><b>Slow Light</b><br><sub>“A giant snail carrying a lit lighthouse on its back through a night storm at sea, with one small boat below the light. Thick brush strokes, rain and chalk, no words. 4:5.”</sub><br><a href="pictures/slow-light/main.js">Program</a></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="33%"><a href="pictures/slept-through-it/slept-through-it.webp"><img src="pictures/slept-through-it/slept-through-it.webp" alt="A spotted leopard sleeps draped along a branch, legs hanging, inside a circle of violet dusk with a pale moon, on a saffron ground." width="290"></a><br><b>Slept Through It</b><br><sub>“A leopard fast asleep over a branch with its legs and tail hanging down, inside a circle of violet dusk on a hot saffron ground. Loose brush strokes with the ground showing through, thin drawn frame lines, no words. Square.”</sub><br><a href="pictures/slept-through-it/main.js">Program</a></td>
+<td align="center" valign="top" width="33%"><a href="pictures/the-whippet-is-winning/the-whippet-is-winning.webp"><img src="pictures/the-whippet-is-winning/the-whippet-is-winning.webp" alt="A woman in a red jersey rides hard past golden wheat, her long braid flying, while a grey whippet stretches out ahead of her with all four feet off the road." width="290"></a><br><b>The Whippet Is Winning</b><br><sub>“A woman racing flat out on a bicycle past golden wheat fields, and a whippet overtaking her without trying. Few strong colours, everything leaning into the speed, thick brush strokes and chalk, no words. Square.”</sub><br><a href="pictures/the-whippet-is-winning/main.js">Program</a></td>
+<td align="center" valign="top" width="33%"><a href="pictures/moving-house/moving-house.webp"><img src="pictures/moving-house/moving-house.webp" alt="A red-crowned crane flies over flooded rice fields at dawn, carrying a small violet house with a red roof and lit windows from its feet. A woman waves from the window, washing trails behind on its line, and a farmer below waves back." width="290"></a><br><b>Moving House</b><br><sub>“A crane flying over flooded rice fields at dawn with a small lit house hanging from its feet, washing still on the line, someone waving from the window.”</sub><br><a href="pictures/moving-house/main.js">Program</a></td>
+</tr>
+</table>
+
+## Posters
+
+<table align="center">
+<tr>
+<td align="center" valign="top" width="50%"><a href="posters/deep-end/deep-end.webp"><img src="posters/deep-end/deep-end.webp" alt="An elephant swims in a deep blue sea under a pink sky, trunk raised above the water with a white bird standing on its tip. DEEP END is painted across the dark water." width="430"></a><br><b>Deep End</b><br><sub>“A poster for a wall, painted like real gouache and chalk with thick visible brush strokes: in early gold and pink light an elephant swims in a deep cobalt sea with its trunk up for air, a white bird has taken the trunk for a post, and the words DEEP END are brushed into the bottom of the sea.”</sub><br><a href="posters/deep-end/main.js">Program</a></td>
+<td align="center" valign="top" width="50%"><a href="posters/long-winter/long-winter.webp"><img src="posters/long-winter/long-winter.webp" alt="A giraffe stands in falling snow with a red scarf wound round and round its long neck. LONG is painted in tall white letters beside the neck and WINTER in blue on the snow." width="430"></a><br><b>Long Winter</b><br><sub>“A poster for a wall, painted like real gouache and chalk with thick visible brush strokes: a patient giraffe stands in a snowstorm with one endless red scarf wound up its whole neck. LONG is painted in tall snow-white letters beside the neck and WINTER in blue on the snow.”</sub><br><a href="posters/long-winter/main.js">Program</a></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><a href="posters/table-for-one/table-for-one.webp"><img src="posters/table-for-one/table-for-one.webp" alt="A walrus with a teal napkin tucked in sits alone under a red lamp in a dark green restaurant, with one small fish on its plate. TABLE FOR ONE is painted in wine red on the tablecloth." width="430"></a><br><b>Table for One</b><br><sub>“A poster for a wall, painted like real gouache and chalk with thick visible brush strokes: a walrus with a napkin tucked in dines alone under one lamp in a dark green restaurant, with one small fish on the plate. TABLE FOR ONE is painted in wine red on the hanging tablecloth.”</sub><br><a href="posters/table-for-one/main.js">Program</a></td>
+<td align="center" valign="top" width="50%"><a href="posters/wild-weather/wild-weather.webp"><img src="posters/wild-weather/wild-weather.webp" alt="A dark purple horse gallops through rain and yellow storm light, its long mane streaming up into the cloud. WILD WEATHER is painted in yellow inside the cloud." width="430"></a><br><b>Wild Weather</b><br><sub>“A poster for a wall, painted like real gouache and chalk with thick visible brush strokes: a dark horse gallops over a wet plain in yellow storm light, and its mane blows up into the rain cloud. WILD WEATHER is painted in lightning yellow inside the cloud.”</sub><br><a href="posters/wild-weather/main.js">Program</a></td>
+</tr>
+</table>
+
+## Comics
+
+<table align="center">
+<tr>
+<td align="center" valign="top" width="50%"><a href="comics/a-small-tip/a-small-tip.webp"><img src="comics/a-small-tip/a-small-tip.webp" alt="A five-panel comic. A tip screen turns towards a woman in a mustard coat at a coffee shop, then at a self-checkout where she did all the work, then from a cheerful burglar at her window. At home her own dog, slipper in mouth, pushes one towards her: &quot;Not you too.&quot; In the last panel she hugs the dog in tears: &quot;Take the house.&quot;" width="430"></a><br><b>A Small Tip</b><br><sub>“Make a five-panel comic about a tip screen that keeps turning round in stranger and stranger places, ending with the woman's own dog. Portrait for X, big hand lettering, use my script.”</sub><br><a href="comics/a-small-tip/main.js">Program</a></td>
+<td align="center" valign="top" width="50%"><a href="comics/annual-review/annual-review.webp"><img src="comics/annual-review/annual-review.webp" alt="A five-panel comic. A black dog in glasses and a red tie reviews its human, Kevin, from behind a desk. Dinner is on time, belly rubs are superb. Then the light drops and the dog slides a tuft of golden hair across the desk: &quot;One concern. Whose hair is this?&quot; Kevin, sweating: &quot;It was one pat!&quot; The dog, tearful: &quot;There were treats, Kevin.&quot;" width="430"></a><br><b>Annual Review</b><br><sub>“Make a five-panel comic where a dog gives its human an annual performance review: very fair, very kind, one serious concern. Portrait for X, big hand lettering, use my script.”</sub><br><a href="comics/annual-review/main.js">Program</a></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><a href="comics/hot-air/hot-air.webp"><img src="comics/hot-air/hot-air.webp" alt="A five-panel comic. A boss opens a meeting with &quot;This will be quick,&quot; beside a tiny potted plant. With every phrase the plant grows: &quot;Delicious.&quot; &quot;More.&quot; When the room is a jungle and the boss says &quot;Okay, I think we're done,&quot; the staff look up in hope. The plant raises one giant leaf: &quot;Quick question.&quot; Every face falls." width="430"></a><br><b>Hot Air</b><br><sub>“Make a five-panel comic about a meeting that could have been an email, seen from the office plant's side: the more they talk, the more it grows. Portrait for X, big hand lettering, use my script.”</sub><br><a href="comics/hot-air/main.js">Program</a></td>
+<td align="center" valign="top" width="50%"><a href="comics/new-year-new-me/new-year-new-me.webp"><img src="comics/new-year-new-me/new-year-new-me.webp" alt="A five-panel comic. A raccoon joins a gym on January 1 because he wants its dumpster. The dumpster is full of kale. By January 10 he is hugely muscular and starving. On January 17 a gym guy says &quot;I quit&quot; beside the dumpster, holding a pizza. The raccoon, tearful, holds the man's face in his paws: &quot;I'm so proud of you.&quot;" width="430"></a><br><b>New Year, New Me</b><br><sub>“Make a five-panel comic about a raccoon who joins a gym on January 1 for its dumpster, and is the only one hoping everybody quits. Portrait for X, big hand lettering, use my script.”</sub><br><a href="comics/new-year-new-me/main.js">Program</a></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><a href="comics/what-was-the-rent/what-was-the-rent.webp"><img src="comics/what-was-the-rent/what-was-the-rent.webp" alt="A five-panel comic. A ghost bursts through a wall shouting &quot;Boo!&quot; at two roommates holding an envelope; one says &quot;Not now.&quot; The ghost says it died here in 1974. &quot;What was the rent?&quot; &quot;$140.&quot; The roommates scream. Shown this month's envelope, the ghost faints. All three hide under a blanket with a flashlight: &quot;It comes back every month.&quot;" width="430"></a><br><b>What Was the Rent?</b><br><sub>“Make a five-panel comic about a ghost who cannot scare its new roommates because the rent is scarier. Portrait for X, big hand lettering, use my script.”</sub><br><a href="comics/what-was-the-rent/main.js">Program</a></td>
+</tr>
+</table>
+
+## Paint one yourself
+
+From the top folder of this repository, start a new piece, copy in the program and its section's shared files, and save the picture:
 
 ```sh
-node skills/daubwright/scripts/new-study.mjs ../umbrella-weather
-cp gallery/umbrella-weather/*.js ../umbrella-weather/
-node skills/daubwright/scripts/capture.mjs ../umbrella-weather --out ../umbrella-weather/picture.png
+node skills/daubwright/scripts/new-study.mjs ../my-piece
+cp gallery/pictures/*.js gallery/pictures/umbrella-weather/*.js ../my-piece/
+node skills/daubwright/scripts/capture.mjs ../my-piece --out ../my-piece/picture.png
 ```
 
-They were painted with an earlier build of engine 0.2.0, so small details can differ. Licence for the pictures: [CC BY 4.0](LICENSE).
+For a poster or a comic, change `pictures` to `posters` or `comics`, and use that piece's folder name. The front page's banner is in [`pictures/umbrella-weather-wide`](pictures/umbrella-weather-wide).
+
+Small details can differ from the pictures here, which were made with engine 0.2.0. Licence for the pictures: [CC BY 4.0](LICENSE).

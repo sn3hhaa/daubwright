@@ -50,7 +50,7 @@ export function scenes<N extends string>(stage: Pick<Stage, "width" | "height" |
       const plan = schedule("film", fps, shots.map((shot) => ({ shot, seconds: shot.seconds, over: shot.by && shot.by !== "cut" ? shot.over ?? 0.5 : 0 }))), seconds = plan.frames / fps;
       const enter = ({ shot, frames, start }: { shot: FilmShot<N>; frames: number; start: number }, f: number) => () => { stage.camera.x = 0; stage.camera.y = 0; stage.camera.zoom = 1; shot.update?.({ frame: f - start, seconds: (f - start) / fps, phase: (f - start) / frames }); };
       frameCount(seconds, fps);
-      return { seconds, fps, once: true, repeat, update({ frame }) {
+      return { seconds, fps, once: true, repeat, joins: plan.joins, update({ frame }) {
         const { here, last, progress } = plan.at(frame);
         now = { scene: here.shot.scene, arrive: enter(here, frame), ...(last ? { from: last.shot.scene, left: enter(last, frame), by: here.shot.by ?? "cut", progress } : {}) };
       } };

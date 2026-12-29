@@ -1,8 +1,33 @@
 # Changelog
 
-Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Nothing has been released yet.
+Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html). There are no tagged releases yet; the `main` branch is what gets installed.
 
-## Unreleased
+## 0.2.1
+
+### Added
+
+- Your own video as a painted flipbook (MP4, GIF, sheets to print) or a painted film, and your own photos as a painted photobooth strip: two pages that open with a double click, and `flipbook.mjs` and `photobooth.mjs`.
+- `h.light`, for light falling on a surface: yellow stays clean over blue, where a thin coat used to turn green.
+- `h.arm` and `mitten`: an arm and a simple hand in one outline, resting, holding, pointing or waving.
+- "Start from the light" in the colour guide, a landscape guide for a mountain, a beach, a forest and a night sky, and a section on hands.
+- `capture.mjs --joins`: a sheet of frames every quarter second around each cut of a film, and a warning where nothing moves.
+
+### Changed
+
+- The person's words decide: the guide now says to make what was asked, all of it and nothing extra, and to invent only when the request leaves the idea open. The brief and the idea page follow it.
+- The Skill's description answers plain requests that name no style, and says what it is not for.
+- Films must connect: the guide has a rule for actions and cuts and a method (rough moving version, check the joins, then paint), and the film starter shows it.
+- An outline is now a darker shade of the thing's own colour unless you give a `line`, instead of one colour for the whole picture; `ownLine` gives the colour.
+- Starters, examples and ready palettes no longer share violet and navy lines or grey-green walls, which agents were copying into every picture.
+- The guide no longer tells agents to build hands from separate fingers.
+- Pale areas take less dark mottling, so cream, sand and white no longer look stained. Faces have `plain: true`, and arms and hands use it, so skin stays even.
+- A capture that runs out of time says how to give it more.
+
+### Fixed
+
+- Video: the reader could take the old picture just after a seek, and an export could draw its first frame before the picture had arrived.
+
+## 0.2.0, 2026-12-29
 
 ### Added
 
@@ -10,12 +35,12 @@ Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic V
 - `hand.js`, the house look as a few calls, used by every starter. Walls and skies are calm unless you ask for `busy`.
 - Loops, films, comics and books, browser scenes and games, painted words, and real 3D places in `space.js`.
 - Ready-painted horse and capybara, and characters that can be saved for another project.
-- Your own video as a painted flipbook (MP4, GIF, sheets to print) or a painted film, and your own photos as a painted photobooth strip: two pages that open with a double click, and `flipbook.mjs` and `photobooth.mjs`.
 - Export to PNG, JPG, WebP, GIF, PDF, MP4 (with your own FFmpeg) and single HTML files.
 - Six starters and five examples.
 - Quick start, five tutorials, architecture and licensing notes, contribution guide, code of conduct and project records.
 - A README showcase, filled from `docs/showcase/pieces.json` by `tools/showcase.mjs`.
 - A README with a wide banner, painted pictures and a flowchart, which says how Daubwright was built with Capy.
+- A gallery of pictures, posters and comics, each with its request and its program.
 - A guide to building a creative Agent Skill with Capy, in `docs/built-with-capy.md`.
 - Finger frame: a page and a script that turn a clip of someone framing a view with their fingers into a painting, hands and scenery included, with another world inside the frame. Four worlds; an option keeps the surroundings as filmed; vertical, square and landscape MP4. Tested on computer-made hands only.
 

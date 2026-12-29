@@ -82,7 +82,7 @@ export async function openPage(url, { width = 1280, height = 900, timeout = 1200
     };
     ws.onclose = () => { for (const w of waiting.values()) w.reject(new Error("Chrome closed")); waiting.clear(); };
     const send = (method, params = {}) => new Promise((resolve, reject) => {
-      const n = ++id, timer = setTimeout(() => { waiting.delete(n); reject(new Error(method + " timed out after " + timeout + " ms")); }, timeout);
+      const n = ++id, timer = setTimeout(() => { waiting.delete(n); reject(new Error(method + " timed out after " + timeout / 1000 + " s. The page may still have been painting: raise --timeout, or draft with --scale 0.5")); }, timeout);
       waiting.set(n, { resolve: (v) => { clearTimeout(timer); resolve(v); }, reject: (e) => { clearTimeout(timer); reject(e); } });
       ws.send(JSON.stringify({ id: n, method, params, ...(session ? { sessionId: session } : {}) }));
     });
@@ -99,7 +99,7 @@ export async function openPage(url, { width = 1280, height = 900, timeout = 1200
     const until = Date.now() + timeout;
     let info;
     while (true) {
-      info = await evaluate("(() => { const h = " + HOOK + "; return h && { ready: h.ready, error: h.error, kind: h.kind, width: h.width, height: h.height, frames: h.frames, fps: h.fps }; })()");
+      info = await evaluate("(() => { const h = " + HOOK + "; return h && { ready: h.ready, error: h.error, kind: h.kind, width: h.width, height: h.height, frames: h.frames, fps: h.fps, joins: h.joins }; })()");
       if (info?.error) throw new Error("page failed: " + info.error);
       if (info?.ready) break;
       if (errors.length) throw new Error("page failed: " + errors.join("\n"));
