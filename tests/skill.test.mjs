@@ -169,3 +169,11 @@ test("light over blue stays warm, and a hand grows out of its arm in every pose"
   ok(node("capture.mjs", dir, "--out", out, "--twice")); const { rgb } = readPng(readFileSync(out));
   let green = 0, all = 0; for (let i = 0; i < 3; i++) for (let y = 60; y < 150; y += 2) for (let x = 60 + i * 190; x < 160 + i * 190; x += 2) { const j = (y * 600 + x) * 3; all++; green += rgb[j + 1] > rgb[j] + 4; } assert.ok(green < all * 0.01, green + " green pixels of " + all);
 });
+
+test("a film shows its cuts a quarter second apart, and says where nothing moves", () => {
+  const out = path.join(tmp, "joins.png"), said = ok(node("capture.mjs", page("film joins", null, "film"), "--joins", out));
+  assert.doesNotMatch(said, /nothing moves/); const { width, height } = readPng(readFileSync(out)); assert.equal(width, 2700); assert.ok(height < 220, "one row for one cut: " + height);
+  const still = page("film still", "const s = await F.createStage({ width: 320, height: 180, seed: 'f', paper: '#ffffff' }), a = s.plane('a', { depth: 0 }), b = s.plane('b', { depth: 0 }); a.wash(F.rect(20, 20, 60, 60), { color: '#a03020' }); b.wash(F.rect(20, 20, 60, 60), { color: '#2040a0' });\nconst show = F.scenes(s, { a: { planes: [a] }, b: { planes: [b] } });\ns.loop(show.film([{ scene: 'a', seconds: 1 }, { scene: 'b', seconds: 1 }], { fps: 12 })).play();");
+  assert.match(ok(node("capture.mjs", still, "--joins", out)), /nothing moves from 0\.00 s to 1\.00 s[^]*nothing moves from 1\.00 s to 2\.00 s/);
+  assert.equal(node("capture.mjs", still, "--joins", out, "--joins-at", "40").status, 1); assert.equal(node("capture.mjs", page("no cuts", null, "loop"), "--joins", out).status, 1);
+});

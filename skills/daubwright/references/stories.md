@@ -42,12 +42,36 @@ Write one line for each panel or shot: what changes. If nothing changes, cut it.
 
 `new-study.mjs my-film --kind film`. There is one way to make a film: `show = scenes(stage, { street: { planes }, room: { planes } })`, then `stage.loop(show.film([{ scene, seconds, by, over, update }], { fps }))`. `by` is `cut`, `fade`, `wipe` or `bloom`, and `over` its length in seconds. Reuse one character sheet for actors in every scene.
 
-1. `update` only moves things; planes and poses are painted before the film starts. Painting before the page is ready has a limit of 120 seconds; raise it with `--timeout`.
-2. A shot lasts 2 to 6 seconds and holds one action. Cut on movement. Use `fade` or `bloom` only for a change of time or place.
-3. In each shot move one thing well, one thing slowly, and nothing else. A slow slide over layers at different speeds gives depth; keep it under a tenth of the frame's width a second.
-4. Look at `--sheet out/sheet.png --sheet-frames 0,18,36,...` with one frame for each shot, then two around each cut.
-5. A thing held, a string or a leash is drawn to the same named point in every pose, such as `mouth`, and that point is where the prop goes. Across a cut keep the prop on the same side and the movement in the same direction.
-6. It must be clear without sound; there is none. Put captions on screen long enough to read twice.
+**Shots must connect.** A film is one continuous action seen from several places, not a row of pictures. For every video, however short:
+
+- **An action shows its start, its middle and its end.** A hand reaches, closes, lifts. If there is no time for all three, choose a smaller action.
+- **Nobody teleports.** Whoever leaves on the right comes in from the left. If somebody is somewhere new, we saw them go, or the first thing in the shot shows how they came.
+- **Something carries every cut** into the next shot: a movement that goes on, a look and then what is seen, a shape in the same place on the screen, or an object that passes through. Name it in the plan. If you cannot, it is not a cut yet.
+- **Screen direction holds.** Whatever moves right keeps moving right after the cut, at about the same speed.
+- **The same thing looks the same.** A place, a frame, a prop and a character keep their shape, size and colours from shot to shot. Paint each once and reuse it. A closer view is the camera coming nearer to everything, not one thing growing.
+- **Nothing holds still for more than about half a second without life in it:** breath, a blink, hair, steam, a flicker, a line that boils.
+
+**The method: move first, paint last.**
+
+1. **Write the joins.** One line for each shot: `what happens, start / middle / end | what carries us into the next shot | direction`. Read only the middle column down the page; it should tell a chain of causes.
+2. **Rough version.** Build the whole film with flat shapes and real timing. The film starter has `const ROUGH = true` for this. No detail.
+3. **Check the joins** before any painting:
+   ```sh
+   node "$S/scripts/capture.mjs" my-film --joins out/joins.png --out out/rough.mp4
+   ```
+   `joins.png` has a row for each cut: every quarter second from one second before to one second after, with the first frame of the new shot in red. It also names any stretch longer than half a second in which nothing moves. Read each row from left to right as if it were one shot. Is the carrying thing on both sides of the red frame, on the same side of the screen, going the same way? Fix it and capture again until every row reads.
+4. **Play the rough film through** if you can play video; otherwise read the whole of it as `--sheet` pages of up to 24 frames, a quarter of a second apart.
+5. **Paint.** Set `ROUGH` to false and paint places, props and characters over the shapes that already work. Do not change timing now.
+6. **Before sending,** make `--joins` again from the painted film, look at every row, and play it through once more. Say which joins are weakest.
+
+Also:
+
+- `update` only moves things; planes and poses are painted before the film starts. Painting before the page is ready has a limit of 120 seconds; raise it with `--timeout`.
+- A shot lasts 2 to 6 seconds and holds one action. Use `fade` or `bloom` only for a change of time or place; it does not excuse a join that has nothing to carry it.
+- In each shot move one thing well and one thing slowly. A slow slide over layers at different speeds gives depth; keep it under a tenth of the frame's width a second, unless it follows somebody.
+- A thing held, a string or a leash is drawn to the same named point in every pose, such as `mouth`, and that point is where the prop goes.
+- It must be clear without sound; there is none. Put captions on screen long enough to read twice.
+- Shots joined with `film.mjs` or made by a 3D page do not know their cuts: give them with `--joins-at 36,72`, counted in frames.
 
 **From a finished comic:** reuse the character function and the palette, not the page. Recompose each panel for the wide frame, split it into back, character and front layers, replace balloons with captions that appear one at a time, and add the movement the panel implied. Panning across the page itself is only an animatic.
 
@@ -57,13 +81,7 @@ Use `stage.pages` for turning pages, or `stage.loop` at 8 to 12 drawings a secon
 
 ## Flipbook from the person's own video
 
-> **NOT IMPLEMENTED in this version.** No script here reads a video. Say so; do not imitate it with a filter. When `SKILL.md` or `scripts/` offers the tool, use it with this guidance.
-
-- Everything stays on their machine: nothing is uploaded. Ask whether the people in it agreed if the result will be published.
-- Choose 2 to 5 seconds with one clear action, a steady camera and a subject that stands apart from its background.
-- Repaint at 8 to 12 drawings a second, held; more only makes it shimmer. Each drawing is painted from shapes and colours found in the frame, in the same order as any other picture: masses, then line, then dry marks.
-- Paper and background grain stay fixed; only what moves is redrawn. Judge three neighbouring frames together for flicker, then faces and hands up close.
-- Offer to replace the background with a place of its own (see [ideas.md](ideas.md)); keep the person recognisable unless asked otherwise.
+`scripts/flipbook.mjs` does this: see [flipbook.md](flipbook.md).
 
 ## Finger frame
 

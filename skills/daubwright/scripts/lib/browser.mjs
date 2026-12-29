@@ -99,7 +99,7 @@ export async function openPage(url, { width = 1280, height = 900, timeout = 1200
     const until = Date.now() + timeout;
     let info;
     while (true) {
-      info = await evaluate("(() => { const h = " + HOOK + "; return h && { ready: h.ready, error: h.error, kind: h.kind, width: h.width, height: h.height, frames: h.frames, fps: h.fps }; })()");
+      info = await evaluate("(() => { const h = " + HOOK + "; return h && { ready: h.ready, error: h.error, kind: h.kind, width: h.width, height: h.height, frames: h.frames, fps: h.fps, joins: h.joins }; })()");
       if (info?.error) throw new Error("page failed: " + info.error);
       if (info?.ready) break;
       if (errors.length) throw new Error("page failed: " + errors.join("\n"));

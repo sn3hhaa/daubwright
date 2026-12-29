@@ -50,7 +50,7 @@ Answer each with something you can point at in the image. Score 0 to 2.
 
 Ship at 11 or more with no zero. A zero in 1 to 3 means redrawing, not adding texture. Be strict on question 3: faces, hands, legs and wheels are where viewers stop believing.
 
-For motion add: the loop closes, nothing flickers, holds are deliberate. For games add: it can be finished and restarted, the player always sees what can be touched, keyboard and pointer both work.
+For motion add: the loop closes, nothing flickers, holds are deliberate and alive. For films add: every row of `--joins` reads as one continuous action, in one direction, with the same places and people looking the same. For games add: it can be finished and restarted, the player always sees what can be touched, keyboard and pointer both work.
 
 For several pieces, put them side by side as thumbnails and use the check in [ideas.md](ideas.md): no shared background, horizon height or layout.
 

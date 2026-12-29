@@ -10,9 +10,11 @@ Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic V
 - `h.light`, for light falling on a surface: yellow stays clean over blue, where a thin coat used to turn green.
 - `h.arm` and `mitten`: an arm and a simple hand in one outline, resting, holding, pointing or waving.
 - "Start from the light" in the colour guide, a landscape guide for a mountain, a beach, a forest and a night sky, and a section on hands.
+- `capture.mjs --joins`: a sheet of frames every quarter second around each cut of a film, and a warning where nothing moves.
 
 ### Changed
 
+- Films must connect: the guide has a rule for actions and cuts and a method (rough moving version, check the joins, then paint), and the film starter shows it.
 - Starters, examples and ready palettes no longer share violet and navy lines or grey-green walls, which agents were copying into every picture.
 - The guide no longer tells agents to build hands from separate fingers.
 - Pale areas take less dark mottling, so cream, sand and white no longer look stained. Faces have `plain: true`, and arms and hands use it, so skin stays even.

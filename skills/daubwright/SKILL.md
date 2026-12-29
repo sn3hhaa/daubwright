@@ -27,7 +27,7 @@ To turn a film into a hand-painted flipbook, read [references/flipbook.md](refer
    ```
 2. **Fill `my-piece/BRIEF.md`.** Quote the request. Unless it asks for something plain, find the idea with [references/ideas.md](references/ideas.md): reject the obvious first version, then one surprising thing, a sense of scale, one small story detail, and a place, light and colours chosen for it. Ask the person only what you cannot sensibly choose.
 3. **Read** [references/visual-language.md](references/visual-language.md), "Start from the light" in [references/colour.md](references/colour.md), and one or two pages the subject needs from the table below, not all of them. [references/painting.md](references/painting.md) has every call.
-4. **Block in**, by editing the template's `main.js`: two or three `h.ground` areas and the hero's silhouette through `h.subject`. No detail. Capture and look (for motion add `--sheet out/sheet.png`).
+4. **Block in**, by editing the template's `main.js`: two or three `h.ground` areas and the hero's silhouette through `h.subject`. No detail. Capture and look (for motion add `--sheet out/sheet.png`; for a film `--joins out/joins.png`, and move everything as rough shapes before painting: [references/stories.md](references/stories.md)).
    ```sh
    node "$S/scripts/capture.mjs" my-piece --out my-piece/out/1.png
    node "$S/scripts/look.mjs" my-piece/out/1.png --out my-piece/out/1-look.png

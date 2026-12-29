@@ -56,7 +56,7 @@ export const attachMotion: AttachMotion = (core) => {
     ...shown,
     actor: (options) => { if (core.disposed) fail("disposed", "stage.actor: the stage was disposed"); return actors.actor(options); },
 
-    loop({ seconds, fps = 12, update, once = false, repeat = !once }: LoopOptions) {
+    loop({ seconds, fps = 12, update, once = false, repeat = !once, joins = [] }: LoopOptions) {
       const frames = frameCount(seconds, fps);
       actors.use({ frames, fps, once });
       start(once ? "film" : "loop");
@@ -72,7 +72,7 @@ export const attachMotion: AttachMotion = (core) => {
         }
         return paint(timeAt(f, frames, fps));
       };
-      const hook = publish({ kind: once ? "film" : "loop", fps, frames, render: seek });
+      const hook = publish({ kind: once ? "film" : "loop", fps, frames, joins, render: seek });
       let busy = false;
       const live = (f: number) => { const later = seek(f); if (later) { busy = true; later.catch((error) => { playing = false; window.__daubwright = { ...hook, error: String(error) }; }).finally(() => { busy = false; }); } };
       live(0);

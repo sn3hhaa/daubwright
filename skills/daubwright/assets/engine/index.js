@@ -245,7 +245,7 @@ function schedule(what, fps, shots) {
   return plan2.forEach((p, i) => {
     let next = plan2[i + 1];
     next && i && p.over + next.over > p.frames && fail("bad-argument", what + ": the transitions at both ends of shot " + i + " overlap");
-  }), { frames: end, at(frame) {
+  }), { frames: end, joins: plan2.slice(1).map((p) => p.start + Math.floor(p.over / 2)), at(frame) {
     let i = plan2.length - 1;
     for (; plan2[i].start > frame; ) i--;
     let here = plan2[i];
@@ -902,7 +902,7 @@ var attachMotion = (core) => {
   return {
     ...shown,
     actor: (options) => (core.disposed && fail("disposed", "stage.actor: the stage was disposed"), actors.actor(options)),
-    loop({ seconds, fps = 12, update, once: once2 = !1, repeat = !once2 }) {
+    loop({ seconds, fps = 12, update, once: once2 = !1, repeat = !once2, joins = [] }) {
       let frames = frameCount(seconds, fps);
       actors.use({ frames, fps, once: once2 }), start(once2 ? "film" : "loop");
       let restore = actors.save(), home = { x: core.camera.x, y: core.camera.y, zoom: core.camera.zoom }, shown2 = -1, playing = !1, origin = null, enter = (f) => {
@@ -913,7 +913,7 @@ var attachMotion = (core) => {
         if (f !== shown2)
           for (f !== shown2 + 1 && (actors.at(0), restore(), Object.assign(core.camera, home), shown2 = -1); shown2 < f; ) enter(++shown2);
         return paint(timeAt(f, frames, fps));
-      }, hook = publish({ kind: once2 ? "film" : "loop", fps, frames, render: seek }), busy = !1, live = (f) => {
+      }, hook = publish({ kind: once2 ? "film" : "loop", fps, frames, joins, render: seek }), busy = !1, live = (f) => {
         let later = seek(f);
         later && (busy = !0, later.catch((error) => {
           playing = !1, window.__daubwright = { ...hook, error: String(error) };
@@ -3924,7 +3924,7 @@ function scenes(stage, list, { seed = "scenes" } = {}) {
       let plan2 = schedule("film", fps, shots.map((shot) => ({ shot, seconds: shot.seconds, over: shot.by && shot.by !== "cut" ? shot.over ?? 0.5 : 0 }))), seconds = plan2.frames / fps, enter = ({ shot, frames, start }, f) => () => {
         stage.camera.x = 0, stage.camera.y = 0, stage.camera.zoom = 1, shot.update?.({ frame: f - start, seconds: (f - start) / fps, phase: (f - start) / frames });
       };
-      return frameCount(seconds, fps), { seconds, fps, once: !0, repeat, update({ frame }) {
+      return frameCount(seconds, fps), { seconds, fps, once: !0, repeat, joins: plan2.joins, update({ frame }) {
         let { here, last, progress } = plan2.at(frame);
         now = { scene: here.shot.scene, arrive: enter(here, frame), ...last ? { from: last.shot.scene, left: enter(last, frame), by: here.shot.by ?? "cut", progress } : {} };
       } };
