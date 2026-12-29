@@ -64,4 +64,5 @@ The film guidance and the film starter are new in 0.2.1. The starter's cut was c
 - Edge, and Windows beyond the small test above
 - a computer with a graphics card, so no claim about speed there
 - agents other than Claude
+- Claude in the browser (claude.ai)
 - motion was judged from still frames, a quarter of a second apart around cuts
