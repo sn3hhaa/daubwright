@@ -1,64 +1,38 @@
 [
   {
     "kind": "banner",
-    "title": "One Breath",
-    "alt": "A small girl in a yellow dress stands on a dark hill and blows a dandelion. Its seeds turn into stars and stream across the violet night sky as a glowing pink and cream Milky Way.",
+    "title": "Umbrella Weather, wide",
+    "request": "A wide banner of the orca leaping over the small boat at sunset, with the woman under her umbrella. The whole leap in view, clear when small, thick brush strokes and chalk, no words. 1920 x 820.",
+    "alt": "A wide painting of an orca leaping over a small red boat at sunset, where a woman sits calmly under a green umbrella with her dog.",
     "media": "docs/media/banner.jpg",
-    "painter": "engine 0.2.0",
-    "source": "gallery/one-breath"
+    "source": "gallery/umbrella-weather-wide",
+    "painter": "engine 0.2.0"
   },
   {
     "kind": "still",
-    "title": "The Fireflies Walked Him Home",
-    "request": "Make a square painting of a night forest. A small bear cub walks home, and hundreds of fireflies walk beside him in the shape of a big, kind bear.",
-    "alt": "In a dark green forest at night, glowing fireflies form the shape of a large gentle bear with closed eyes, walking behind a small brown cub.",
-    "media": "docs/media/fireflies-walked-him-home.webp",
-    "painter": "engine 0.2.0",
-    "source": "gallery/fireflies-walked-him-home"
+    "title": "Umbrella Weather",
+    "request": "An orca leaping right over a small boat at sunset, and the woman in the boat has calmly put up an umbrella. A few bold colours, thick visible brush strokes, chalk, no words. 4:5.",
+    "alt": "An orca arcs across a burning red-orange sky over a small red boat where a woman sits under a green umbrella with her dog, in front of a huge pale sun.",
+    "media": "docs/media/umbrella-weather.webp",
+    "source": "gallery/umbrella-weather",
+    "painter": "engine 0.2.0"
   },
   {
     "kind": "still",
-    "title": "Close Enough to Touch",
-    "request": "Make a square painting of a huge moon caught in the branches of a tree at night. A small child in pyjamas stands on the branch and touches it, and the light ripples.",
-    "alt": "A huge butter-yellow moon rests on a dark branch in a plum-coloured night. A small child in pale pyjamas reaches out and touches it, and rings of light spread from the hand.",
-    "media": "docs/media/close-enough-to-touch.webp",
-    "painter": "engine 0.2.0",
-    "source": "gallery/close-enough-to-touch"
+    "title": "Noon in the River",
+    "request": "A water buffalo standing belly-deep in a river with an egret on its back, seen through an arch on a hot pink ground. Loose separate brush strokes with the pink showing through, thin drawn frame lines, no words. 4:5.",
+    "alt": "A dark water buffalo stands in a green river inside an arch on hot pink, a white egret on its back facing the other way.",
+    "media": "docs/media/noon-in-the-river.webp",
+    "source": "gallery/noon-in-the-river",
+    "painter": "engine 0.2.0"
   },
   {
     "kind": "still",
-    "title": "The Waterfall's Plait",
-    "request": "Make a square painting of a waterfall in a warm pink canyon. A small girl stands on a plank and plaits the falling water like hair, with a ribbon at the end.",
-    "alt": "Between coral cliffs, a waterfall is braided like hair and tied with a yellow ribbon above a turquoise pool. A small girl in a blue dress stands on a plank, plaiting it.",
-    "media": "docs/media/waterfalls-plait.webp",
-    "painter": "engine 0.2.0",
-    "source": "gallery/waterfalls-plait"
-  },
-  {
-    "kind": "still",
-    "title": "Under the Edge of the Sea",
-    "request": "Make a square painting of a bright morning beach. A small child lifts the edge of the sea like a blanket and finds a baby whale asleep underneath. Turquoise sea, warm sand, one coral swimsuit.",
-    "alt": "On a sunny beach a small girl in a coral swimsuit lifts the foamy edge of the turquoise sea like a blanket. Underneath, a little pale blue whale is asleep.",
-    "media": "docs/media/under-the-edge-of-the-sea.webp",
-    "painter": "engine 0.2.0",
-    "source": "gallery/under-the-edge-of-the-sea"
-  },
-  {
-    "kind": "still",
-    "title": "The Mountain Was Cold",
-    "request": "Make a square painting of a sleeping mountain with a kind face in the snow at pink dusk. A small child wraps a very long yellow scarf round it.",
-    "alt": "A big blue mountain with a snowy cap sleeps with a smile under a pink sky. A small child in a green coat and red hat tucks a long yellow striped scarf around it.",
-    "media": "docs/media/the-mountain-was-cold.webp",
-    "painter": "engine 0.2.0",
-    "source": "gallery/the-mountain-was-cold"
-  },
-  {
-    "kind": "still",
-    "title": "Bringing the Clouds Down",
-    "request": "Make a square painting of high mountains on a clear morning. A small shepherd in an orange poncho leads her flock home, and the sheep are little clouds. One of them is still floating.",
-    "alt": "Below a tall blue mountain with snow, a small shepherd in an orange poncho and straw hat walks ahead of five sheep that are fluffy white clouds. A sixth is still floating down from the sky.",
-    "media": "docs/media/bringing-the-clouds-down.webp",
-    "painter": "engine 0.2.0",
-    "source": "gallery/bringing-the-clouds-down"
+    "title": "Goose on Duty",
+    "request": "A white goose in a hi-vis vest guarding a very small puddle with one traffic cone, on a big empty road in early light. Deadpan, painted, lots of space, no words. 4:5.",
+    "alt": "A white goose in a yellow hi-vis vest stands guard beside a traffic cone and a small puddle on an empty road in low morning light.",
+    "media": "docs/media/goose-on-duty.webp",
+    "source": "gallery/goose-on-duty",
+    "painter": "engine 0.2.0"
   }
 ]
