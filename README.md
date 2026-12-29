@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  Built with <a href="https://capy.ai">Capy</a> by Sneha Tiwari (<a href="https://github.com/sn3hhaa">@sn3hhaa</a>).<br>
+  Built with <a href="https://capy.ai">Capy</a> by <a href="https://github.com/sn3hhaa">@sn3hhaa</a>.<br>
   <sub>Disclosure: I'm a Capy Ambassador and get Capy Max free.</sub>
 </p>
 
@@ -106,7 +106,7 @@ No image generator is involved. To paint with the scripts yourself, follow the [
 
 ## Built with Capy
 
-Daubwright was built with [Capy](https://capy.ai) by Sneha Tiwari ([@sn3hhaa](https://github.com/sn3hhaa)). One Captain, an agent that runs other agents, directed parallel threads for the engine, the Skill, the tests and the art.
+Daubwright was built with [Capy](https://capy.ai) by [@sn3hhaa](https://github.com/sn3hhaa). One Captain, an agent that runs other agents, directed parallel threads for the engine, the Skill, the tests and the art.
 
 Disclosure: I'm a Capy Ambassador and get Capy Max free.
 
