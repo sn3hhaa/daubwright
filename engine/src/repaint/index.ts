@@ -21,7 +21,7 @@ export { createFinder } from "./finder/index.ts";
 export type { Finder } from "./finder/index.ts";
 export interface RepaintOptions {
   width: number; height: number; colours?: "own" | keyof typeof palettes | readonly Hex[]; recolour?: Recolour;
-  line?: Hex | false; detail?: number; seed?: Seed;
+  line?: Hex | "own" | false; detail?: number; seed?: Seed;
   /** Lift dark film toward daylight before painting: true (default) as far as each shot needs, false never. */
   light?: boolean;
   /** How closely the picture is studied: its short side in pixels while it is taken apart. Default 460; more keeps small faces, and takes longer. */
@@ -62,7 +62,7 @@ const EYES = [
 const BROWS = [[70, 63, 105, 66, 107], [300, 293, 334, 296, 336]] as const, LIPS = [61, 185, 40, 39, 37, 0, 267, 269, 270, 409, 291, 375, 321, 405, 314, 17, 84, 181, 91, 146] as const;
 /** Faces under this height, in thousandths of the short side, are drawn by their features alone. */
 const SMALL = 130;
-const MIXES = 36, GROUND = 5, FIGURE = 10, COBALT: Hex = "#0d4b8c";
+const MIXES = 36, GROUND = 5, FIGURE = 10;
 
 const hex2 = (v: number) => Math.round(clamp(v) * 255).toString(16).padStart(2, "0");
 function labHex(L: number, a: number, b: number): Hex {
@@ -85,9 +85,9 @@ function mixer(colours: RepaintOptions["colours"]): Mixer {
 }
 
 export function createRepainter(stage: Pick<Stage, "layer">, options: RepaintOptions): Repainter {
-  const { width, height, detail = 0.6, line = COBALT, seed = "repaint", light = true, sight = 460 } = options;
+  const { width, height, detail = 0.6, line = "own", seed = "repaint", light = true, sight = 460 } = options;
   if (!(width > 0 && height > 0)) bad("createRepainter: width and height must be above 0");
-  if (line) hexToRgb(line);
+  if (line && line !== "own") hexToRgb(line);
   if (typeof options.colours === "string" && options.colours !== "own" && !(options.colours in palettes)) bad("createRepainter: colours is \"own\", a list, or one of " + Object.keys(palettes).join(", "));
   const short = Math.min(width, height), du = short / 1000, fine = lerp(1.35, 0.7, clamp(detail));
   const k = Math.max(1e-6, short / Math.min(short, sight)), w = Math.max(32, Math.round(width / k)), h = Math.max(32, Math.round(height / k)), perDu = du / k;
@@ -100,8 +100,8 @@ export function createRepainter(stage: Pick<Stage, "layer">, options: RepaintOpt
   /** What the painting should look like so far, so a coat goes only where the last one fell short. */
   const now: Picture = { w, h, L: new Float32Array(w * h), a: new Float32Array(w * h), b: new Float32Array(w * h) };
 
-  let alone = false;
-  const reset = () => { mixes = before = body = drawn = focus = glance = null; for (const m of [earth, form]) { m.pots = null; m.labels = null; } kept = []; skins = []; lamp = { bend: 0, top: 0, a: 0, b: 0 }; for (const c of coats) c.slots = c.slots.map(() => []); };
+  let alone = false, push: number | null = null, tint0: { a: number; b: number } | null = null, quiet: Float32Array | null = null;
+  const reset = () => { mixes = before = body = drawn = focus = glance = null; for (const m of [earth, form]) { m.pots = null; m.labels = null; } push = tint0 = quiet = null; kept = []; skins = []; lamp = { bend: 0, top: 0, a: 0, b: 0 }; for (const c of coats) c.slots = c.slots.map(() => []); };
   const at = (x: number, y: number) => clamp(Math.floor(y), 0, h - 1) * w + clamp(Math.floor(x), 0, w - 1);
   const apart = (p: Picture, i: number, t: { L: number; a: number; b: number }) => Math.sqrt((p.L[i]! - t.L) ** 2 + 4.5 * ((p.a[i]! - t.a) ** 2 + (p.b[i]! - t.b) ** 2));
 
@@ -163,19 +163,24 @@ export function createRepainter(stage: Pick<Stage, "layer">, options: RepaintOpt
     for (let i = 0; i < p.L.length; i++) { const L = clamp(p.L[i]!), C = Math.hypot(p.a[i]!, p.b[i]!), k = 1 + 0.22 * smoothstep(0.02, 0.06, C); p.L[i] = L - 0.05 * Math.sin(2 * Math.PI * L); p.a[i]! *= k; p.b[i]! *= k; }
   }
   /** Shade on a coloured thing is painted as more of its colour, not as brown. */
-  function warm(p: Picture, body: Float32Array, most = 1): void {
+  function warm(p: Picture, body: Float32Array, most: number, first: boolean): void {
     let A = 0, B = 0; for (let i = 0; i < body.length; i++) if (body[i]! > 0.5 && p.L[i]! > 0.55 && Math.hypot(p.a[i]!, p.b[i]!) > 0.09) { A += p.a[i]!; B += p.b[i]!; }
-    const hue = Math.atan2(B, A), lit = Math.hypot(A, B) > 9;
+    // Both settle slowly inside a shot, or a coat would change colour as a face is found and lost.
+    if (first) { tint0 = tint0 ? { a: lerp(tint0.a, A, 0.08), b: lerp(tint0.b, B, 0.08) } : { a: A, b: B }; quiet = quiet ? quiet.map((v, i) => lerp(v, near[i]!, 0.1)) : near.slice(); }
+    const hue = Math.atan2(tint0!.b, tint0!.a), lit = Math.hypot(tint0!.a, tint0!.b) > 9, near0 = quiet!;
     for (let i = 0; i < body.length; i++) {
-      if (body[i]! < 0.5) continue; const C = Math.hypot(p.a[i]!, p.b[i]!), t = most * smoothstep(0.064, 0.1, C) * (1 - near[i]!); if (!t) continue; const L = p.L[i]!; p.L[i] = L + 0.42 * Math.max(0, 0.74 - L) * t; const k = 1 + t * clamp(0.135 / C - 1, 0, 0.55) * (1 - smoothstep(0.62, 0.8, L)); p.a[i]! *= k; p.b[i]! *= k;
+      if (body[i]! < 0.5) continue; const C = Math.hypot(p.a[i]!, p.b[i]!), t = most * smoothstep(0.064, 0.1, C) * (1 - near0[i]!); if (!t) continue; const L = p.L[i]!; p.L[i] = L + 0.42 * Math.max(0, 0.74 - L) * t; const k = 1 + t * clamp(0.135 / C - 1, 0, 0.55) * (1 - smoothstep(0.62, 0.8, L)); p.a[i]! *= k; p.b[i]! *= k;
       if (lit) { const h0 = Math.atan2(p.b[i]!, p.a[i]!), off = Math.atan2(Math.sin(hue - h0), Math.cos(hue - h0)); if (Math.abs(off) < 0.9) { const turn = off * 0.55 * t, c = Math.cos(turn), s = Math.sin(turn), a = p.a[i]!, b = p.b[i]!; p.a[i] = a * c - b * s; p.b[i] = a * s + b * c; } }
     }
   }
   /** Set the figure's tone apart from the ground right round it. */
-  function part(p: Picture, body: Float32Array): void {
-    const R = Math.round(Math.min(w, h) * 0.05), near = blur(body, w, h, R); let f = 0, F = 0, g = 0, G = 0;
-    for (let i = 0; i < near.length; i++) { const e = near[i]! * (1 - near[i]!) * 4; if (body[i]! > 0.5) { f += p.L[i]! * (0.2 + e); F += 0.2 + e; } else if (e > 0.2) { g += p.L[i]! * e; G += e; } }
-    if (F < 9 || G < 9) return; const d = f / F - g / G, short = clamp(0.24 - Math.abs(d), 0, 0.2) * (d < 0 ? -1 : 1);
+  function part(p: Picture, body: Float32Array, first: boolean): void {
+    const R = Math.round(Math.min(w, h) * 0.05), near = blur(body, w, h, R); let f = 0, F = 0, g = 0, G = 0, sq = 0;
+    for (let i = 0; i < near.length; i++) { const e = near[i]! * (1 - near[i]!) * 4; if (body[i]! > 0.5) { f += p.L[i]! * (0.2 + e); sq += p.L[i]! ** 2 * (0.2 + e); F += 0.2 + e; } else if (e > 0.2) { g += p.L[i]! * e; G += e; } }
+    if (F < 9 || G < 9) return;
+    // A figure both dark and light stands out by itself. Which way the rest are pushed is settled once a shot, and moves slowly.
+    if (first) { const d = f / F - g / G, own = Math.sqrt(Math.max(0, sq / F - (f / F) ** 2)), way = push === null || !push ? (d < 0 ? -1 : 1) : Math.sign(push), want = clamp(0.24 - d * way, 0, 0.2) * way * (1 - smoothstep(0.1, 0.2, own)); push = push === null ? want : lerp(push, want, 0.06); }
+    const short = push!;
     for (let i = 0; i < near.length; i++) p.L[i] = clamp(p.L[i]! + (body[i]! > 0.5 ? 0.45 * short : -0.55 * short * smoothstep(0, 0.4, near[i]!)), 0.02, 0.99);
   }
   /** The ground without its figures: what is round them runs on behind. */
@@ -288,17 +293,34 @@ export function createRepainter(stage: Pick<Stage, "layer">, options: RepaintOpt
     }
   }
 
+  /** Lines in one colour, or each stretch in a deeper tone of what it goes round: brown on brown fur, warm grey on wool. */
+  function ink(p: Picture, body: Float32Array, list: readonly Shape[], o: Omit<Parameters<Layer["contour"]>[1] & object, "color">): void {
+    if (!line || !list.length) return; if (line !== "own") { layer.contour(list, { ...o, color: line }); return; }
+    const tones = Array.from({ length: 4 }, () => ({ L: 0, a: 0, b: 0, n: 0, runs: [] as Shape[] })), R = Math.max(2, Math.round(Math.min(w, h) * 0.012));
+    for (const s of list) {
+      const pts = s.pts, n = pts.length; if (n < 2) continue;
+      const seen = pts.map(([x, y]) => { let L = 0, a = 0, b = 0, m = 0; for (let v = -R; v <= R; v += 2) for (let u = -R; u <= R; u += 2) { const i = at(x / k + u, y / k + v); if (body[i]! < 0.6) continue; L += p.L[i]!; a += p.a[i]!; b += p.b[i]!; m++; } return m ? [L / m, a / m, b / m] as const : null; }), W = Math.max(2, Math.round(n * 0.03));
+      const smooth = pts.map((_, i) => { let L = 0, a = 0, b = 0, m = 0; for (let j = i - W; j <= i + W; j++) { const q = seen[s.closed ? (j + n) % n : clamp(j, 0, n - 1)]; if (q) { L += q[0]; a += q[1]; b += q[2]; m++; } } return m ? [L / m, a / m, b / m] as const : [0.4, 0, 0] as const; });
+      const of = smooth.map(([L]) => (L < 0.34 ? 0 : L < 0.55 ? 1 : L < 0.75 ? 2 : 3)); smooth.forEach(([L, a, b], i) => { const t = tones[of[i]!]!; t.L += L; t.a += a; t.b += b; t.n++; });
+      if (of.every((v) => v === of[0])) { tones[of[0]!]!.runs.push(s); continue; }
+      const from = s.closed ? of.findIndex((v, i) => v !== of[(i + n - 1) % n]) : 0; let run: (readonly [number, number])[] = [];
+      for (let i = 0; i < n; i++) { const j = (from + i) % n; run.push(pts[j]!); const next = (j + 1) % n, last = i === n - 1; if (last ? s.closed : of[next] !== of[j]) run.push(pts[next]!); if (last || of[next] !== of[j]) { if (run.length > 1) tones[of[j]!]!.runs.push({ closed: false, pts: run }); run = []; } }
+    }
+    tones.forEach((t, i) => { if (t.runs.length) layer.contour(t.runs, { ...o, color: toHex(lerp(0.13, 0.5, t.L / t.n), (t.a / t.n) * 1.25, (t.b / t.n) * 1.25 + 0.008), seed: String(o.seed) + i }); });
+  }
   /** One line round each figure, then the few that describe it: eyes, mouth, a fold, a limb across the body. */
   function outlines(p: Picture, g: Grain, body: Float32Array, flow: Flow | null, spare: ((x: number, y: number) => boolean) | null): void {
     if (!line) return;
     const mask = Uint8Array.from(body, (v) => (v > 0.5 ? 0 : 255)), round: Shape[] = [], hem = blur(Float32Array.from(mask, (v) => (v ? 0 : 1)), w, h, 3);
+    // Where a figure ends only because a pointed-out spot does, there is no edge to draw.
+    const far = Math.round(Math.min(w, h) * 0.025), loose = ([x, y]: Pt) => { if (!kept.some((f) => f.score >= 99 && Math.abs(Math.hypot(x - f.x, y - f.y) / f.size - 0.6) < 0.16)) return false; const m = [0, 0, 0, 0, 0, 0, 0, 0]; for (let v = -far; v <= far; v += 3) for (let u = -far; u <= far; u += 3) { const i = at(x + u, y + v), o = body[i]! > 0.5 ? 0 : 4; m[o]! += p.L[i]!; m[o + 1]! += p.a[i]!; m[o + 2]! += p.b[i]!; m[o + 3]! += 1; } return !!m[3] && !!m[7] && Math.sqrt((m[0]! / m[3]! - m[4]! / m[7]!) ** 2 + 4.5 * ((m[1]! / m[3]! - m[5]! / m[7]!) ** 2 + (m[2]! / m[3]! - m[6]! / m[7]!) ** 2)) < 0.17; };
     for (const f of patches(mask, w, h, 60).patches) {
-      if (f.area < w * h * 0.003) continue; const pts = ease(f.pts, Math.round(6 * fine), 3, true), rim = (q: Pt) => q[0] < 3 || q[1] < 3 || q[0] > w - 3 || q[1] > h - 3, from = pts.findIndex(rim);
+      if (f.area < w * h * 0.003) continue; const pts = ease(f.pts, Math.round(6 * fine), 3, true), rim = (q: Pt) => q[0] < 3 || q[1] < 3 || q[0] > w - 3 || q[1] > h - 3 || loose(q), from = pts.findIndex(rim);
       if (from < 0) { round.push({ closed: true, pts: pts.map(([x, y]) => [x * k, y * k] as const) }); continue; }
       let run: Pt[] = []; const end = () => { if (run.length > 4) round.push({ closed: false, pts: run.map(([x, y]) => [x * k, y * k] as const) }); run = []; };
       for (let i = 0; i <= pts.length; i++) { const q = pts[(from + i) % pts.length]!; if (rim(q)) end(); else run.push(q); } end();
     }
-    if (round.length) layer.contour(round, { color: line, width: 7.5 * du, opacity: 0.97, slip: 1.5 * du, wobble: 1.2 * du, overshoot: 0, breaks: 0.02, seed: "round" });
+    ink(p, body, round, { width: 7.5 * du, opacity: 0.97, slip: 1.5 * du, wobble: 1.2 * du, overshoot: 0, breaks: 0.02, seed: "round" });
     const weight = new Float32Array(w * h); for (let i = 0; i < weight.length; i++) weight[i] = (hem[i]! > 0.97 ? 0.75 : 0) + (hem[i]! > 0.8 ? 0.7 * near[i]! : 0);
     if (drawn && flow) for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) weight[i]! *= 1 + 0.6 * drawn[at(x - flow.u[i]! + 0.5, y - flow.v[i]! + 0.5)]!;
     const map = new Float32Array(w * h), told = (l: { pts: Pt[] }) => l.pts.reduce((s, [x, y]) => s + near[at(x, y)]!, 0) / l.pts.length;
@@ -306,8 +328,8 @@ export function createRepainter(stage: Pick<Stage, "layer">, options: RepaintOpt
     const fineLines: Shape[] = [], folds: Shape[] = [];
     for (const l of found) { for (const [x, y] of l.pts) map[at(x, y)] = 4; const pts = ease(l.pts, l.eye > 0.35 ? 2 : 5, l.eye > 0.35 ? 2 : 3, false).map(([x, y]) => [x * k, y * k] as const); if (pts.length > 2) (l.eye > 0.35 ? fineLines : folds).push({ pts, closed: false }); }
     const spread = blur(map, w, h, 2); for (let i = 0; i < spread.length; i++) spread[i] = Math.min(1, spread[i]!); drawn = spread;
-    if (folds.length) layer.contour(folds, { color: line, width: 5 * du, opacity: 0.9, slip: 1.2 * du, wobble: 1.3 * du, overshoot: 4 * du, breaks: 0.04, seed: "fold" });
-    if (fineLines.length) layer.contour(fineLines, { color: line, width: 4.2 * du, opacity: 0.95, slip: 0, wobble: 0.6 * du, overshoot: 0, breaks: 0, seed: "feature" });
+    ink(p, body, folds, { width: 5 * du, opacity: 0.9, slip: 1.2 * du, wobble: 1.3 * du, overshoot: 4 * du, breaks: 0.04, seed: "fold" });
+    ink(p, body, fineLines, { width: 4.2 * du, opacity: 0.95, slip: 0, wobble: 0.6 * du, overshoot: 0, breaks: 0, seed: "feature" });
   }
   /** The lines that make a face: lids, eyes, the foot of the nose, the lips. Only what is not covered. */
   function features(p: Picture, faces: readonly Features[], frame: Pixels, skin: Float32Array | null): void {
@@ -332,7 +354,7 @@ export function createRepainter(stage: Pick<Stage, "layer">, options: RepaintOpt
       draw(thin, NOSE);
       if (gap(13, 14) > S * 0.045) { const lips = some([...LIP, ...[...CHOPS].reverse().slice(1, -1)]); if (some([61, 291, 0, 17]).filter(shown).length > 2) thin.push(curve(big(lips), { closed: true })); } else draw(thick, LIP);
       // On a large face the paint already says it; the line gives way and takes some of the colour round it.
-      const i = at(...q[159]!), ink = mix(line, toHex(0.24, p.a[i]!, p.b[i]!), 0.35 + 0.45 * large), firm = lerp(0.95, 0.7, large);
+      const i = at(...q[159]!), deep = toHex(0.24, p.a[i]!, p.b[i]!), ink = line === "own" ? deep : mix(line, deep, 0.35 + 0.45 * large), firm = lerp(0.95, 0.7, large);
       if (thick.length) layer.contour(thick, { color: ink, width: wide * 1.4, opacity: firm, slip: 0, wobble: 0.3 * wide, overshoot: 0, breaks: 0, vary: 0.9, seed: "lid" + n });
       if (thin.length) layer.contour(thin, { color: ink, width: wide, opacity: firm * 0.8, slip: 0, wobble: 0.3 * wide, overshoot: 0, breaks: 0.03, seed: "face" + n });
     }
@@ -385,7 +407,7 @@ export function createRepainter(stage: Pick<Stage, "layer">, options: RepaintOpt
       // A face has a person under it.
       const seeds = kept.flatMap((f) => (f.score >= 99 ? [{ ...f, sure: 0.97 }] : told ? [] : [{ ...f, size: f.size * 1.3, sure: 0.95 }, { x: f.x, y: f.y + f.size * 1.5, size: f.size * 2.2, sure: 0.75 }]));
       body = figure(plain, use, mixes, MIXES, flow, shape0, moved, seeds, changed, was); focus = body;
-      spots(picture, flow); for (const p of [plain, picture]) { warm(p, body, skin ? 0.3 : 1); part(p, body); }
+      spots(picture, flow); for (const p of [plain, picture]) { warm(p, body, skin ? 0.3 : 1, p === plain); part(p, body, p === plain); }
       layer.clear();
       const s = Math.min(w, h), back = behind(plain, body), field = calm(calm(back, Math.round(s * 0.024)), Math.round(s * 0.03)), shape = between(plain, calm(picture, 1), near);
       if (ground) shapes(field, (i) => use[i]! > 0.5, flow, earth, { count: GROUND, settle: Math.round(s * 0.03), least: 0.035, calm: 0.035, tone: 1, told: null, over: 7, soft: 20, name: "ground" });

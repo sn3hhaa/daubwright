@@ -711,7 +711,7 @@ var COATS = [
 ], EYES = [
   [[33, 246, 161, 160, 159, 158, 157, 173, 133], [133, 155, 154, 153, 145, 144, 163, 7, 33], 468, [469, 471, 470, 472], 33, 133, 159, 145],
   [[362, 398, 384, 385, 386, 387, 388, 466, 263], [263, 249, 390, 373, 374, 380, 381, 382, 362], 473, [474, 476, 475, 477], 362, 263, 386, 374]
-], NOSE = [98, 97, 2, 326, 327], LIP = [78, 191, 80, 81, 82, 13, 312, 311, 310, 415, 308], CHOPS = [78, 95, 88, 178, 87, 14, 317, 402, 318, 324, 308], BROWS = [[70, 63, 105, 66, 107], [300, 293, 334, 296, 336]], LIPS = [61, 185, 40, 39, 37, 0, 267, 269, 270, 409, 291, 375, 321, 405, 314, 17, 84, 181, 91, 146], SMALL = 130, MIXES = 36, GROUND = 5, FIGURE = 10, COBALT = "#0d4b8c", hex2 = (v) => Math.round(clamp(v) * 255).toString(16).padStart(2, "0");
+], NOSE = [98, 97, 2, 326, 327], LIP = [78, 191, 80, 81, 82, 13, 312, 311, 310, 415, 308], CHOPS = [78, 95, 88, 178, 87, 14, 317, 402, 318, 324, 308], BROWS = [[70, 63, 105, 66, 107], [300, 293, 334, 296, 336]], LIPS = [61, 185, 40, 39, 37, 0, 267, 269, 270, 409, 291, 375, 321, 405, 314, 17, 84, 181, 91, 146], SMALL = 130, MIXES = 36, GROUND = 5, FIGURE = 10, hex2 = (v) => Math.round(clamp(v) * 255).toString(16).padStart(2, "0");
 function labHex(L, a, b) {
   let l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3, m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3, s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
   return "#" + [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s].map((v) => hex2(v <= 31308e-7 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055)).join("");
@@ -729,13 +729,13 @@ function mixer(colours) {
   };
 }
 function createRepainter(stage, options) {
-  let { width, height, detail = 0.6, line = COBALT, seed = "repaint", light = !0, sight = 460 } = options;
-  width > 0 && height > 0 || bad("createRepainter: width and height must be above 0"), line && hexToRgb(line), typeof options.colours == "string" && options.colours !== "own" && !(options.colours in palettes) && bad('createRepainter: colours is "own", a list, or one of ' + Object.keys(palettes).join(", "));
-  let short = Math.min(width, height), du = short / 1e3, fine = lerp(1.35, 0.7, clamp(detail)), k = Math.max(1e-6, short / Math.min(short, sight)), w = Math.max(32, Math.round(width / k)), h = Math.max(32, Math.round(height / k)), perDu = du / k, mixed = mixer(options.colours), toHex = (L, a, b) => mixed(L, a, b, skins.some((q) => 0.35 * (L - q[0]) ** 2 + 5 * ((a - q[1]) ** 2 + (b - q[2]) ** 2) < 7e-3)), layer = stage.layer({ w: width, h: height, seed }), out = stage.layer({ w: width, h: height, seed: seed + "out" }), coats = COATS.map((c) => ({ ...c, px: c.width * perDu * (c.stick ? 1 : fine), slots: Array.from({ length: MIXES }, () => []) })), lamp = { bend: 0, top: 0, a: 0, b: 0 }, mixes = null, before = null, body = null, drawn = null, focus = null, glance = null, near = new Float32Array(w * h), skins = [], kept = [], count = 0, earth = { pots: null, labels: null }, form = { pots: null, labels: null }, now = { w, h, L: new Float32Array(w * h), a: new Float32Array(w * h), b: new Float32Array(w * h) }, alone = !1, reset = () => {
+  let { width, height, detail = 0.6, line = "own", seed = "repaint", light = !0, sight = 460 } = options;
+  width > 0 && height > 0 || bad("createRepainter: width and height must be above 0"), line && line !== "own" && hexToRgb(line), typeof options.colours == "string" && options.colours !== "own" && !(options.colours in palettes) && bad('createRepainter: colours is "own", a list, or one of ' + Object.keys(palettes).join(", "));
+  let short = Math.min(width, height), du = short / 1e3, fine = lerp(1.35, 0.7, clamp(detail)), k = Math.max(1e-6, short / Math.min(short, sight)), w = Math.max(32, Math.round(width / k)), h = Math.max(32, Math.round(height / k)), perDu = du / k, mixed = mixer(options.colours), toHex = (L, a, b) => mixed(L, a, b, skins.some((q) => 0.35 * (L - q[0]) ** 2 + 5 * ((a - q[1]) ** 2 + (b - q[2]) ** 2) < 7e-3)), layer = stage.layer({ w: width, h: height, seed }), out = stage.layer({ w: width, h: height, seed: seed + "out" }), coats = COATS.map((c) => ({ ...c, px: c.width * perDu * (c.stick ? 1 : fine), slots: Array.from({ length: MIXES }, () => []) })), lamp = { bend: 0, top: 0, a: 0, b: 0 }, mixes = null, before = null, body = null, drawn = null, focus = null, glance = null, near = new Float32Array(w * h), skins = [], kept = [], count = 0, earth = { pots: null, labels: null }, form = { pots: null, labels: null }, now = { w, h, L: new Float32Array(w * h), a: new Float32Array(w * h), b: new Float32Array(w * h) }, alone = !1, push = null, tint0 = null, quiet = null, reset = () => {
     mixes = before = body = drawn = focus = glance = null;
     for (let m of [earth, form])
       m.pots = null, m.labels = null;
-    kept = [], skins = [], lamp = { bend: 0, top: 0, a: 0, b: 0 };
+    push = tint0 = quiet = null, kept = [], skins = [], lamp = { bend: 0, top: 0, a: 0, b: 0 };
     for (let c of coats) c.slots = c.slots.map(() => []);
   }, at = (x, y) => clamp(Math.floor(y), 0, h - 1) * w + clamp(Math.floor(x), 0, w - 1), apart = (p, i, t) => Math.sqrt((p.L[i] - t.L) ** 2 + 4.5 * ((p.a[i] - t.a) ** 2 + (p.b[i] - t.b) ** 2));
   function brighten(p, use) {
@@ -830,13 +830,14 @@ function createRepainter(stage, options) {
       p.L[i] = L - 0.05 * Math.sin(2 * Math.PI * L), p.a[i] *= k2, p.b[i] *= k2;
     }
   }
-  function warm(p, body2, most = 1) {
+  function warm(p, body2, most, first) {
     let A = 0, B = 0;
     for (let i = 0; i < body2.length; i++) body2[i] > 0.5 && p.L[i] > 0.55 && Math.hypot(p.a[i], p.b[i]) > 0.09 && (A += p.a[i], B += p.b[i]);
-    let hue = Math.atan2(B, A), lit = Math.hypot(A, B) > 9;
+    first && (tint0 = tint0 ? { a: lerp(tint0.a, A, 0.08), b: lerp(tint0.b, B, 0.08) } : { a: A, b: B }, quiet = quiet ? quiet.map((v, i) => lerp(v, near[i], 0.1)) : near.slice());
+    let hue = Math.atan2(tint0.b, tint0.a), lit = Math.hypot(tint0.a, tint0.b) > 9, near0 = quiet;
     for (let i = 0; i < body2.length; i++) {
       if (body2[i] < 0.5) continue;
-      let C = Math.hypot(p.a[i], p.b[i]), t = most * smoothstep(0.064, 0.1, C) * (1 - near[i]);
+      let C = Math.hypot(p.a[i], p.b[i]), t = most * smoothstep(0.064, 0.1, C) * (1 - near0[i]);
       if (!t) continue;
       let L = p.L[i];
       p.L[i] = L + 0.42 * Math.max(0, 0.74 - L) * t;
@@ -850,14 +851,18 @@ function createRepainter(stage, options) {
       }
     }
   }
-  function part(p, body2) {
-    let R = Math.round(Math.min(w, h) * 0.05), near2 = blur(body2, w, h, R), f = 0, F = 0, g = 0, G = 0;
+  function part(p, body2, first) {
+    let R = Math.round(Math.min(w, h) * 0.05), near2 = blur(body2, w, h, R), f = 0, F = 0, g = 0, G = 0, sq = 0;
     for (let i = 0; i < near2.length; i++) {
       let e = near2[i] * (1 - near2[i]) * 4;
-      body2[i] > 0.5 ? (f += p.L[i] * (0.2 + e), F += 0.2 + e) : e > 0.2 && (g += p.L[i] * e, G += e);
+      body2[i] > 0.5 ? (f += p.L[i] * (0.2 + e), sq += p.L[i] ** 2 * (0.2 + e), F += 0.2 + e) : e > 0.2 && (g += p.L[i] * e, G += e);
     }
     if (F < 9 || G < 9) return;
-    let d = f / F - g / G, short2 = clamp(0.24 - Math.abs(d), 0, 0.2) * (d < 0 ? -1 : 1);
+    if (first) {
+      let d = f / F - g / G, own = Math.sqrt(Math.max(0, sq / F - (f / F) ** 2)), way = push === null || !push ? d < 0 ? -1 : 1 : Math.sign(push), want = clamp(0.24 - d * way, 0, 0.2) * way * (1 - smoothstep(0.1, 0.2, own));
+      push = push === null ? want : lerp(push, want, 0.06);
+    }
+    let short2 = push;
     for (let i = 0; i < near2.length; i++) p.L[i] = clamp(p.L[i] + (body2[i] > 0.5 ? 0.45 * short2 : -0.55 * short2 * smoothstep(0, 0.4, near2[i])), 0.02, 0.99);
   }
   function behind(p, body2) {
@@ -1014,12 +1019,64 @@ function createRepainter(stage, options) {
       }
     }
   }
+  function ink(p, body2, list, o) {
+    if (!line || !list.length) return;
+    if (line !== "own") {
+      layer.contour(list, { ...o, color: line });
+      return;
+    }
+    let tones = Array.from({ length: 4 }, () => ({ L: 0, a: 0, b: 0, n: 0, runs: [] })), R = Math.max(2, Math.round(Math.min(w, h) * 0.012));
+    for (let s of list) {
+      let pts = s.pts, n = pts.length;
+      if (n < 2) continue;
+      let seen = pts.map(([x, y]) => {
+        let L = 0, a = 0, b = 0, m = 0;
+        for (let v = -R; v <= R; v += 2) for (let u = -R; u <= R; u += 2) {
+          let i = at(x / k + u, y / k + v);
+          body2[i] < 0.6 || (L += p.L[i], a += p.a[i], b += p.b[i], m++);
+        }
+        return m ? [L / m, a / m, b / m] : null;
+      }), W = Math.max(2, Math.round(n * 0.03)), smooth = pts.map((_, i) => {
+        let L = 0, a = 0, b = 0, m = 0;
+        for (let j = i - W; j <= i + W; j++) {
+          let q = seen[s.closed ? (j + n) % n : clamp(j, 0, n - 1)];
+          q && (L += q[0], a += q[1], b += q[2], m++);
+        }
+        return m ? [L / m, a / m, b / m] : [0.4, 0, 0];
+      }), of = smooth.map(([L]) => L < 0.34 ? 0 : L < 0.55 ? 1 : L < 0.75 ? 2 : 3);
+      if (smooth.forEach(([L, a, b], i) => {
+        let t = tones[of[i]];
+        t.L += L, t.a += a, t.b += b, t.n++;
+      }), of.every((v) => v === of[0])) {
+        tones[of[0]].runs.push(s);
+        continue;
+      }
+      let from = s.closed ? of.findIndex((v, i) => v !== of[(i + n - 1) % n]) : 0, run = [];
+      for (let i = 0; i < n; i++) {
+        let j = (from + i) % n;
+        run.push(pts[j]);
+        let next = (j + 1) % n, last = i === n - 1;
+        (last ? s.closed : of[next] !== of[j]) && run.push(pts[next]), (last || of[next] !== of[j]) && (run.length > 1 && tones[of[j]].runs.push({ closed: !1, pts: run }), run = []);
+      }
+    }
+    tones.forEach((t, i) => {
+      t.runs.length && layer.contour(t.runs, { ...o, color: toHex(lerp(0.13, 0.5, t.L / t.n), t.a / t.n * 1.25, t.b / t.n * 1.25 + 8e-3), seed: String(o.seed) + i });
+    });
+  }
   function outlines(p, g, body2, flow, spare) {
     if (!line) return;
-    let mask = Uint8Array.from(body2, (v) => v > 0.5 ? 0 : 255), round = [], hem = blur(Float32Array.from(mask, (v) => v ? 0 : 1), w, h, 3);
+    let mask = Uint8Array.from(body2, (v) => v > 0.5 ? 0 : 255), round = [], hem = blur(Float32Array.from(mask, (v) => v ? 0 : 1), w, h, 3), far = Math.round(Math.min(w, h) * 0.025), loose = ([x, y]) => {
+      if (!kept.some((f) => f.score >= 99 && Math.abs(Math.hypot(x - f.x, y - f.y) / f.size - 0.6) < 0.16)) return !1;
+      let m = [0, 0, 0, 0, 0, 0, 0, 0];
+      for (let v = -far; v <= far; v += 3) for (let u = -far; u <= far; u += 3) {
+        let i = at(x + u, y + v), o = body2[i] > 0.5 ? 0 : 4;
+        m[o] += p.L[i], m[o + 1] += p.a[i], m[o + 2] += p.b[i], m[o + 3] += 1;
+      }
+      return !!m[3] && !!m[7] && Math.sqrt((m[0] / m[3] - m[4] / m[7]) ** 2 + 4.5 * ((m[1] / m[3] - m[5] / m[7]) ** 2 + (m[2] / m[3] - m[6] / m[7]) ** 2)) < 0.17;
+    };
     for (let f of patches(mask, w, h, 60).patches) {
       if (f.area < w * h * 3e-3) continue;
-      let pts = ease(f.pts, Math.round(6 * fine), 3, !0), rim = (q) => q[0] < 3 || q[1] < 3 || q[0] > w - 3 || q[1] > h - 3, from = pts.findIndex(rim);
+      let pts = ease(f.pts, Math.round(6 * fine), 3, !0), rim = (q) => q[0] < 3 || q[1] < 3 || q[0] > w - 3 || q[1] > h - 3 || loose(q), from = pts.findIndex(rim);
       if (from < 0) {
         round.push({ closed: !0, pts: pts.map(([x, y]) => [x * k, y * k]) });
         continue;
@@ -1033,7 +1090,7 @@ function createRepainter(stage, options) {
       }
       end();
     }
-    round.length && layer.contour(round, { color: line, width: 7.5 * du, opacity: 0.97, slip: 1.5 * du, wobble: 1.2 * du, overshoot: 0, breaks: 0.02, seed: "round" });
+    ink(p, body2, round, { width: 7.5 * du, opacity: 0.97, slip: 1.5 * du, wobble: 1.2 * du, overshoot: 0, breaks: 0.02, seed: "round" });
     let weight = new Float32Array(w * h);
     for (let i = 0; i < weight.length; i++) weight[i] = (hem[i] > 0.97 ? 0.75 : 0) + (hem[i] > 0.8 ? 0.7 * near[i] : 0);
     if (drawn && flow) for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) weight[i] *= 1 + 0.6 * drawn[at(x - flow.u[i] + 0.5, y - flow.v[i] + 0.5)];
@@ -1045,7 +1102,7 @@ function createRepainter(stage, options) {
     }
     let spread = blur(map, w, h, 2);
     for (let i = 0; i < spread.length; i++) spread[i] = Math.min(1, spread[i]);
-    drawn = spread, folds.length && layer.contour(folds, { color: line, width: 5 * du, opacity: 0.9, slip: 1.2 * du, wobble: 1.3 * du, overshoot: 4 * du, breaks: 0.04, seed: "fold" }), fineLines.length && layer.contour(fineLines, { color: line, width: 4.2 * du, opacity: 0.95, slip: 0, wobble: 0.6 * du, overshoot: 0, breaks: 0, seed: "feature" });
+    drawn = spread, ink(p, body2, folds, { width: 5 * du, opacity: 0.9, slip: 1.2 * du, wobble: 1.3 * du, overshoot: 4 * du, breaks: 0.04, seed: "fold" }), ink(p, body2, fineLines, { width: 4.2 * du, opacity: 0.95, slip: 0, wobble: 0.6 * du, overshoot: 0, breaks: 0, seed: "feature" });
   }
   function features(p, faces, frame, skin) {
     if (!line) return;
@@ -1082,8 +1139,8 @@ function createRepainter(stage, options) {
         let lips = some([...LIP, ...[...CHOPS].reverse().slice(1, -1)]);
         some([61, 291, 0, 17]).filter(shown).length > 2 && thin.push(curve(big(lips), { closed: !0 }));
       } else draw(thick, LIP);
-      let i = at(...q[159]), ink = mix(line, toHex(0.24, p.a[i], p.b[i]), 0.35 + 0.45 * large), firm = lerp(0.95, 0.7, large);
-      thick.length && layer.contour(thick, { color: ink, width: wide * 1.4, opacity: firm, slip: 0, wobble: 0.3 * wide, overshoot: 0, breaks: 0, vary: 0.9, seed: "lid" + n }), thin.length && layer.contour(thin, { color: ink, width: wide, opacity: firm * 0.8, slip: 0, wobble: 0.3 * wide, overshoot: 0, breaks: 0.03, seed: "face" + n });
+      let i = at(...q[159]), deep = toHex(0.24, p.a[i], p.b[i]), ink2 = line === "own" ? deep : mix(line, deep, 0.35 + 0.45 * large), firm = lerp(0.95, 0.7, large);
+      thick.length && layer.contour(thick, { color: ink2, width: wide * 1.4, opacity: firm, slip: 0, wobble: 0.3 * wide, overshoot: 0, breaks: 0, vary: 0.9, seed: "lid" + n }), thin.length && layer.contour(thin, { color: ink2, width: wide, opacity: firm * 0.8, slip: 0, wobble: 0.3 * wide, overshoot: 0, breaks: 0.03, seed: "face" + n });
     }
   }
   function hints(p, g) {
@@ -1145,7 +1202,7 @@ function createRepainter(stage, options) {
       let seeds = kept.flatMap((f) => f.score >= 99 ? [{ ...f, sure: 0.97 }] : told ? [] : [{ ...f, size: f.size * 1.3, sure: 0.95 }, { x: f.x, y: f.y + f.size * 1.5, size: f.size * 2.2, sure: 0.75 }]);
       body = figure(plain, use, mixes, MIXES, flow, shape0, moved, seeds, changed, was), focus = body, spots(picture, flow);
       for (let p of [plain, picture])
-        warm(p, body, skin ? 0.3 : 1), part(p, body);
+        warm(p, body, skin ? 0.3 : 1, p === plain), part(p, body, p === plain);
       layer.clear();
       let s = Math.min(w, h), back = behind(plain, body), field = calm(calm(back, Math.round(s * 0.024)), Math.round(s * 0.03)), shape = between(plain, calm(picture, 1), near);
       ground && shapes(field, (i) => use[i] > 0.5, flow, earth, { count: GROUND, settle: Math.round(s * 0.03), least: 0.035, calm: 0.035, tone: 1, told: null, over: 7, soft: 20, name: "ground" });

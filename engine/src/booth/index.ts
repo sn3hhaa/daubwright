@@ -51,7 +51,7 @@ export async function makeStrip(createStage: (o: StageOptions) => Promise<Stage>
   try {
     for (let i = 0; i < 4; i++) {
       const s = sittings[i % sittings.length]!, spot = spots[i % spots.length]!, drawings: OffscreenCanvas[] = [];
-      const painter = createRepainter(stage, { width: W, height: H, colours: o.colours, detail: o.detail ?? 0.75, line: o.line ?? "#0d4b8c", seed: seed + i, recolour, sight: 700 });
+      const painter = createRepainter(stage, { width: W, height: H, colours: o.colours, detail: o.detail ?? 0.75, line: o.line ?? "own", seed: seed + i, recolour, sight: 700 });
       for (let phase = 0; phase < PHASES; phase++) {
         o.signal?.throwIfAborted();
         const image = s.frames[Math.min(phase, s.frames.length - 1)]!, seen = find({ people, any }, image, s.width, s.height, s.marks, sittings.length > 1 ? `Picture ${i % sittings.length + 1}: ` : ""), moment = { w: W, h: H, u: Math.min(W, H), i, phase, seed: seed + i + "-" + phase };
