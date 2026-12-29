@@ -1,9 +1,9 @@
 // Repaints a frame of film as a painting: a few big washes for the ground, a clear shape with one outline for each figure, its features, and chalk.
-import { hexToRgb, tint, toLab } from "../colour.ts";
+import { hexToRgb, mix, tint, toLab } from "../colour.ts";
 import { bad } from "../errors.ts";
 import { clamp, lerp, makeRng, smoothstep } from "../math.ts";
 import { palettes } from "../palettes.ts";
-import { limb } from "../shapes.ts";
+import { curve, ellipse, limb } from "../shapes.ts";
 import { blur, calm, cover, grain, look, mixColours, nearest, soften } from "./see.ts";
 import { follow, sample } from "./follow.ts";
 import { findFaces } from "./faces.ts";
@@ -24,13 +24,21 @@ export interface RepaintOptions {
   line?: Hex | false; detail?: number; seed?: Seed;
   /** Lift dark film toward daylight before painting: true (default) as far as each shot needs, false never. */
   light?: boolean;
+  /** How closely the picture is studied: its short side in pixels while it is taken apart. Default 460; more keeps small faces, and takes longer. */
+  sight?: number;
 }
+/** A face someone found: its features as places by MediaPipe's 478 numbers, in shares of the frame, or none; and its height as a share of the frame's height. */
+export interface Features { x: number; y: number; size: number; points: readonly (readonly [number, number])[] | null }
 export interface PaintOptions {
   mask?: Alpha; fresh?: boolean;
   /** Where the figures are, from createFinder().find(frame) or your own. Without it they are guessed from colour and movement. */
   figure?: Alpha;
   /** false paints the figures alone, on nothing, to stand in a scene of your own. Default true. */
   ground?: boolean;
+  /** Where the brush should be finest, such as the skin of faces. The painter then does not look for faces itself. */
+  fine?: Alpha;
+  /** Faces whose eyes, nose and mouth are drawn in line over the paint, where `fine` shows them uncovered. */
+  faces?: readonly Features[];
   /** Things to keep clear besides the faces it finds: centre and size as shares of the frame's width and height. Given once, they are followed. */
   keep?: readonly { x: number; y: number; size: number; /** Drop it after this many frames. Default: keep it until the next cut. */ frames?: number }[];
 }
@@ -46,6 +54,14 @@ const COATS: readonly Coat[] = [
   { width: 5.5, long: 6, gap: 0.8, need: 0.055, tol: 0.06, stick: false, where: "near" },
   { width: 12, long: 20, gap: 1.6, need: 0, tol: 0.1, stick: true, where: "all" },
 ];
+/** Upper lid, lower lid, middle of the iris, its rim, corners, middle of the lids. */
+const EYES = [
+  [[33, 246, 161, 160, 159, 158, 157, 173, 133], [133, 155, 154, 153, 145, 144, 163, 7, 33], 468, [469, 471, 470, 472], 33, 133, 159, 145],
+  [[362, 398, 384, 385, 386, 387, 388, 466, 263], [263, 249, 390, 373, 374, 380, 381, 382, 362], 473, [474, 476, 475, 477], 362, 263, 386, 374],
+] as const, NOSE = [98, 97, 2, 326, 327] as const, LIP = [78, 191, 80, 81, 82, 13, 312, 311, 310, 415, 308] as const, CHOPS = [78, 95, 88, 178, 87, 14, 317, 402, 318, 324, 308] as const;
+const BROWS = [[70, 63, 105, 66, 107], [300, 293, 334, 296, 336]] as const, LIPS = [61, 185, 40, 39, 37, 0, 267, 269, 270, 409, 291, 375, 321, 405, 314, 17, 84, 181, 91, 146] as const;
+/** Faces under this height, in thousandths of the short side, are drawn by their features alone. */
+const SMALL = 130;
 const MIXES = 36, GROUND = 5, FIGURE = 10, COBALT: Hex = "#0d4b8c";
 
 const hex2 = (v: number) => Math.round(clamp(v) * 255).toString(16).padStart(2, "0");
@@ -69,13 +85,12 @@ function mixer(colours: RepaintOptions["colours"]): Mixer {
 }
 
 export function createRepainter(stage: Pick<Stage, "layer">, options: RepaintOptions): Repainter {
-  const { width, height, detail = 0.6, line = COBALT, seed = "repaint", light = true } = options;
+  const { width, height, detail = 0.6, line = COBALT, seed = "repaint", light = true, sight = 460 } = options;
   if (!(width > 0 && height > 0)) bad("createRepainter: width and height must be above 0");
   if (line) hexToRgb(line);
   if (typeof options.colours === "string" && options.colours !== "own" && !(options.colours in palettes)) bad("createRepainter: colours is \"own\", a list, or one of " + Object.keys(palettes).join(", "));
   const short = Math.min(width, height), du = short / 1000, fine = lerp(1.35, 0.7, clamp(detail));
-  // Seen at 460 px on the short side: enough for an eye, and quick.
-  const k = Math.max(1e-6, short / Math.min(short, 460)), w = Math.max(32, Math.round(width / k)), h = Math.max(32, Math.round(height / k)), perDu = du / k;
+  const k = Math.max(1e-6, short / Math.min(short, sight)), w = Math.max(32, Math.round(width / k)), h = Math.max(32, Math.round(height / k)), perDu = du / k;
   const mixed = mixer(options.colours), toHex = (L: number, a: number, b: number) => mixed(L, a, b, skins.some((q) => 0.35 * (L - q[0]) ** 2 + 5 * ((a - q[1]) ** 2 + (b - q[2]) ** 2) < 0.007)), layer = stage.layer({ w: width, h: height, seed }), out = stage.layer({ w: width, h: height, seed: seed + "out" });
   const coats = COATS.map((c) => ({ ...c, px: c.width * perDu * (c.stick ? 1 : fine), slots: Array.from({ length: MIXES }, (): (Track | null)[] => []) }));
   let lamp = { bend: 0, top: 0, a: 0, b: 0 };
@@ -115,14 +130,14 @@ export function createRepainter(stage: Pick<Stage, "layer">, options: RepaintOpt
   }
 
   /** Where the drawing must stay clear: 1 on a face, fading out around it. */
-  function attend(light: Float32Array, flow: Flow | null, keep: PaintOptions["keep"], frame: Pixels): void {
+  function attend(light: Float32Array, flow: Flow | null, keep: PaintOptions["keep"], frame: Pixels, told: Float32Array | null): void {
     for (const f of kept) { f.left--; if (flow) { const u = sample(flow.u, w, h, f.x, f.y), v = sample(flow.v, w, h, f.x, f.y); f.x += u; f.y += v; } }
     kept = kept.filter((f) => f.left > 0);
     const add = (f: Face, left: number) => { const same = kept.find((o) => !(f.score >= 99 && o.score >= 99) && Math.hypot(o.x - f.x, o.y - f.y) < (o.size + f.size) * 0.3); if (same) Object.assign(same, { x: lerp(same.x, f.x, 0.6), y: lerp(same.y, f.y, 0.6), size: lerp(same.size, f.size, 0.5), left: Math.max(same.left, left) }); else kept.push({ ...f, left }); };
-    for (const f of findFaces(light, w, h, Math.round(Math.min(w, h) * 0.06), 3)) if (f.score > 5 || kept.some((o) => Math.hypot(o.x - f.x, o.y - f.y) < o.size * 0.5)) add(f, 8);
+    if (!told) for (const f of findFaces(light, w, h, Math.round(Math.min(w, h) * 0.06), 3)) if (f.score > 5 || kept.some((o) => Math.hypot(o.x - f.x, o.y - f.y) < o.size * 0.5)) add(f, 8);
     const c = cover(frame.width, frame.height, w / h);
     for (const q of keep ?? []) add({ x: ((q.x * frame.width - c.x) / c.w) * w, y: ((q.y * frame.height - c.y) / c.h) * h, size: ((q.size * frame.height) / c.h) * h, score: 99 }, q.frames ?? 1e9);
-    near = new Float32Array(w * h);
+    near = told ? Float32Array.from(blur(told, w, h, 2), (v) => smoothstep(0.05, 0.5, v)) : new Float32Array(w * h);
     for (const f of kept) { const R = f.size * 0.85; for (let y = Math.max(0, Math.floor(f.y - R)); y < Math.min(h, f.y + R); y++) for (let x = Math.max(0, Math.floor(f.x - R)); x < Math.min(w, f.x + R); x++) { const i = y * w + x; near[i] = Math.max(near[i]!, 1 - smoothstep(0.6, 1, Math.hypot(x - f.x, y - f.y) / R)); } }
   }
 
@@ -148,11 +163,11 @@ export function createRepainter(stage: Pick<Stage, "layer">, options: RepaintOpt
     for (let i = 0; i < p.L.length; i++) { const L = clamp(p.L[i]!), C = Math.hypot(p.a[i]!, p.b[i]!), k = 1 + 0.22 * smoothstep(0.02, 0.06, C); p.L[i] = L - 0.05 * Math.sin(2 * Math.PI * L); p.a[i]! *= k; p.b[i]! *= k; }
   }
   /** Shade on a coloured thing is painted as more of its colour, not as brown. */
-  function warm(p: Picture, body: Float32Array): void {
+  function warm(p: Picture, body: Float32Array, most = 1): void {
     let A = 0, B = 0; for (let i = 0; i < body.length; i++) if (body[i]! > 0.5 && p.L[i]! > 0.55 && Math.hypot(p.a[i]!, p.b[i]!) > 0.09) { A += p.a[i]!; B += p.b[i]!; }
     const hue = Math.atan2(B, A), lit = Math.hypot(A, B) > 9;
     for (let i = 0; i < body.length; i++) {
-      if (body[i]! < 0.5) continue; const C = Math.hypot(p.a[i]!, p.b[i]!), t = smoothstep(0.064, 0.1, C) * (1 - near[i]!); if (!t) continue; const L = p.L[i]!; p.L[i] = L + 0.42 * Math.max(0, 0.74 - L) * t; const k = 1 + t * clamp(0.135 / C - 1, 0, 0.55) * (1 - smoothstep(0.62, 0.8, L)); p.a[i]! *= k; p.b[i]! *= k;
+      if (body[i]! < 0.5) continue; const C = Math.hypot(p.a[i]!, p.b[i]!), t = most * smoothstep(0.064, 0.1, C) * (1 - near[i]!); if (!t) continue; const L = p.L[i]!; p.L[i] = L + 0.42 * Math.max(0, 0.74 - L) * t; const k = 1 + t * clamp(0.135 / C - 1, 0, 0.55) * (1 - smoothstep(0.62, 0.8, L)); p.a[i]! *= k; p.b[i]! *= k;
       if (lit) { const h0 = Math.atan2(p.b[i]!, p.a[i]!), off = Math.atan2(Math.sin(hue - h0), Math.cos(hue - h0)); if (Math.abs(off) < 0.9) { const turn = off * 0.55 * t, c = Math.cos(turn), s = Math.sin(turn), a = p.a[i]!, b = p.b[i]!; p.a[i] = a * c - b * s; p.b[i] = a * s + b * c; } }
     }
   }
@@ -274,7 +289,7 @@ export function createRepainter(stage: Pick<Stage, "layer">, options: RepaintOpt
   }
 
   /** One line round each figure, then the few that describe it: eyes, mouth, a fold, a limb across the body. */
-  function outlines(p: Picture, g: Grain, body: Float32Array, flow: Flow | null): void {
+  function outlines(p: Picture, g: Grain, body: Float32Array, flow: Flow | null, spare: ((x: number, y: number) => boolean) | null): void {
     if (!line) return;
     const mask = Uint8Array.from(body, (v) => (v > 0.5 ? 0 : 255)), round: Shape[] = [], hem = blur(Float32Array.from(mask, (v) => (v ? 0 : 1)), w, h, 3);
     for (const f of patches(mask, w, h, 60).patches) {
@@ -287,12 +302,40 @@ export function createRepainter(stage: Pick<Stage, "layer">, options: RepaintOpt
     const weight = new Float32Array(w * h); for (let i = 0; i < weight.length; i++) weight[i] = (hem[i]! > 0.97 ? 0.75 : 0) + (hem[i]! > 0.8 ? 0.7 * near[i]! : 0);
     if (drawn && flow) for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) weight[i]! *= 1 + 0.6 * drawn[at(x - flow.u[i]! + 0.5, y - flow.v[i]! + 0.5)]!;
     const map = new Float32Array(w * h), told = (l: { pts: Pt[] }) => l.pts.reduce((s, [x, y]) => s + near[at(x, y)]!, 0) / l.pts.length;
-    const found = lines(g, w, h, 0.3, 0.13, Math.round(16 * perDu), weight).map((l) => ({ ...l, eye: told(l) })).filter((l) => l.eye > 0.35 || l.pts.length > 60 * perDu).sort((a, b) => b.strength * (1 + b.eye) * Math.sqrt(b.pts.length) - a.strength * (1 + a.eye) * Math.sqrt(a.pts.length)).slice(0, 18);
+    const found = lines(g, w, h, 0.3, 0.13, Math.round(16 * perDu), weight).map((l) => ({ ...l, eye: told(l) })).filter((l) => !spare || !l.pts.some(([x, y]) => spare(x, y))).filter((l) => l.eye > 0.35 || l.pts.length > 60 * perDu).sort((a, b) => b.strength * (1 + b.eye) * Math.sqrt(b.pts.length) - a.strength * (1 + a.eye) * Math.sqrt(a.pts.length)).slice(0, 18);
     const fineLines: Shape[] = [], folds: Shape[] = [];
     for (const l of found) { for (const [x, y] of l.pts) map[at(x, y)] = 4; const pts = ease(l.pts, l.eye > 0.35 ? 2 : 5, l.eye > 0.35 ? 2 : 3, false).map(([x, y]) => [x * k, y * k] as const); if (pts.length > 2) (l.eye > 0.35 ? fineLines : folds).push({ pts, closed: false }); }
     const spread = blur(map, w, h, 2); for (let i = 0; i < spread.length; i++) spread[i] = Math.min(1, spread[i]!); drawn = spread;
     if (folds.length) layer.contour(folds, { color: line, width: 5 * du, opacity: 0.9, slip: 1.2 * du, wobble: 1.3 * du, overshoot: 4 * du, breaks: 0.04, seed: "fold" });
     if (fineLines.length) layer.contour(fineLines, { color: line, width: 4.2 * du, opacity: 0.95, slip: 0, wobble: 0.6 * du, overshoot: 0, breaks: 0, seed: "feature" });
+  }
+  /** The lines that make a face: lids, eyes, the foot of the nose, the lips. Only what is not covered. */
+  function features(p: Picture, faces: readonly Features[], frame: Pixels, skin: Float32Array | null): void {
+    if (!line) return; const c = cover(frame.width, frame.height, w / h);
+    for (const [n, f] of faces.entries()) {
+      if (!f.points) continue; const q = f.points.map(([x, y]): Pt => [((x * frame.width - c.x) / c.w) * w, ((y * frame.height - c.y) / c.h) * h]), S = ((f.size * frame.height) / c.h) * h, some = (ids: readonly number[]) => ids.map((i) => q[i]!), big = (pts: readonly Pt[]) => pts.map(([x, y]): Pt => [x * k, y * k]);
+      const seen = (pts: readonly Pt[]) => !skin || pts.reduce((s, [x, y]) => s + (x < 0 || y < 0 || x >= w || y >= h ? 0 : skin[at(x, y)]!), 0) / pts.length > 0.6, large = smoothstep(90, 330, (S * k) / du), wide = Math.max(3 * du, S * k * lerp(0.013, 0.0075, large)), gap = (a: number, b: number) => Math.hypot(q[a]![0] - q[b]![0], q[a]![1] - q[b]![1]);
+      const thick: Shape[] = [], thin: Shape[] = [], small = (S * k) / du < SMALL, shown = ([x, y]: Pt) => x >= 0 && y >= 0 && x < w && y < h && (!skin || skin[at(x, y)]! > 0.5);
+      // On a turned face the far end of a line lies off the face, and is left out.
+      const draw = (to: Shape[], ids: readonly number[]) => { const pts = some(ids).filter(shown); if (pts.length > 2 && pts.length >= ids.length * 0.5) to.push(curve(big(pts))); };
+      if (small) {
+        const lips = some([...LIPS]).filter(shown), brow = Math.max(2.6 * du, S * k * 0.035), brows: Shape[] = [];
+        if (lips.length > 9) { const [x, y] = lips.reduce(([a, b], [c, d]) => [a + c / lips.length, b + d / lips.length] as const, [0, 0] as Pt), i = at(x, y); layer.wash(curve(big(lips), { closed: true }), { color: toHex(p.L[i]! * 0.85, p.a[i]! + 0.045, p.b[i]! + 0.01), patches: 0, pooling: 0, variation: 0.2, rough: 0.2, wobble: 0.3 * du, opacity: 0.8, seed: "lips" + n }); }
+        for (const ids of BROWS) draw(brows, ids); if (brows.length) { const i = at(...q[105]!); layer.contour(brows, { color: toHex(Math.min(0.3, p.L[i]! * 0.6), p.a[i]! * 0.6, p.b[i]! * 0.6), width: brow, opacity: 0.85, slip: 0, wobble: 0.2 * brow, overshoot: 0, breaks: 0, vary: 0.8, seed: "brow" + n }); }
+      }
+      for (const [lid, under, iris, rim, a, b, up, down] of EYES) {
+        const all = some([...lid, ...under]); if (!seen(some([a, b, up, down]))) continue;
+        const open = gap(up, down) / Math.max(1e-6, gap(a, b)), r = (gap(rim[0]!, rim[1]!) + gap(rim[2]!, rim[3]!)) / 4;
+        if (open > 0.1 && gap(a, b) > S * 0.06) { const [X, Y] = q[iris]!, i = at(X, Y); layer.wash(ellipse(X * k, Y * k, r * k * 0.95, r * k * 0.95), { color: toHex(Math.min(0.32, p.L[i]! * 0.8), p.a[i]!, p.b[i]!), within: curve(big(all), { closed: true }), patches: 0, pooling: 0, variation: 0.3, rough: 0.2, wobble: 0.4 * du, opacity: 0.85, seed: "iris" + n + a }); }
+        draw(thick, lid); if (open > 0.16) draw(thin, under.slice(1, -1));
+      }
+      draw(thin, NOSE);
+      if (gap(13, 14) > S * 0.045) { const lips = some([...LIP, ...[...CHOPS].reverse().slice(1, -1)]); if (some([61, 291, 0, 17]).filter(shown).length > 2) thin.push(curve(big(lips), { closed: true })); } else draw(thick, LIP);
+      // On a large face the paint already says it; the line gives way and takes some of the colour round it.
+      const i = at(...q[159]!), ink = mix(line, toHex(0.24, p.a[i]!, p.b[i]!), 0.35 + 0.45 * large), firm = lerp(0.95, 0.7, large);
+      if (thick.length) layer.contour(thick, { color: ink, width: wide * 1.4, opacity: firm, slip: 0, wobble: 0.3 * wide, overshoot: 0, breaks: 0, vary: 0.9, seed: "lid" + n });
+      if (thin.length) layer.contour(thin, { color: ink, width: wide, opacity: firm * 0.8, slip: 0, wobble: 0.3 * wide, overshoot: 0, breaks: 0.03, seed: "face" + n });
+    }
   }
   /** The few edges in the ground worth a chalk line: a fence rail, a ridge, a roof. */
   function hints(p: Picture, g: Grain): void {
@@ -322,7 +365,7 @@ export function createRepainter(stage: Pick<Stage, "layer">, options: RepaintOpt
   const blur1 = (c: Float32Array, pts: readonly Pt[]) => pts.reduce((s, [x, y]) => s + c[at(x, y)]!, 0) / pts.length;
 
   return {
-    paint(frame, { mask, fresh, keep, figure: told, ground = true } = {}) {
+    paint(frame, { mask, fresh, keep, figure: told, ground = true, fine: skin, faces } = {}) {
       if (!(frame?.width > 0 && frame.height > 0 && frame.data?.length >= frame.width * frame.height * 4)) bad("paint: expected { width, height, data } with four bytes a pixel");
       if (mask && !(mask.alpha?.length >= mask.width * mask.height)) bad("paint: the mask needs one byte a pixel");
       if (fresh) reset(); alone = ground === false;
@@ -336,12 +379,13 @@ export function createRepainter(stage: Pick<Stage, "layer">, options: RepaintOpt
       grade(picture);
       const plain = calm(picture, 3), was = body; let moved: Float32Array | null = null;
       if (was && flow) { moved = new Float32Array(w * h); for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) moved[i] = was[at(x - flow.u[i]! + 0.5, y - flow.v[i]! + 0.5)]!; }
-      mixes = mixColours(plain, use, MIXES, mixes);
-      attend(picture.L, flow, keep, frame);
+      // Alone, the figure has the whole palette: what stood behind it lends no colour.
+      const shape0 = told ? drape(told, frame) : null; mixes = mixColours(plain, alone && shape0 ? shape0 : use, MIXES, mixes);
+      const open = skin ? drape(skin, frame) : null; attend(picture.L, flow, keep, frame, open);
       // A face has a person under it.
       const seeds = kept.flatMap((f) => (f.score >= 99 ? [{ ...f, sure: 0.97 }] : told ? [] : [{ ...f, size: f.size * 1.3, sure: 0.95 }, { x: f.x, y: f.y + f.size * 1.5, size: f.size * 2.2, sure: 0.75 }]));
-      body = figure(plain, use, mixes, MIXES, flow, told ? drape(told, frame) : null, moved, seeds, changed, was); focus = body;
-      spots(picture, flow); for (const p of [plain, picture]) { warm(p, body); part(p, body); }
+      body = figure(plain, use, mixes, MIXES, flow, shape0, moved, seeds, changed, was); focus = body;
+      spots(picture, flow); for (const p of [plain, picture]) { warm(p, body, skin ? 0.3 : 1); part(p, body); }
       layer.clear();
       const s = Math.min(w, h), back = behind(plain, body), field = calm(calm(back, Math.round(s * 0.024)), Math.round(s * 0.03)), shape = between(plain, calm(picture, 1), near);
       if (ground) shapes(field, (i) => use[i]! > 0.5, flow, earth, { count: GROUND, settle: Math.round(s * 0.03), least: 0.035, calm: 0.035, tone: 1, told: null, over: 7, soft: 20, name: "ground" });
@@ -349,7 +393,8 @@ export function createRepainter(stage: Pick<Stage, "layer">, options: RepaintOpt
       if (ground) run(coats[0]!, 0); if (ground) bars(plain); if (ground) hints(back, grain(soften(calm(back, 5), 2), 3));
       const inside = body; shapes(between(calm(shape, Math.round(s * 0.008)), shape, near), (i) => inside[i]! > 0.5 && use[i]! > 0.5, flow, form, { count: FIGURE, settle: 2, least: 0.0009, calm: 0.012, tone: 0.85, told: near, over: 1, soft: 0, name: "figure" });
       coats.forEach((c, i) => { if (i) run(c, i); });
-      outlines(shape, grain(soften(shape, 1), 1), body, flow);
+      outlines(shape, grain(soften(shape, 1), 1), body, flow, faces ? (x, y) => faces.some((f) => { const c = cover(frame.width, frame.height, w / h), s = ((f.size * frame.height) / c.h) * h; return f.points && (s * k) / du < SMALL && Math.hypot(x - ((f.x * frame.width - c.x) / c.w) * w, y - ((f.y * frame.height - c.y) / c.h) * h) < s * 0.6; }) : null);
+      if (faces) features(picture, faces, frame, open);
       count++;
       if (!mask) return layer;
       out.clear(); out.paste(cut(layer.toCanvas(), mask, frame, width / height));

@@ -7,8 +7,8 @@
 <title>Daubwright: painted photobooth</title>
 <style>/*STYLE*/
 #worlds { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; } #worlds label { display: block; margin: 0; } #worlds small { display: block; }
-#photos { display: flex; gap: 10px; flex-wrap: wrap; } #photos canvas { height: 130px; width: auto; border-radius: 8px; }
-#photos button { padding: 3px; background: none; border: 3px solid transparent; border-radius: 12px; opacity: .55; cursor: pointer; } #photos button canvas { display: block; height: 84px; } #photos button[aria-pressed=true] { border-color: #0d4b8c; opacity: 1; }
+#photos { display: flex; gap: 10px; flex-wrap: wrap; } #photos canvas { height: 200px; width: auto; max-width: 100%; border-radius: 8px; touch-action: none; cursor: crosshair; }
+#photos button { padding: 3px; background: none; border: 3px solid transparent; border-radius: 12px; opacity: .55; cursor: pointer; } #photos button canvas { display: block; height: 84px; cursor: pointer; touch-action: auto; } #photos button[aria-pressed=true] { border-color: #0d4b8c; opacity: 1; }
 #strip { max-height: 78vh; max-width: 100%; } #now { max-width: 100%; }</style>
 </head>
 <body>
@@ -17,20 +17,21 @@
   <p id="private"><strong>Your pictures stay on this computer.</strong> This page paints them here. It has no upload, account or tracking, and works offline.</p>
 </header>
 <main>
-  <section id="open"><label id="drop"><input id="file" type="file" multiple accept="image/*,video/*,.mp4,.mov,.m4v,.webm"><span class="big">Drop one to four photos, or a short video</span><span class="button">Choose files</span><small>One person or pet, standing out from the background</small></label></section>
+  <section id="open"><label id="drop"><input id="file" type="file" multiple accept="image/*,video/*,.mp4,.mov,.m4v,.webm"><span class="big">Drop one to four photos, or a short video</span><span class="button">Choose files</span><small>One person, a few, or a pet</small></label></section>
   <p id="say" role="alert" hidden></p>
   <section id="plan" hidden>
     <form id="form">
-      <div id="photos"></div><p class="note" id="about"></p>
+      <div id="photos"></div><p class="note" id="about"></p><p class="note" id="marking">Faces are found by themselves. If one is missed, mark it: press on its middle and drag to its edge. Press a ring to remove it.</p>
       <fieldset><legend>Where to?</legend><div id="worlds"></div></fieldset>
       <label>Words under the pictures <input id="title" type="text" maxlength="40"></label>
       <div class="row"><button type="button" class="quiet" id="other">Use other pictures</button><button type="submit">Paint the strip</button></div>
-      <p class="note">It takes about a minute. Your pose is kept, not invented: with one photo, the four pictures change the view and what happens around you.</p>
+      <p class="note">It takes a minute or two. Your pose is kept, not invented: with one photo, the four pictures change the view and what happens around you.</p>
     </form>
   </section>
   <section id="work" hidden aria-live="polite"><canvas id="now"></canvas><div class="bar"><progress id="done" max="1" value="0"></progress><span id="doing"></span><button type="button" id="stop" class="quiet">Stop</button></div></section>
   <section id="ready" hidden>
     <div class="row centre"><canvas id="strip"></canvas></div>
+    <div id="missed" role="status" hidden><div id="notes"></div><button type="button" id="mark">Mark a face</button></div>
     <div class="row centre save"><button type="button" data-save="png">Save PNG</button><button type="button" data-save="mp4">Save MP4</button><span class="print"><select id="paper" aria-label="Paper"><option value="a4">A4</option><option value="letter">Letter</option></select><button type="button" data-save="pdf">Save PDF to print</button></span></div>
     <p class="note" id="saved" aria-live="polite">The PDF holds three strips, 2 × 6 inches each.</p>
     <div class="row centre"><button type="button" class="link" id="again">Another world</button></div>

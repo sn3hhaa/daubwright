@@ -1,6 +1,6 @@
 # Painted photobooth
 
-One to four photos of a person or pet, or a video up to a minute, become a strip of four painted pictures in one painted world: PNG, a PDF with three 2 × 6 inch strips, and an 8 second MP4 in which the paint moves.
+One to four photos of people or a pet, or a video up to a minute, become a strip of four painted pictures in one painted world: PNG, a PDF with three 2 × 6 inch strips, and an 8 second MP4 in which the paint moves.
 
 **By hand**: `assets/photobooth/photobooth.html` opens with a double click. It has four worlds: Tea with the Moon, The Deep End, Small Today, The Number 9 to Nowhere. It cannot paint a world from words.
 
@@ -43,8 +43,10 @@ export default ({ curve, ellipse, rect }) => ({
 
 ## Look before you hand it over
 
-- The person must be recognisable. Use a photo where they stand out from the background; crowds and blur are refused with a message.
+- Everyone in the photo must be there and recognisable. The booth finds people and their faces by itself: tilted, lying down, half covered, small or from the side. Look at each picture beside its photo.
+- When it misses someone, the script prints a line starting `look:` and the page shows the same words. Mark the face and paint again: `--face 2:0.4,0.3,0.2` is a face in photo 2, its middle 40% across and 30% down, a fifth of the photo tall. On the page, press on the middle of the face and drag to its edge.
+- Very dark photos, silhouettes and backs of heads have no face to paint. Ask for another photo. In a photo where people are small, their faces are small in the strip too.
 - With a video, look at its frames yourself and pass four times with a clear face, `--at 1.2,3,4.8,7`. The booth's own choice is sharp and uncut but does not know a face from a back. The page shows the moments to tap.
 - The booth keeps the pose in the photo. With one photo the four pictures change the view, the tilt and what happens around the figure. Do not promise new poses. For four poses, ask for four photos or a short video.
 - Photos stay on the computer. Ask before you publish a picture of someone else.
-- It took 40 to 52 seconds on a 4-core cloud computer without a graphics card.
+- It took 100 to 110 seconds on a 4-core cloud computer without a graphics card.
