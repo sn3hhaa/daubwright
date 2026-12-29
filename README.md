@@ -56,7 +56,7 @@ piece and the program behind it, so you can change one leaf and keep everything 
 </table>
 <!-- /showcase:pieces -->
 
-<p align="center"><a href="gallery/README.md"><b>See the gallery: pictures, posters and comics</b></a></p>
+<p align="center"><a href="gallery/README.md"><b>See the gallery: pictures, posters, comics, films and clips</b></a></p>
 
 <a id="install"></a>
 
@@ -169,7 +169,7 @@ The [test report](docs/test-report.md) has the details.
 ```
 skills/daubwright/   the Skill, all that gets installed: guides, engine, tools, examples
 engine/              the engine's TypeScript source and its tests
-gallery/             pictures, posters and comics, each with its program
+gallery/             pictures, posters, comics, films and clips, each with its program
 docs/                tutorials, guides, the test report and this page's banner
 tests/               checks for the Skill, its tools and this page
 tools/               the list of pictures on this page, and the script that fills them in
