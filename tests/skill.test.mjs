@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
@@ -183,4 +183,17 @@ test("an outline is a darker shade of the thing's own colour, and lighter only w
   const hue = (c) => { const [, a, b] = toLab(c); return Math.atan2(b, a) * 180 / Math.PI; }, turn = (a, b) => Math.abs(((hue(a) - hue(b) + 540) % 360) - 180);
   for (const c of ["#8a5a3a", "#f3ead6", "#c4543f", "#8fb4d8", "#6f8a4a", "#dfe6ea", "#573426", "#f2cd74"]) { const line = ownLine([c]), [L] = toLab(line); assert.ok(L < 0.47 && L < toLab(c)[0] - 0.09, c + " " + line); assert.ok(turn(c, line) < 48, c + " turned to " + line); }
   assert.ok(toLab(ownLine("#2b2530"))[0] > 0.45); assert.match(ownLine("#888888"), /^#[0-9a-f]{6}$/);
+});
+
+test("a Chromium kept by Playwright is found when none is on PATH", { skip: process.platform !== "linux" }, () => {
+  const root = path.join(tmp, "pw browsers"), find = () => spawnSync(process.execPath, ["--input-type=module", "-e", "import { findChrome } from " + JSON.stringify(new URL("../skills/daubwright/scripts/lib/browser.mjs", import.meta.url).href) + "; process.stdout.write(findChrome());"], { encoding: "utf8", env: { PATH: "/nowhere", HOME: tmp, PLAYWRIGHT_BROWSERS_PATH: root } }).stdout;
+  const put = (...p) => { const f = path.join(root, ...p); mkdirSync(path.dirname(f), { recursive: true }); writeFileSync(f, ""); return f; };
+  const shell = put("chromium_headless_shell-1300", "chrome-linux", "headless_shell"); assert.equal(find(), shell);
+  put("chromium-999", "chrome-linux", "chrome"); const newer = put("chromium-1200", "chrome-linux64", "chrome"); assert.equal(find(), newer);
+  const plain = put("chromium"); assert.equal(find(), plain);
+});
+
+test("the ZIP holds the skill folder and nothing else, within its limits", () => {
+  const out = path.join(tmp, "daubwright.zip"), r = spawnSync(process.execPath, [path.join(SOURCE, "../../tools/zip.mjs"), out], { encoding: "utf8" });
+  assert.match(ok(r), /daubwright\.zip/); const raw = readFileSync(out); assert.equal(raw.readUInt32LE(0), 0x04034b50); assert.ok(raw.includes("daubwright/SKILL.md"));
 });

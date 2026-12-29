@@ -17,8 +17,6 @@ Paint with code: opaque uneven gouache, chalk and crayon rubbed over it, one loo
 
 `$S` below is the absolute path of this folder. Everything runs on the person's machine with the painting engine in `$S/assets/engine/`. Do not answer a request with a prompt for an image generator.
 
-**The result is a finished file, saved where the person is working**, not in a temporary folder or only inside the piece's own folder: a PNG for a picture, an MP4 for a clip, animation or film, a PDF or PNGs for a comic or book, unless they name another format. Give it a plain name from the request (`jazz-night-poster.png`) and say its full path. Make the file yourself with the scripts; send the person to one of the ready-made pages only if they want to do it by hand. An HTML page alone is the result only when they ask for a page, a game or a place to explore; then save it as one file with `bundle.mjs`. If MP4 is asked for or implied and FFmpeg is missing, save a GIF, say so, and say how to get the MP4.
-
 ## Someone brings a video or photos of themselves
 
 To turn a film into a hand-painted flipbook, read [references/flipbook.md](references/flipbook.md): `scripts/flipbook.mjs` makes it, or the person opens `assets/flipbook/flipbook.html` and drops the film there. It works offline and is painted by the engine. For a photobooth strip from photos, read [references/photobooth.md](references/photobooth.md).
@@ -36,14 +34,10 @@ To turn a film into a hand-painted flipbook, read [references/flipbook.md](refer
    node "$S/scripts/capture.mjs" my-piece --out my-piece/out/1.png
    node "$S/scripts/look.mjs" my-piece/out/1.png --out my-piece/out/1-look.png
    ```
-   Open both images. If a stranger could not name the subject from its silhouette, redraw it now; no texture will save it.
+   Look at both images, with whatever your tools offer for viewing a picture. If a stranger could not name the subject from its silhouette, redraw it now; no texture will save it.
 5. **Paint** in the order below, then stop early. Unfinished looks better than tidy.
 6. **Look rounds.** Ask of each render: could this be a photograph of a painting on paper? Put it beside a render of the worked example (`new-study.mjs guide --example still-soup-ferry`, or `still-tailor-of-fog` if yours has a person or animal in it, then capture it), and beside the person's own style image if they gave one: `look.mjs out.png --beside other.png --out both.png`. Write the three largest problems as "problem -> change", fix the largest first, render again. Expect at least three rounds. Zoom on faces, hands and joins with `--crop x,y,w,h`.
-7. **Check and export** with [references/evaluation.md](references/evaluation.md) and [references/export.md](references/export.md). Write the finished file straight to the folder the person is working in, then open it to check it.
-   ```sh
-   node "$S/scripts/capture.mjs" my-piece --out ./jazz-night-poster.png     # a clip or film: --out ./boat-at-sea.mp4
-   ```
-   First read the request once more: is everything it names there, and nothing it did not ask for? Tell the person what it is, what you chose where they had not said, where the files are, and what still falls short.
+7. **Check and export** with [references/evaluation.md](references/evaluation.md) and [references/export.md](references/export.md). First read the request once more: is everything it names there, and nothing it did not ask for? Tell the person what it is, what you chose where they had not said, where the files are, and what still falls short.
 
 If you cannot view images, say so in the handover: the numbers do not replace looking.
 
@@ -117,5 +111,5 @@ Not in this version: sound. Say so if asked; do not imitate it.
 ## When something fails
 
 - Every script has `--help`, exits non-zero on failure and prints the page's own error. An unknown option throws with the list of valid ones.
-- No browser found: set `CHROME_PATH`. Container without a sandbox: set `DAUBWRIGHT_NO_SANDBOX=1`. No FFmpeg: PNG and GIF still work; ask the person to install it for MP4.
+- Painting needs a browser: Chrome, Chromium or Edge, or the Chromium that Playwright installs. None found: set `CHROME_PATH`, or say plainly that this machine cannot paint. Container without a sandbox: set `DAUBWRIGHT_NO_SANDBOX=1`. No FFmpeg: PNG and GIF still work; ask the person to install it for MP4.
 - `Runtime.evaluate timed out`: the picture was still painting. A still takes from a few seconds to a few minutes, depending on the machine and what else it is doing. Draft with `--scale 0.5` and raise `--timeout 600`. If it is slow on an idle machine, look for a loop calling marks hundreds of times; pass an array of shapes to one call instead.
