@@ -22,9 +22,9 @@ test("the committed README matches the showcase list", () => {
 
 test("pieces fill the README, an empty list clears it again", () => {
   assert.equal(run([]).status, 0);
-  const empty = readme(); assert.ok(!empty.includes("## Made with Daubwright"));
+  const empty = readme(); assert.ok(!empty.includes("<table"));
   assert.equal(run([piece, { ...piece, kind: "banner" }]).status, 0);
-  assert.match(readme(), /## Made with Daubwright/); assert.match(readme(), /Tram &lt;1&gt;/); assert.match(readme(), /Painted with engine 0\.2\.0/); assert.match(readme(), /tram &#124; in rain/);
+  assert.match(readme(), /Tram &lt;1&gt;<\/sub>/); assert.match(readme(), /<b>Watch<\/b>/); assert.doesNotMatch(readme(), /Painted with|in rain|gallery\/tram/);
   assert.equal(run([], "--check").status, 1);
   assert.equal(run([]).status, 0); assert.equal(readme(), empty);
 });
