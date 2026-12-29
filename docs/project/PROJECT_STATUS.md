@@ -9,7 +9,7 @@ As of 2026-12-29, Skill 0.2.0, unreleased.
 | The look from a plain request | the brushes and default hand are approved; a new test with fresh agents is still to come |
 | Tests | see the [test report](TEST_REPORT.md) |
 | Documents and tutorials | written; what was run is in the test report |
-| Gallery | a banner and six pictures on the README; more to come |
+| Gallery | a banner and three pictures on the README; more to come |
 | Tagged release | none |
 
 ## Known weaknesses

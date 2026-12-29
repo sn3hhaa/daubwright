@@ -1,6 +1,6 @@
 <!-- showcase:banner -->
 <p align="center">
-  <img src="docs/media/banner.jpg" alt="A small girl in a yellow dress stands on a dark hill and blows a dandelion. Its seeds turn into stars and stream across the violet night sky as a glowing pink and cream Milky Way." width="100%">
+  <img src="docs/media/banner.jpg" alt="A wide painting of an orca leaping over a small red boat at sunset, where a woman sits calmly under a green umbrella with her dog." width="100%">
 </p>
 <!-- /showcase:banner -->
 
@@ -11,10 +11,10 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/image_generators-0-c9628a?style=flat-square" alt="No image generators">
-  <img src="https://img.shields.io/badge/TypeScript_%2B_GLSL-WebGL2-2e2a78?style=flat-square" alt="TypeScript, GLSL and WebGL2">
-  <img src="https://img.shields.io/badge/PNG_%C2%B7_GIF_%C2%B7_MP4-stills_to_films-6b4bab?style=flat-square" alt="PNG, GIF and MP4, from stills to films">
-  <img src="https://img.shields.io/badge/Node.js-22%2B-2e2a78?style=flat-square" alt="Node.js 22 or newer">
+  <img src="https://img.shields.io/badge/image_generators-0-d9482b?style=flat-square" alt="No image generators">
+  <img src="https://img.shields.io/badge/TypeScript_%2B_GLSL-WebGL2-14505c?style=flat-square" alt="TypeScript, GLSL and WebGL2">
+  <img src="https://img.shields.io/badge/PNG_%C2%B7_GIF_%C2%B7_MP4-stills_to_films-1f7a80?style=flat-square" alt="PNG, GIF and MP4, from stills to films">
+  <img src="https://img.shields.io/badge/Node.js-22%2B-14505c?style=flat-square" alt="Node.js 22 or newer">
   <img src="https://img.shields.io/badge/licence-Apache--2.0-c98f1e?style=flat-square" alt="Apache-2.0 licence">
 </p>
 
@@ -44,14 +44,9 @@ piece and the program behind it, so you can change one leaf and keep everything 
 <!-- showcase:pieces -->
 <table align="center">
 <tr>
-<td align="center"><img src="docs/media/fireflies-walked-him-home.webp" alt="In a dark green forest at night, glowing fireflies form the shape of a large gentle bear with closed eyes, walking behind a small brown cub." width="290"><br><sub>The Fireflies Walked Him Home</sub></td>
-<td align="center"><img src="docs/media/close-enough-to-touch.webp" alt="A huge butter-yellow moon rests on a dark branch in a plum-coloured night. A small child in pale pyjamas reaches out and touches it, and rings of light spread from the hand." width="290"><br><sub>Close Enough to Touch</sub></td>
-<td align="center"><img src="docs/media/waterfalls-plait.webp" alt="Between coral cliffs, a waterfall is braided like hair and tied with a yellow ribbon above a turquoise pool. A small girl in a blue dress stands on a plank, plaiting it." width="290"><br><sub>The Waterfall's Plait</sub></td>
-</tr>
-<tr>
-<td align="center"><img src="docs/media/under-the-edge-of-the-sea.webp" alt="On a sunny beach a small girl in a coral swimsuit lifts the foamy edge of the turquoise sea like a blanket. Underneath, a little pale blue whale is asleep." width="290"><br><sub>Under the Edge of the Sea</sub></td>
-<td align="center"><img src="docs/media/the-mountain-was-cold.webp" alt="A big blue mountain with a snowy cap sleeps with a smile under a pink sky. A small child in a green coat and red hat tucks a long yellow striped scarf around it." width="290"><br><sub>The Mountain Was Cold</sub></td>
-<td align="center"><img src="docs/media/bringing-the-clouds-down.webp" alt="Below a tall blue mountain with snow, a small shepherd in an orange poncho and straw hat walks ahead of five sheep that are fluffy white clouds. A sixth is still floating down from the sky." width="290"><br><sub>Bringing the Clouds Down</sub></td>
+<td align="center"><img src="docs/media/umbrella-weather.webp" alt="An orca arcs across a burning red-orange sky over a small red boat where a woman sits under a green umbrella with her dog, in front of a huge pale sun." width="290"><br><sub>Umbrella Weather</sub></td>
+<td align="center"><img src="docs/media/noon-in-the-river.webp" alt="A dark water buffalo stands in a green river inside an arch on hot pink, a white egret on its back facing the other way." width="290"><br><sub>Noon in the River</sub></td>
+<td align="center"><img src="docs/media/goose-on-duty.webp" alt="A white goose in a yellow hi-vis vest stands guard beside a traffic cone and a small puddle on an empty road in low morning light." width="290"><br><sub>Goose on Duty</sub></td>
 </tr>
 </table>
 <!-- /showcase:pieces -->
@@ -81,9 +76,9 @@ flowchart LR
   ASK --> AG --> EN --> LOOK --> OUT
   LOOK -->|repaint| AG
   OUT ~~~ END["&nbsp;<br/>&nbsp;<br/>&nbsp;"]
-  classDef make fill:#e8e3f6,stroke:#6b4bab,color:#231f4d
-  classDef look fill:#fae3ec,stroke:#c9628a,color:#231f4d
-  classDef out fill:#fdf0cf,stroke:#c98f1e,color:#231f4d
+  classDef make fill:#dcefee,stroke:#1f7a80,color:#12323a
+  classDef look fill:#fbe0d6,stroke:#d9482b,color:#12323a
+  classDef out fill:#fdf0cf,stroke:#c98f1e,color:#12323a
   class ASK,AG,EN make
   class LOOK look
   class OUT out
