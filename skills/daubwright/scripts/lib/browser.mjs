@@ -1,12 +1,27 @@
 // Headless Chrome over the DevTools protocol, plus a local static server. Node built-ins only.
 import { spawn } from "node:child_process";
-import { createReadStream, existsSync, mkdtempSync, rmSync, statSync } from "node:fs";
+import { createReadStream, existsSync, mkdtempSync, readdirSync, rmSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { homedir, tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json", ".css": "text/css", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".svg": "image/svg+xml", ".gif": "image/gif", ".mp4": "video/mp4" };
+
+/** Chromium as Playwright keeps it: a `chromium` entry that is the program or its folder, or chromium-<version> folders, newest first. */
+function playwrightChrome() {
+  const cache = process.platform === "win32" ? process.env.LOCALAPPDATA : path.join(homedir(), process.platform === "darwin" ? "Library/Caches" : ".cache");
+  const roots = [process.env.PLAYWRIGHT_BROWSERS_PATH, "/opt/pw-browsers", cache && path.join(cache, "ms-playwright")].filter((r) => r && path.isAbsolute(r));
+  const programs = ["chrome", "chrome.exe", "Chromium.app/Contents/MacOS/Chromium", "Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing", "headless_shell", "chrome-headless-shell", "headless_shell.exe", "chrome-headless-shell.exe", "chromium"];
+  const list = (d) => { try { return readdirSync(d); } catch { return []; } }, isFile = (p) => { try { return statSync(p).isFile(); } catch { return false; } };
+  const rank = (n) => (n === "chromium" ? 1e9 : n.startsWith("chromium-") ? 1e6 : 0) + (parseInt(n.split("-")[1], 10) || 0);
+  for (const root of roots) for (const name of list(root).filter((n) => /^chromium(-|_headless_shell|$)/.test(n)).sort((a, b) => rank(b) - rank(a))) {
+    const entry = path.join(root, name);
+    if (isFile(entry)) return entry;
+    const hit = [entry, ...list(entry).map((d) => path.join(entry, d))].flatMap((d) => programs.map((p) => path.join(d, p))).find(isFile);
+    if (hit) return hit;
+  }
+}
 
 export function findChrome() {
   const asked = process.env.CHROME_PATH || process.env.CHROME;
@@ -17,7 +32,7 @@ export function findChrome() {
     path.join(homedir(), "Applications/Google Chrome.app/Contents/MacOS/Google Chrome"),
     ...["PROGRAMFILES", "PROGRAMFILES(X86)", "LOCALAPPDATA"].filter((k) => process.env[k]).flatMap((k) => [path.join(process.env[k], "Google/Chrome/Application/chrome.exe"), path.join(process.env[k], "Microsoft/Edge/Application/msedge.exe")]),
   ];
-  const found = [...(process.env.PATH ?? "").split(path.delimiter).flatMap((d) => names.map((n) => path.join(d, n))), ...fixed].find((p) => existsSync(p));
+  const found = [...(process.env.PATH ?? "").split(path.delimiter).flatMap((d) => names.map((n) => path.join(d, n))), ...fixed].find((p) => existsSync(p)) ?? playwrightChrome();
   if (!found) throw new Error("No Chrome, Chromium or Edge found. Install one, or set CHROME_PATH to its executable.");
   return found;
 }

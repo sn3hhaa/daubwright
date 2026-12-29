@@ -17,13 +17,14 @@ Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic V
 
 - The person's words decide: the guide now says to make what was asked, all of it and nothing extra, and to invent only when the request leaves the idea open. The brief and the idea page follow it.
 - The Skill's description answers plain requests that name no style, and says what it is not for.
-- The finished file is saved where the person is working, as PNG for a picture and MP4 for a clip or film, and the agent says its path. A page alone is the result only when a page, a game or a place was asked for.
 - Films must connect: the guide has a rule for actions and cuts and a method (rough moving version, check the joins, then paint), and the film starter shows it.
 - An outline is now a darker shade of the thing's own colour unless you give a `line`, instead of one colour for the whole picture; `ownLine` gives the colour.
 - Starters, examples and ready palettes no longer share violet and navy lines or grey-green walls, which agents were copying into every picture.
 - The guide no longer tells agents to build hands from separate fingers.
 - Pale areas take less dark mottling, so cream, sand and white no longer look stained. Faces have `plain: true`, and arms and hands use it, so skin stays even.
 - A capture that runs out of time says how to give it more.
+- The scripts also find a Chromium installed by Playwright, in `PLAYWRIGHT_BROWSERS_PATH`, `/opt/pw-browsers` or its cache folder, as in some online sandboxes.
+- `node tools/zip.mjs` builds `daubwright.zip`, the Skill as one download, and checks its size, name and description.
 
 ### Fixed
 
