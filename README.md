@@ -22,6 +22,7 @@
   <a href="#install"><b>Install</b></a> &nbsp;·&nbsp;
   <a href="#how-it-works"><b>How it works</b></a> &nbsp;·&nbsp;
   <a href="#built-with-capy"><b>How it was made</b></a> &nbsp;·&nbsp;
+  <a href="docs/built-with-capy.md"><b>Build your own</b></a> &nbsp;·&nbsp;
   <a href="#credits-and-licence"><b>Credits</b></a>
 </p>
 
@@ -131,7 +132,7 @@ The installed Skill has no packages to download and paints without a network. On
 skills/daubwright/   the Skill, all that gets installed: guides, engine, tools, examples
 engine/              the engine's TypeScript source, demos and tests
 gallery/             the programs that painted the pictures on this page
-docs/                tutorials, architecture, README media and project notes
+docs/                tutorials, the Capy guide, architecture, README media and project notes
 tests/               checks for the Skill, its tools and this page
 tools/               fills in the pictures on this page
 ```
@@ -143,6 +144,8 @@ To help, read [Contributing](CONTRIBUTING.md) and the [roadmap](ROADMAP.md).
 Daubwright was built in [Capy](https://capy.ai). One Captain, an agent that runs other agents, took the direction and split the
 work into parallel threads: the engine, the Skill, the tests and the art. Pictures came back, notes went in, and the threads
 repainted until they were right.
+
+**Want to make your own Skill this way?** Follow [How to build a creative Agent Skill with Capy](docs/built-with-capy.md).
 
 ## Credits and licence
 
