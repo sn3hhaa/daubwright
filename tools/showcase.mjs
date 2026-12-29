@@ -38,13 +38,14 @@ function problems(pieces) {
 
 function blocks(pieces) {
   const banner = pieces.find((p) => p.kind === "banner"), shown = pieces.filter((p) => p !== banner), linked = pieces.filter((p) => p.link);
+  const columns = shown.length === 3 ? 3 : 2;
   const words = (p) => p.request ? "“" + escape(p.request) + "”" : "";
   const cell = (p) => {
     const image = "<img src=\"" + p.media + "\" alt=\"" + escape(p.alt) + "\" width=\"100%\">", picture = p.link ? "<a href=\"" + escape(p.link) + "\">" + image + "</a>" : image;
-    return "<td width=\"50%\" valign=\"top\">" + picture + "<br><b>" + escape(p.title) + "</b> · " + KINDS[p.kind] + "<br><sub>" + (p.request ? words(p) + "<br>" : "") + "Painted with " + escape(p.painter) + " · <a href=\"" + escape(p.source) + "\">source</a>" + (p.link ? " · <a href=\"" + escape(p.link) + "\">" + escape(p.action) + "</a>" : "") + "</sub></td>";
+    return "<td width=\"" + (columns === 3 ? 33 : 50) + "%\" valign=\"top\">" + picture + "<br><b>" + escape(p.title) + "</b> · " + KINDS[p.kind] + "<br><sub>" + (p.request ? words(p) + "<br>" : "") + "Painted with " + escape(p.painter) + " · <a href=\"" + escape(p.source) + "\">source</a>" + (p.link ? " · <a href=\"" + escape(p.link) + "\">" + escape(p.action) + "</a>" : "") + "</sub></td>";
   };
   const rows = [];
-  for (let i = 0; i < shown.length; i += 2) rows.push("<tr>\n" + shown.slice(i, i + 2).map(cell).join("\n") + "\n</tr>");
+  for (let i = 0; i < shown.length; i += columns) rows.push("<tr>\n" + shown.slice(i, i + columns).map(cell).join("\n") + "\n</tr>");
   return {
     banner: banner ? "<p align=\"center\"><img src=\"" + banner.media + "\" alt=\"" + escape(banner.alt) + "\" width=\"100%\">" + (banner.request ? "<br><sub>" + words(banner) + "</sub>" : "") + "</p>" : "",
     links: linked.length ? "<p align=\"center\">" + linked.map((p) => "<a href=\"" + escape(p.link) + "\"><b>" + escape(p.action) + "</b></a>").join(" · ") + "</p>" : "",

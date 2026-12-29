@@ -57,12 +57,9 @@ Copy the folder `skills/daubwright` into your agent's skills folder, for example
 
 <table>
 <tr>
-<td width="50%" valign="top"><img src="gallery/studies/tailor-of-fog.webp" alt="An old tailor bends to sew a red hem along a bank of fog that hangs like cloth" width="100%"><br><b>The fog tailor</b> · Still<br><sub>Painted with engine 0.2.0 · <a href="skills/daubwright/examples/still-tailor-of-fog">source</a></sub></td>
-<td width="50%" valign="top"><img src="gallery/studies/hung-sea.gif" alt="A sheet of sea hangs on a washing line, with a small boat still sailing across it" width="100%"><br><b>The sea, hung out to dry</b> · Loop<br><sub>Painted with engine 0.2.0 · <a href="skills/daubwright/examples/loop-hung-sea">source</a></sub></td>
-</tr>
-<tr>
-<td width="50%" valign="top"><img src="gallery/studies/soup-ferry.webp" alt="A small ferry crosses an enormous bowl of tomato soup" width="100%"><br><b>The late ferry</b> · Still<br><sub>Painted with engine 0.2.0 · <a href="skills/daubwright/examples/still-soup-ferry">source</a></sub></td>
-<td width="50%" valign="top"><img src="gallery/studies/sleeping-cat.webp" alt="A child walks along the dark back of a giant sleeping cat" width="100%"><br><b>Do not wake the dark</b> · Game<br><sub>Painted with engine 0.2.0 · <a href="skills/daubwright/examples/world-sleeping-cat">source</a></sub></td>
+<td width="33%" valign="top"><img src="gallery/studies/hung-sea.gif" alt="A sheet of sea hangs on a washing line, with a small boat still sailing across it" width="100%"><br><b>The sea, hung out to dry</b> · Loop<br><sub>Painted with engine 0.2.0 · <a href="skills/daubwright/examples/loop-hung-sea">source</a></sub></td>
+<td width="33%" valign="top"><img src="gallery/studies/soup-ferry.webp" alt="A small ferry crosses an enormous bowl of tomato soup" width="100%"><br><b>The late ferry</b> · Still<br><sub>Painted with engine 0.2.0 · <a href="skills/daubwright/examples/still-soup-ferry">source</a></sub></td>
+<td width="33%" valign="top"><img src="gallery/studies/sleeping-cat.webp" alt="A child walks along the dark back of a giant sleeping cat" width="100%"><br><b>Do not wake the dark</b> · Game<br><sub>Painted with engine 0.2.0 · <a href="skills/daubwright/examples/world-sleeping-cat">source</a></sub></td>
 </tr>
 </table>
 <!-- /showcase:pieces -->

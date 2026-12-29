@@ -1,6 +1,6 @@
 # Adding a piece to the README
 
-The front page shows one banner and four to six real pieces made by following the Skill. The rest belong in the [gallery](../../gallery/README.md). To swap a piece, change its entry in `pieces.json` and run the script again; `README.md` needs no editing by hand.
+The front page shows one banner and three to six real pieces made by following the Skill. The rest belong in the [gallery](../../gallery/README.md). To swap a piece, change its entry in `pieces.json` and run the script again; `README.md` needs no editing by hand.
 
 1. Keep the program that made it in the repository, for example in `gallery/night-tram/`.
 2. Save a picture or GIF in `docs/media/`, 8 MB or less, or point to one already in `gallery/`. About 1200 px wide suits a still; 640 px and a few seconds suit a GIF.
