@@ -15,7 +15,7 @@ node "$S/scripts/look.mjs" out.png --out face.png --crop 400,180,160,120  # area
 node "$S/scripts/look.mjs" out.png --beside guide.png --out both.png
 ```
 
-The guide goes on the left, your picture on the right, at the same size, then three crops of each covering the same share of the frame. The guide is the person's style image if they gave one; for the house look, use a render of `examples/still-soup-ferry`. Compare how the marks behave, never the subject, the colours or the layout. Keep a private guide and every comparison made from it out of anything you publish.
+The guide goes on the left, your picture on the right, at the same size, then three crops of each covering the same share of the frame. The guide is the person's style image if they gave one; for the house look, use a render of `examples/still-soup-ferry`, or `still-tailor-of-fog` if yours has a person or animal in it. Compare how the marks behave, never the subject, the colours or the layout. Keep a private guide and every comparison made from it out of anything you publish.
 
 **The question:** could this be a photograph of a painting somebody made with gouache, chalk and crayon? For the house look each line must hold at full size **and** in the crops:
 

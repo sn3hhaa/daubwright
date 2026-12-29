@@ -163,3 +163,9 @@ test("the hand paints uneven gouache, chalk with gaps and a line, the same way e
   let bare = 0, solid = 0; for (let y = 50; y < 140; y++) for (let x = 340; x < 430; x++) { const v = at(x, y)[0]; bare += v > 225; solid += v < 110; } assert.ok(bare > 600 && solid > 600, "chalk: " + bare + " bare, " + solid + " solid");
   let red = 0; for (let y = 200; y < 360; y++) for (let x = 390; x < 570; x++) { const [r, g] = at(x, y); red += r > 120 && g < 70; } assert.ok(red > 300, "line: " + red);
 });
+
+test("light over blue stays warm, and a hand grows out of its arm in every pose", () => {
+  const dir = page("light", "const { mitten } = await import('./engine/hand.js');\nconst s = await F.createStage({ width: 600, height: 400, seed: 'l', paper: '#ffffff' }), h = hand(s);\ns.wash(F.rect(-20, -20, 640, 440), { color: '#4b5e94', family: 0 });\n['#ffe36e', '#f6cf6a', '#f2d024'].forEach((c, i) => h.light(s, F.rect(30 + i * 190, 30, 160, 150), c, { seed: 'l' + i }));\nfor (const pose of ['rest', 'hold', 'point', 'wave']) for (const flip of [false, true]) { const m = mitten([0, 0], [100, 0], { size: 60, pose, flip }), b = F.bounds(m.shape); if (b.x > 5 || b.w < 130 || b.w > 185 || !F.inside(m.shape, 100, 0)) throw new Error(pose + ' is not one arm and hand: ' + JSON.stringify(b)); }\nh.arm(s, [[60, 220], [120, 330], [240, 340]], { color: '#c98a5e', line: '#5a2a1a', sleeve: ['#c4543f'], pose: 'hold' });\nh.arm(s, [[360, 220], [400, 330], [500, 330]], { color: '#c98a5e', line: '#5a2a1a', pose: 'wave' });\ns.render();"), out = path.join(tmp, "light.png");
+  ok(node("capture.mjs", dir, "--out", out, "--twice")); const { rgb } = readPng(readFileSync(out));
+  let green = 0, all = 0; for (let i = 0; i < 3; i++) for (let y = 60; y < 150; y += 2) for (let x = 60 + i * 190; x < 160 + i * 190; x += 2) { const j = (y * 600 + x) * 3; all++; green += rgb[j + 1] > rgb[j] + 4; } assert.ok(green < all * 0.01, green + " green pixels of " + all);
+});

@@ -1,8 +1,24 @@
 # Changelog
 
-Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Nothing has been released yet.
+Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html). There are no tagged releases yet; the `main` branch is what gets installed.
 
-## Unreleased
+## 0.2.1
+
+### Added
+
+- Your own video as a painted flipbook (MP4, GIF, sheets to print) or a painted film, and your own photos as a painted photobooth strip: two pages that open with a double click, and `flipbook.mjs` and `photobooth.mjs`.
+- `h.light`, for light falling on a surface: yellow stays clean over blue, where a thin coat used to turn green.
+- `h.arm` and `mitten`: an arm and a simple hand in one outline, resting, holding, pointing or waving.
+- "Start from the light" in the colour guide, a landscape guide for a mountain, a beach, a forest and a night sky, and a section on hands.
+
+### Changed
+
+- Starters, examples and ready palettes no longer share violet and navy lines or grey-green walls, which agents were copying into every picture.
+- The guide no longer tells agents to build hands from separate fingers.
+- Pale areas take less dark mottling, so cream, sand and white no longer look stained. Faces have `plain: true`, and arms and hands use it, so skin stays even.
+- A capture that runs out of time says how to give it more.
+
+## 0.2.0, 2026-12-29
 
 ### Added
 
@@ -10,7 +26,6 @@ Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic V
 - `hand.js`, the house look as a few calls, used by every starter. Walls and skies are calm unless you ask for `busy`.
 - Loops, films, comics and books, browser scenes and games, painted words, and real 3D places in `space.js`.
 - Ready-painted horse and capybara, and characters that can be saved for another project.
-- Your own video as a painted flipbook (MP4, GIF, sheets to print) or a painted film, and your own photos as a painted photobooth strip: two pages that open with a double click, and `flipbook.mjs` and `photobooth.mjs`.
 - Export to PNG, JPG, WebP, GIF, PDF, MP4 (with your own FFmpeg) and single HTML files.
 - Six starters and five examples.
 - Quick start, five tutorials, architecture and licensing notes, contribution guide, code of conduct and project records.

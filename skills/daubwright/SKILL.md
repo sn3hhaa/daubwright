@@ -67,7 +67,7 @@ If you cannot view images, say so in the handover: the numbers do not replace lo
 
 1. **Big areas go through `h.ground`, never a bare `wash`.** A flat or smooth background is the commonest way to lose the look.
 2. **Few objects.** Two or three besides the hero. At least a third of the page is calm paint. A busy subject (a street, a market, a kitchen) is two or three large masses of paint with a few things picked out, not many drawn objects.
-3. **Only the hero and what it holds get an outline.** Everything else goes through `h.thing`: paint and chalk with no line, even when the idea depends on it. Outlining it all is the commonest way to end up with a tidy picture book.
+3. **Only the hero and what it holds get an outline** (a landscape has none: see [references/environments.md](references/environments.md)). Everything else goes through `h.thing`: paint and chalk with no line, even when the idea depends on it. Outlining it all is the commonest way to end up with a tidy picture book.
 4. **Simple figures.** Plain shapes, dab eyes, a short mouth. No glossy eyes, lashes or buttons. Hands are mittens from `h.arm`, or hidden; never separate fingers.
 5. **Shade once.** One scribbled patch on the dark side. Hatching is not a pattern.
 6. **Colours are mixed, not pure**, and belong to this subject. Choose the hour and light first, then the palette, then a line whose hue comes from something in the picture, never black. Evening, a teal or grey-green wall and a violet or indigo line is a habit, not the look: use it only when the request asks. See "Start from the light" in [references/colour.md](references/colour.md).
@@ -109,4 +109,4 @@ Not in this version: sound. Say so if asked; do not imitate it.
 
 - Every script has `--help`, exits non-zero on failure and prints the page's own error. An unknown option throws with the list of valid ones.
 - No browser found: set `CHROME_PATH`. Container without a sandbox: set `DAUBWRIGHT_NO_SANDBOX=1`. No FFmpeg: PNG and GIF still work; ask the person to install it for MP4.
-- A still should paint in seconds at normal size, a loop in under a minute. If a draft takes minutes, look for a loop calling marks hundreds of times; pass an array of shapes to one call instead.
+- `Runtime.evaluate timed out`: the picture was still painting. A still takes from a few seconds to a few minutes, depending on the machine and what else it is doing. Draft with `--scale 0.5` and raise `--timeout 600`. If it is slow on an idle machine, look for a loop calling marks hundreds of times; pass an array of shapes to one call instead.

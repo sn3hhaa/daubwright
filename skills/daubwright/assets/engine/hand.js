@@ -25,6 +25,9 @@ export function mitten(from, to, { size = 60, pose = "rest", turn = 0, flip = fa
   return { shape: union(parts, { smooth: Math.max(1, size * 0.045) }), lines: p.lines.map((l) => curve(l.map(at))), grip: at(p.grip) };
 }
 
+/** How strongly a colour may cloud: pale paint takes little, or its darker clouds look like dirt. */
+const cloudy = (colors) => clamp(1.55 - list(colors).reduce((n, c) => n + lab(c), 0) / list(colors).length, 0.25, 1);
+
 /** hand(stage) gives the calls below, sized for that stage. Each takes the surface to paint on first. */
 export function hand(stage) {
   const u = Math.min(stage.width, stage.height) / 1000, W = stage.width, H = stage.height;
@@ -45,7 +48,7 @@ export function hand(stage) {
   /** Chalk or crayon rubbed over dry paint: a thin smeared film, then close strokes that catch the tooth, press harder in places and stop short. */
   function rub(s, shape, color, { seed = "rub", angle = -0.6, width, press = 0.5, film = 0.3, within, without } = {}) {
     const b = bounds(shape), w = width ?? clamp(Math.min(b.w, b.h) * 0.1, 6 * u, 15 * u), r = rngOf(s, seed), clip = { ...(within && { within }), ...(without && { without }) };
-    if (film) s.wash(shape, { color, soft: Math.min(b.w, b.h) * 0.16, opacity: film, patches: 0, pooling: 0, mottle: 1, variation: 1, seed: seed + "film", ...clip });
+    if (film) s.wash(shape, { color, soft: Math.min(b.w, b.h) * 0.16, opacity: film, patches: 0, pooling: 0, mottle: cloudy(color), variation: cloudy(color), angle, seed: seed + "film", ...clip });
     s.hatch(shape, { color, width: w * 2.2, spacing: w * 1.5, angle: angle + r.range(-0.06, 0.06), pressure: press * 0.88, tooth: 1, smudge: 0.75, jitter: 1, fade: 0.7, bend: 0.1, overshoot: w, opacity: 0.85, seed: seed + "side", ...clip });
     s.hatch(shape, { color: tint(color, { l: 0.02 }), width: w * 0.8, spacing: w * 1.9, angle: angle + r.range(-0.16, 0.16), pressure: press * 1.25, tooth: 0.8, scribble: 0.35, jitter: 1, fade: 1.3, bend: 0.12, seed: seed + "tip", ...clip });
     return s;
@@ -55,7 +58,7 @@ export function hand(stage) {
    *  Yellow laid thinly over blue mixes to green, so the first coat hides what is below. */
   function light(s, shape, color, { seed = "light", angle = -0.6, press = 0.6, soft, ...clip } = {}) {
     const b = bounds(shape), under = tint(color, { l: -0.05, c: 0.72, h: -14 });
-    s.wash(shape, { color: [under, tint(color, { l: -0.02, c: 0.85, h: -7 })], family: 0, patches: 0, pooling: 0.15, mottle: 0.8, soft: soft ?? Math.min(18 * u, Math.min(b.w, b.h) * 0.1), angle, seed: seed + "coat", ...clip });
+    s.wash(shape, { color: [under, tint(color, { l: -0.02, c: 0.85, h: -7 })], family: 0, patches: 0, pooling: 0.15, mottle: 0.8 * cloudy(color), variation: cloudy(color), soft: soft ?? Math.min(18 * u, Math.min(b.w, b.h) * 0.1), angle, seed: seed + "coat", ...clip });
     return rub(s, shape, color, { seed: seed + "chalk", angle, press, film: 0, ...clip });
   }
 
@@ -82,11 +85,11 @@ export function hand(stage) {
     const c = list(colors), b = bounds(shape), big = Math.max(b.w, b.h), low = Math.min(b.w, b.h), calm = busy < 0.5, r = rngOf(s, seed), clip = without ? { without } : {}, inner = within ? { within: { all: [list(shape), list(within)] } } : { within: list(shape) };
     const sorted = [...c].sort((p, q) => lab(p) - lab(q)), dark = tint(sorted[0], { l: -0.09, c: 1.12 }), pale = tint(sorted.at(-1), { l: 0.06 });
     const middle = mix(sorted[0], sorted.at(-1), 0.5);
-    s.wash(shape, { color: calm ? c.slice(0, 3).map((q) => mix(q, middle, 0.35)) : c.slice(0, 3), family: calm ? 0.25 : 0.6, patches: calm ? 0.4 : 0.55, blooms: calm ? 0 : 2, rough: 0.8, wobble: 9 * u, pooling: 0.6, angle, seed: seed + "coat", ...clip, ...(within && { within }) });
+    s.wash(shape, { color: calm ? c.slice(0, 3).map((q) => mix(q, middle, 0.35)) : c.slice(0, 3), family: calm ? 0.25 : 0.6, patches: calm ? 0.4 : 0.55, blooms: calm ? 0 : 2, mottle: 0.6 * cloudy(c), variation: 0.7 * cloudy(c), rough: 0.8, wobble: 9 * u, pooling: 0.6, angle, seed: seed + "coat", ...clip, ...(within && { within }) });
     if (calm) for (let i = 0, n = 7 + Math.round(busy * 8); i < n; i++) {
       const x = b.x + b.w * ((i + r()) / n), y = b.y + b.h * r(), long = Math.min(big * 0.34, low * r.range(0.35, 0.75)), wide = long * r.range(0.35, 0.7), turn = angle + r.range(-0.5, 0.5), q = Math.cos(turn), k = Math.sin(turn);
       const pool = blob(Array.from({ length: 11 }, (_, j) => { const t = (j / 11) * Math.PI * 2, m = r.range(0.5, 1.2), p = Math.cos(t) * long * m, v = Math.sin(t) * wide * m; return [x + p * q - v * k, y + p * k + v * q]; }));
-      s.wash(pool, { color: [tint(mix(c[i % c.length], i % 2 ? pale : dark, 0.45), { h: r.range(-24, 10), c: r.range(0.6, 1.3) }), mix(c[i % c.length], c[(i + 1) % c.length], 0.5)], mottle: 1, variation: 1, family: 0.1, opacity: r.range(0.45, 0.8), soft: i % 3 === 0 ? low * 0.006 : low * r.range(0.03, 0.07), pooling: 0.5, patches: 0, rough: 0.8, wobble: 7 * u, angle: turn, seed: seed + "pool" + i, ...clip, ...inner });
+      s.wash(pool, { color: [tint(mix(c[i % c.length], i % 2 ? pale : dark, 0.45 * (i % 2 ? 1 : cloudy(c))), { h: r.range(-24, 10), c: r.range(0.6, 1.3) }), mix(c[i % c.length], c[(i + 1) % c.length], 0.5)], mottle: cloudy(c), variation: cloudy(c), family: 0.1, opacity: r.range(0.45, 0.8), soft: i % 3 === 0 ? low * 0.006 : low * r.range(0.03, 0.07), pooling: 0.5, patches: 0, rough: 0.8, wobble: 7 * u, angle: turn, seed: seed + "pool" + i, ...clip, ...inner });
     }
     else {
       s.scumble(shape, { color: c, count: Math.round(7 + busy * 8), size: [low * 0.4, Math.min(big * 0.5, low * 1.3)], softness: 0.85, dry: 0.7, angle, spread: 0.3, opacity: 0.85, seed: seed + "melt", ...clip, ...inner });
@@ -102,11 +105,11 @@ export function hand(stage) {
   }
 
   /** Paint for one thing: an opaque value brushed along the form, laid a little off its drawn place. */
-  function body(s, parts, c, { seed, angle, light, clip }) {
+  function body(s, parts, c, { seed, angle, light, clip, plain }) {
     const b = bounds(parts), low = Math.min(b.w, b.h), r = rngOf(s, seed + "off"), off = Math.min(4 * u, low * 0.03), dx = r.range(-1, 1) * off, dy = r.range(-1, 1) * off;
     const laid = parts.map((p) => ({ closed: true, pts: p.pts.map(([x, y]) => [x + dx, y + dy]) }));
-    laid.forEach((p, i) => s.wash(p, { color: c, family: 0.08, patches: 0.4, pooling: 0.35, rough: 0.55, mottle: 0.8, wobble: Math.min(5 * u, low * 0.03), angle, opacity: 1, seed: seed + "body" + i, ...clip }));
-    if (low <= 40 * u) return;
+    laid.forEach((p, i) => s.wash(p, { color: c, family: plain ? 0 : 0.08, patches: plain ? 0 : 0.4, pooling: plain ? 0.15 : 0.35, rough: 0.55, mottle: plain ? 0.3 : 0.8 * cloudy(c), variation: plain ? 0.35 : 0.6, wobble: Math.min(5 * u, low * 0.03), angle, opacity: 1, seed: seed + "body" + i, ...clip }));
+    if (plain || low <= 40 * u) return;
     const pale = light || tint([...c].sort((p, q) => lab(q) - lab(p))[0], { l: 0.07, c: 0.7 });
     s.scumble(laid, { color: [pale, ...c], count: 7, size: [low * 0.18, low * 0.75], dry: 0.95, softness: 0.25, angle, spread: 0.4, opacity: 0.8, seed: seed + "brush", ...clip, within: laid });
     if (light === false) return;
@@ -122,11 +125,12 @@ export function hand(stage) {
 
   /** The thing the picture is about. Paint, shade scribbled on one side in the line's own colour, and a line drawn fast over
    *  it: heavy on the shaded side, missing or barely there where the light falls, off the paint, gone over in places.
+   *  plain: calm paint without patches or chalk, for faces and skin.
    *  free: how loose the line is; 0.4 for a face, a hand or a machine. open: shapes where the line is left out, such as where an arm joins a body. */
-  function subject(s, shapes, { color, line, light, shade = [], inner = [], open = [], seed = "subject", angle = -1, width = 4.6 * u, free = 1, halo, within, without } = {}) {
+  function subject(s, shapes, { color, line, light, shade = [], inner = [], open = [], seed = "subject", angle = -1, width = 4.6 * u, free = 1, plain = false, halo, within, without } = {}) {
     const parts = list(shapes), b = bounds(parts), low = Math.min(b.w, b.h), clip = { ...(within && { within }), ...(without && { without }) }, r = rngOf(s, seed + "line");
     if (!color || !line) throw new Error("h.subject: color and line are required");
-    body(s, parts, list(color), { seed, angle, light, clip });
+    body(s, parts, list(color), { seed, angle, light, clip, plain });
     list(shade).forEach((z, i) => {
       s.wash(z, { color: line, soft: Math.min(22 * u, low * 0.08), opacity: 0.13, patches: 0, pooling: 0, within: parts, seed: seed + "tone" + i });
       s.hatch(z, { color: line, within: parts, width: width * 1.7, spacing: width * 1.05, angle: angle + 0.12 * (i % 3), pressure: 0.46, tooth: 1, jitter: 0.9, fade: 0.9, bend: 0.08, seed: seed + "shade" + i });
@@ -148,8 +152,8 @@ export function hand(stage) {
   function arm(s, [shoulder, elbow, wrist], { color, line, sleeve, size = 60 * u, pose, turn, flip, width = size * 0.4, cuff = 0.75, seed = "arm", ...o } = {}) {
     const m = mitten(elbow, wrist, { size, pose, turn, flip, width }), how = { line, free: 0.4, light: false, ...o }, end = [mix2(elbow[0], wrist[0], cuff), mix2(elbow[1], wrist[1], cuff)], w = width * (sleeve ? 1.75 : 1.35);
     const upper = limb(sleeve ? [shoulder, elbow, end] : [shoulder, elbow, [mix2(elbow[0], wrist[0], 0.4), mix2(elbow[1], wrist[1], 0.4)]], sleeve ? [w * 1.2, w * 1.05, w * 0.95] : [w, w * 0.95, width * 1.15]), open = ellipse(shoulder[0], shoulder[1], w * 0.8, w * 0.8);
-    if (sleeve) { subject(s, m.shape, { ...how, color, inner: m.lines, seed: seed + "hand" }); subject(s, upper, { ...how, color: sleeve, light: undefined, open, seed: seed + "sleeve" }); }
-    else subject(s, union([upper, m.shape]), { ...how, color, inner: m.lines, open, seed: seed + "hand" });
+    if (sleeve) { subject(s, m.shape, { ...how, plain: true, color, inner: m.lines, seed: seed + "hand" }); subject(s, upper, { ...how, color: sleeve, light: undefined, open, seed: seed + "sleeve" }); }
+    else subject(s, union([upper, m.shape]), { ...how, plain: true, color, inner: m.lines, open, seed: seed + "hand" });
     return m;
   }
 

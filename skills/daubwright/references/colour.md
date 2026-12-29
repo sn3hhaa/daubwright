@@ -59,7 +59,7 @@ Light is a choice of colours, not an effect.
 - Put chroma in the shade of deep skin (maroon, deep green, blue), never grey or black, and use a lighter chalk of the same warmth for the lit planes.
 - Peach air swallows light skin, and a mid-dark line can sit too near the deeper tone of the middle skins. Check both with `toLab`; move the air, or take a darker line.
 - A contour must stand 0.2 or more in lightness from the skin. On deep skin use a lighter or hotter line for features inside the face (coral, ochre, periwinkle) and keep the dark line for the outer edge.
-- Tint toward the scene: `tint(skin, { h: -6, l: -0.04 })` at dusk, for example.
+- Each `base` holds two colours; tint one at a time: `tint(skins[3].base[0], { h: -6, l: -0.04 })` at dusk, for example.
 
 ## Colours from a picture
 

@@ -14,15 +14,15 @@ Each takes the surface first: the stage, a plane, a layer, a view, or the surfac
 
 | call | paints | options, with defaults |
 |---|---|---|
-| `h.ground(s, shape, colors, o)` | a large area. By default calm: a blotchy wash, pools with dried edges, a little chalk. `colors`: 3 to 5 neighbours | `angle 0` way of the brush; `busy 0.25`: below 0.5 calm, for walls, skies, mist, still water; 0.5 to 1 the strokes and drags show, for ground underfoot, foliage, rough water; `chalk` how much is rubbed on top, 0.3 calm, 0.5 busy; `within`, `without` |
+| `h.ground(s, shape, colors, o)` | one large shape (not a list). By default calm: a blotchy wash, pools with dried edges, a little chalk. `colors`: 3 to 5 neighbours | `angle 0` way of the brush; `busy 0.25`: below 0.5 calm, for walls, skies, mist, still water; 0.5 to 1 the strokes and drags show, for ground underfoot, foliage, rough water; `chalk` how much is rubbed on top, 0.3 calm, 0.5 busy; `within`, `without` |
 | `h.rub(s, shape, color, o)` | chalk or crayon rubbed over: a smeared film with broken strokes on it | `angle -0.6`; `press 0.5` 0.3 dusty to 0.8 leaned on; `film 0.3`; `width` of the stick; `within`, `without`. On a narrow shape it breaks into flecks: put a `wash` under it |
 | `h.light(s, shape, color, o)` | light falling on a surface, a glow, a beam: an opaque warm coat, then chalk in `color`. Stays clean over blue, where a thin yellow turns green | `angle -0.6`, `press 0.6`, `soft` edge, `within`, `without` |
 | `h.thing(s, shapes, colors, o)` | everything that is not the hero: furniture, houses, cars, trees, passers-by. Solid paint and a little chalk, **no outline** | `angle -0.5`; `light` chalk colour, `false` for none; `within`, `without` |
-| `h.subject(s, shapes, o)` | the hero: opaque paint brushed along the form, chalk where light falls, scribbled shade, one loose line | `color`, `line` required; `shade` a shape or list on the dark side; `inner` lines inside; `light` chalk colour near the top, `false` for none; `open` shapes where the line is left out; `free 1` looseness of the line, 0.4 for a face, a hand or a machine; `angle -1`; `width 4.6`; `halo` a pale line underneath, for dark places; `within`, `without` |
+| `h.subject(s, shapes, o)` | the hero: opaque paint brushed along the form, chalk where light falls, scribbled shade, one loose line | `color`, `line` required; `shade` a shape or list on the dark side; `inner` lines inside; `light` chalk colour near the top, `false` for none; `open` shapes where the line is left out; `plain: true` calm paint for faces and skin; `free 1` looseness of the line, 0.4 for a face, a hand or a machine; `angle -1`; `width 4.6`; `halo` a pale line underneath, for dark places; `within`, `without` |
 | `h.arm(s, [shoulder, elbow, wrist], o)` | an arm and a simple mitten hand in one joined outline, then its sleeve. Returns `{ shape, lines, grip }`; `mitten(elbow, wrist, o)` from `hand.js` gives the same before painting | `color`, `line` required; `pose "rest"`, or `hold`, `point`, `wave`; `size` hand length; `sleeve` colours, none for a bare arm; `cuff 0.75`; `turn`, `flip`, `width` |
 | `h.loose(s, line, color, o)` | one free chalk line, gone over and broken | `width 8`, `press 0.6`, `within` |
 | `h.touches(s, line, count, colors, o)` | thick dabs in uneven clumps along a line, chalk under them | `size [8, 24]`, `spread 24`, `chalk: false` for six dabs or fewer |
-| `h.sweep(s, line, colors, o)` | last: chalk dragged fast across finished shapes and their edges, along `line` | `count 5`, `spread 90`, `press 0.45`, `keep` shapes to stay clear, such as a face |
+| `h.sweep(s, line, colors, o)` | last: chalk dragged fast across finished shapes and their edges, along `line` | optional; `count 5`, `spread 90`, `press 0.45`, `keep` shapes to stay clear, such as a face or a finished trunk; `within` |
 | `h.bare({ amount, seed })` | shapes of a torn corner or two. Pass as `without` to every `h.ground` that reaches the edge | `amount 1`; another `seed` picks other corners |
 
 One contour goes round each shape in `h.subject`, so `union` parts that belong together. For an arm across a body or a leg across a chest in the same colour, draw it as its own subject with `open: ellipse(...)` over the shoulder, or it becomes a closed sausage. Things under about 60 px need no `shade`.
@@ -64,7 +64,7 @@ A shape is `{ pts, closed }`.
 | `union(shapes, { smooth 3, detail 1000 })` | one outline round overlapping shapes. Use `smooth: 1` for small heads and hands, or ears and noses melt. The largest piece only, holes ignored; pieces left out are reported in a warning; `union(shapes, { name: "cook" })` says which call |
 | `place(shape, { x, y, scale, sx, sy, rotate, ox, oy })` | moved copy: scaled and turned about `(ox, oy)` first, then shifted by `(x, y)`; also takes lists and objects of shapes. `sx` and `sy` replace `scale`, so flip a scaled copy with `sx: -k, sy: k` |
 | `resample(shape, step)`, `bounds(shape)`, `inside(shape, x, y)` | helpers |
-| `scatter(shape, n, { gap, seed, accept })`, `drift(curve, n, { spread, seed })` | points for `dabs` or for placing things |
+| `scatter(shape, n, { gap, seed, accept })`, `drift(curve, n, { spread, seed })` | points for `dabs` or for placing things. `accept(x, y)` returns false to refuse a point |
 | `makeRng(seed)`, `lerp`, `clamp`, `smoothstep` | `const r = makeRng("grass"); r(); r.range(2, 9); r.pick(list)` |
 
 ## Colour
@@ -115,4 +115,4 @@ h.subject(s, near, { color, line });
 
 End with exactly one of `render`, `loop`, `pages`, `world`; `capture.mjs` waits for it. All signatures are in `engine/engine-api.d.ts`.
 
-A 1200 x 840 still takes a few seconds; `--scale 2` about four times that, and `--twice` doubles it. If it takes minutes, look for a loop calling marks hundreds of times; pass an array of shapes to one call instead.
+A 1200 x 840 still takes a few seconds on an idle machine, minutes on a small or busy one (then draft with `--scale 0.5` and raise `--timeout`); `--scale 2` about four times that, and `--twice` doubles it. If it takes minutes, look for a loop calling marks hundreds of times; pass an array of shapes to one call instead.
