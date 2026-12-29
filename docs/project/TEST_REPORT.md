@@ -1,6 +1,6 @@
 # Test report
 
-2026-12-29, Skill 0.2.0. Run from a fresh clone of the release tree; only this report changed afterwards.
+2026-12-29, Skill 0.2.0. Run from a fresh clone of the release tree; only this report changed afterwards. The Windows test was added later and is marked as such.
 
 Machine: Ubuntu 24.04, x86-64, no graphics card. Chrome, FFmpeg 6.1.1.
 
@@ -27,6 +27,10 @@ Machine: Ubuntu 24.04, x86-64, no graphics card. Chrome, FFmpeg 6.1.1.
 
 These were run on the version before the final brushes; the installing files have not changed since.
 
+## Windows, a first small test
+
+Added later on 2026-12-29: one Windows laptop with Node.js 26. Installing the Skill, starting a new piece and saving a picture all worked. Nothing else was tried there: no GIF, MP4, game, 3D piece or automated tests.
+
 ## Documents
 
 Every command in the quick start and tutorials 1 to 4 was copied out of the pages and run in order, except `serve.mjs`, which waits for a visitor. All succeeded. Tutorial 4 lights two lanterns with the pointer, all five with a longer script, and none after "Again". Every link inside the repository resolves; external links were not checked again. Tutorial 5 tells of a run made before the default hand was loosened.
@@ -37,7 +41,8 @@ Five new agents, each with a clean install and one plain sentence with no style 
 
 ## Not tested
 
-- macOS, Windows, Edge, Firefox, Safari, phones and tablets
+- macOS, Firefox, Safari, phones and tablets
+- Edge, and Windows beyond the small test above
 - a computer with a graphics card, so no claim about speed there
 - agents other than Claude
 - motion was judged from still frames

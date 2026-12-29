@@ -16,6 +16,6 @@ As of 2026-12-29, Skill 0.2.0, unreleased.
 
 - In the first plain-request test on the engine, five fresh agents each made a painted picture, but the car, the cook and the comic came out too tidy. The default hand was loosened afterwards. The test has not been repeated yet.
 - Ground close to the camera in 3D looks smooth. Hands and small faces are simple.
-- Only Linux has been tested, with Chrome, and only with Claude agents.
+- Tested mainly on Linux with Chrome, plus one small test on a Windows laptop. Not tested on a Mac, and only Claude agents have been tried.
 
 Next steps are in the [roadmap](../../ROADMAP.md); single tasks are in the [ledger](TASK_LEDGER.md).

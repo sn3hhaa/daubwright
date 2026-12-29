@@ -1,12 +1,16 @@
 # Quick start
 
-From a copy of this repository to a picture, a loop and a playable page. You need Node.js 22 or newer and Chrome, Chromium or Edge. There is nothing to `npm install`. [The test report](project/TEST_REPORT.md) says what was run where.
+For people who want to write the paint code themselves, without an agent. To ask an agent for pictures instead, follow [How to use it](../README.md#how-to-use-it).
+
+You need Node.js 22 or newer and Chrome, Chromium or Edge. There is nothing to `npm install`. The commands are written for a Linux or Mac style terminal; on Windows, Git Bash is the closest match, though it has not been tested. The [test report](project/TEST_REPORT.md) says what was run where.
 
 ## 1. Paint something
 
-Run these from the repository's root. `S` is a shortcut to the scripts.
+Get a copy of this repository, then run everything from its folder. `S` is a shortcut to the scripts.
 
 ```sh
+git clone https://github.com/sn3hhaa/daubwright
+cd daubwright
 S=skills/daubwright/scripts
 node $S/new-study.mjs ../my-piece --kind still
 node $S/capture.mjs ../my-piece --out ../my-piece/out/1.png
@@ -25,25 +29,13 @@ node $S/look.mjs ../my-piece/out/2.png --out ../my-piece/out/2-look.png
 
 `--twice` renders again and fails unless both files match byte for byte. `look.mjs` makes a sheet with a grey version and close crops, and prints measurements. A line marked LOOK is a hint, not an error.
 
-## 3. Try the examples
+## 3. Other starters
 
-```sh
-node $S/new-study.mjs ../sea --example loop-hung-sea
-node $S/capture.mjs ../sea --out ../sea/out/sea.gif --gif-width 480
+The `--kind` in step 1 can be `still`, `loop`, `film`, `book` (comics), `world` (scenes and games) or `space` (real 3D).
 
-node $S/new-study.mjs ../cat --example world-sleeping-cat
-node $S/bundle.mjs ../cat --out ../cat/out/cat.html
-```
+## 4. Go further
 
-`cat.html` is a small game in one file. Open it by double click; walk with the arrow keys and hold space to stroke. The others are `still-whale-village`, `still-tailor-of-fog` and `still-soup-ferry`.
-
-## 4. Other starters
-
-`--kind` is `still`, `loop`, `film`, `book` (comics), `world` (scenes and games) or `space` (real 3D).
-
-## 5. Go further
-
-Follow the [tutorials](tutorials/README.md), or let [your agent](tutorials/5-with-an-agent.md) do the painting.
+Follow the [tutorials](tutorials/README.md).
 
 ## If something fails
 

@@ -1,4 +1,4 @@
-# 5. With an agent
+# With an agent
 
 You write a request. The agent plans, paints, looks and corrects. This page follows one real run: a fresh Claude agent, given only the installed Skill and the plain request below.
 
@@ -9,7 +9,7 @@ mkdir card-project && cd card-project
 npx skills add sn3hhaa/daubwright
 ```
 
-Choose your agent when asked. Other ways to install are in the [README](../../README.md#install). The agent must be able to run commands, and Chrome, Chromium or Edge must be on the machine. It should also be able to view images: looking at its own picture is most of the method.
+Choose your agent when asked, then start it in this folder. The [README](../../README.md#how-to-use-it) has the same steps in more detail. The agent must be able to run commands, and Chrome, Chromium or Edge must be on the machine. It should also be able to view images: looking at its own picture is most of the method.
 
 ## Ask
 
