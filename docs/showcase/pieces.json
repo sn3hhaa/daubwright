@@ -8,14 +8,6 @@
     "painter": "engine 0.2.0"
   },
   {
-    "kind": "still",
-    "title": "The fog tailor",
-    "alt": "An old tailor bends to sew a red hem along a bank of fog that hangs like cloth",
-    "media": "gallery/studies/tailor-of-fog.webp",
-    "source": "skills/daubwright/examples/still-tailor-of-fog",
-    "painter": "engine 0.2.0"
-  },
-  {
     "kind": "loop",
     "title": "The sea, hung out to dry",
     "alt": "A sheet of sea hangs on a washing line, with a small boat still sailing across it",
