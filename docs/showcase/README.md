@@ -1,9 +1,9 @@
 # Adding a piece to the README
 
-The front page shows only real pieces made by following the Skill. While there are none, it shows no empty slots.
+The front page shows one banner and four to six real pieces made by following the Skill. The rest belong in the [gallery](../../gallery/README.md). To swap a piece, change its entry in `pieces.json` and run the script again; `README.md` needs no editing by hand.
 
 1. Keep the program that made it in the repository, for example in `gallery/night-tram/`.
-2. Save a picture or GIF in `docs/media/`, 8 MB or less. About 1200 px wide suits a still; 640 px and a few seconds suit a GIF.
+2. Save a picture or GIF in `docs/media/`, 8 MB or less, or point to one already in `gallery/`. About 1200 px wide suits a still; 640 px and a few seconds suit a GIF.
 3. Put video files in a [GitHub release](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository) or on a video site, never in the repository. Nothing for the front page goes in `skills/`, because everyone who installs the Skill downloads that folder.
 4. Add the piece to [`pieces.json`](pieces.json):
 
@@ -26,7 +26,7 @@ The front page shows only real pieces made by following the Skill. While there a
 | field | |
 |---|---|
 | `kind` | `banner` (one only, wide, animated if you like), `still`, `loop`, `comic`, `world`, `film`, `flipbook` or `game` |
-| `request` | the words that were really given to the agent, not a description written afterwards |
+| `request` | optional: the words that were really given to the agent. Leave it out if there were none; do not write one afterwards |
 | `alt` | what the picture shows, for people who cannot see it |
 | `painter` | `engine x.y.z`, the version that painted it |
 | `link`, `action` | optional, together: where to watch or play, and the words of the link. They also appear under the title |
