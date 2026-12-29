@@ -1,5 +1,6 @@
 // One leaf of the book: an eighth of an A4 sheet, with a plain strip to bind on the left and a painting with a brushed edge.
 import { blob, rect } from "../shapes.ts";
+import { drawTitle } from "./title.ts";
 import type { Hex, Layer, Stage } from "../types.ts";
 
 /** Millimetres. Two leaves across and four down fill A4 with no waste; rim keeps the picture off a home printer's bare edge. */
@@ -19,7 +20,6 @@ export function planLeaf(long = 1016, bound: "left" | "top" = "left"): LeafPlan 
 export interface Leaf { page: OffscreenCanvas; print: Blob }
 export interface LeafMaker { finish(painting: Layer, i: number): Promise<Leaf>; cover(title: string, picture: OffscreenCanvas): Promise<Leaf>; ending(): Promise<Leaf> }
 
-const HAND = "'Bradley Hand', 'Segoe Print', 'Chalkboard SE', 'Comic Neue', 'Comic Sans MS', cursive";
 /** The stage must be the size of the leaf at scale 1. Its bare paper is used for every leaf. */
 export function createLeafMaker(stage: Stage, plan: LeafPlan): LeafMaker {
   const { art } = plan, du = Math.min(art.w, art.h) / 1000, stock = new OffscreenCanvas(plan.width, plan.height), ink: Hex = "#0d4b8c";
@@ -37,7 +37,7 @@ export function createLeafMaker(stage: Stage, plan: LeafPlan): LeafMaker {
     return { page, print: await bare.convertToBlob({ type: "image/jpeg", quality: 0.93 }) };
   };
   const trim = (cut: OffscreenCanvas, i: number) => { const c = cut.getContext("2d")!; c.globalCompositeOperation = "destination-in"; c.drawImage(edges[Math.floor(i / 2) % 4]!, 0, 0); return cut; };
-  const write = (ctx: OffscreenCanvasRenderingContext2D, text: string, y: number, most: number, wide: number) => { let size = most; do { ctx.font = `600 ${size}px ${HAND}`; size *= 0.94; } while (ctx.measureText(text).width > wide && size > 14 * du); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(text, art.w / 2, y); };
+  const write = (ctx: OffscreenCanvasRenderingContext2D, text: string, y: number, most: number, wide: number, lines = 1) => drawTitle(ctx, () => stage.layer({ w: art.w, h: art.h, seed: "words" }), text, { x: art.w / 2, y, most, wide, ink, lines });
   /** A loose patch of paint to letter on. */
   const label = (y: number, h: number, seed: string): OffscreenCanvas => {
     const l = stage.layer({ w: art.w, h: art.h, seed }), x0 = art.w * 0.11, x1 = art.w * 0.89, shape = blob([[x0, y + h * 0.12], [art.w * 0.4, y - h * 0.04], [x1, y + h * 0.06], [x1 + 14 * du, y + h * 0.9], [art.w * 0.55, y + h * 1.04], [x0 - 12 * du, y + h * 0.92]]);
@@ -47,11 +47,11 @@ export function createLeafMaker(stage: Stage, plan: LeafPlan): LeafMaker {
     finish: (painting, i) => bind(trim(painting.toCanvas(), i)),
     cover(title, picture) {
       const cut = new OffscreenCanvas(art.w, art.h), ctx = cut.getContext("2d")!; ctx.drawImage(picture, art.x, art.y, art.w, art.h, 0, 0, art.w, art.h);
-      ctx.drawImage(label(art.h * 0.66, art.h * 0.22, "cover"), 0, 0); ctx.fillStyle = ink; write(ctx, title, art.h * 0.772, 120 * du, art.w * 0.7);
+      ctx.drawImage(label(art.h * 0.66, art.h * 0.22, "cover"), 0, 0); write(ctx, title, art.h * 0.772, 84 * du, art.w * 0.68, 2);
       return bind(trim(cut, 0));
     },
     ending() {
-      const cut = new OffscreenCanvas(art.w, art.h), ctx = cut.getContext("2d")!; ctx.drawImage(label(art.h * 0.36, art.h * 0.28, "ending"), 0, 0); ctx.fillStyle = ink; write(ctx, "The end", art.h * 0.5, 130 * du, art.w * 0.6);
+      const cut = new OffscreenCanvas(art.w, art.h), ctx = cut.getContext("2d")!; ctx.drawImage(label(art.h * 0.36, art.h * 0.28, "ending"), 0, 0); write(ctx, "The end", art.h * 0.5, 92 * du, art.w * 0.6);
       return bind(cut);
     },
   };
