@@ -71,7 +71,7 @@ New to it? Start with the [tutorials](docs/tutorials/README.md), or paint withou
 ## How it works
 
 ```mermaid
-flowchart TB
+flowchart LR
   ASK["Your words"]
   AG["Agent + Skill<br/>writes a program"]
   EN["Paint engine<br/>wash · chalk · line"]
@@ -79,12 +79,14 @@ flowchart TB
   OUT["🎨 Your piece<br/>PNG · GIF · MP4"]
   ASK --> AG --> EN --> LOOK --> OUT
   LOOK -->|repaint| AG
+  OUT ~~~ END["&nbsp;<br/>&nbsp;<br/>&nbsp;"]
   classDef make fill:#e8e3f6,stroke:#6b4bab,color:#231f4d
   classDef look fill:#fae3ec,stroke:#c9628a,color:#231f4d
   classDef out fill:#fdf0cf,stroke:#c98f1e,color:#231f4d
   class ASK,AG,EN make
   class LOOK look
   class OUT out
+  style END fill:none,stroke:none
 ```
 
 | Part | How it works |
