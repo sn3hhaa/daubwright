@@ -19,7 +19,7 @@
 </p>
 
 <p align="center">
-  <a href="https://cdn.jsdelivr.net/gh/sn3hhaa/daubwright@8fefc5edd5c75a025e5e1c142a690a5b030785dc/docs/media/one-breath.mp4"><b>▶ Watch the film</b></a> &nbsp;·&nbsp;
+  <a href="docs/media/one-breath.mp4"><b>▶ Watch the film</b></a> &nbsp;·&nbsp;
   <a href="#install"><b>Install</b></a> &nbsp;·&nbsp;
   <a href="#how-it-works"><b>How it works</b></a> &nbsp;·&nbsp;
   <a href="#built-with-capy"><b>How it was made</b></a> &nbsp;·&nbsp;
@@ -62,10 +62,10 @@ piece and the program behind it, so you can change one leaf and keep everything 
 ## The film
 
 <p align="center">
-  <a href="https://cdn.jsdelivr.net/gh/sn3hhaa/daubwright@8fefc5edd5c75a025e5e1c142a690a5b030785dc/docs/media/one-breath.mp4"><img src="docs/media/one-breath.gif" alt="On a night hill, a girl in a yellow dress blows a dandelion beside a sitting capybara. The seeds become a river of stars, and one glowing seed flies on into a green wood." width="100%"></a>
+  <a href="docs/media/one-breath.mp4"><img src="docs/media/one-breath.gif" alt="On a night hill, a girl in a yellow dress blows a dandelion beside a sitting capybara. The seeds become a river of stars, and one glowing seed flies on into a green wood." width="100%"></a>
 </p>
 
-<p align="center"><a href="https://cdn.jsdelivr.net/gh/sn3hhaa/daubwright@8fefc5edd5c75a025e5e1c142a690a5b030785dc/docs/media/one-breath.mp4"><b>▶ Watch One Breath (27 s, silent)</b></a></p>
+<p align="center"><a href="docs/media/one-breath.mp4"><b>▶ Watch One Breath (27 s, silent)</b></a></p>
 
 A girl blows a dandelion beside a capybara, and one seed rides her breath through a wood of fireflies, past the moon and over
 the sea, where a small white whale sends it home. It lands beside them at sunrise, a new dandelion opens, and the capybara
