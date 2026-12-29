@@ -44,14 +44,9 @@ piece and the program behind it, so you can change one leaf and keep everything 
 <!-- showcase:pieces -->
 <table align="center">
 <tr>
-<td align="center"><img src="docs/media/fireflies-walked-him-home.webp" alt="In a dark green forest at night, glowing fireflies form the shape of a large gentle bear with closed eyes, walking behind a small brown cub." width="290"><br><sub>The Fireflies Walked Him Home</sub></td>
-<td align="center"><img src="docs/media/close-enough-to-touch.webp" alt="A huge butter-yellow moon rests on a dark branch in a plum-coloured night. A small child in pale pyjamas reaches out and touches it, and rings of light spread from the hand." width="290"><br><sub>Close Enough to Touch</sub></td>
-<td align="center"><img src="docs/media/waterfalls-plait.webp" alt="Between coral cliffs, a waterfall is braided like hair and tied with a yellow ribbon above a turquoise pool. A small girl in a blue dress stands on a plank, plaiting it." width="290"><br><sub>The Waterfall's Plait</sub></td>
-</tr>
-<tr>
-<td align="center"><img src="docs/media/under-the-edge-of-the-sea.webp" alt="On a sunny beach a small girl in a coral swimsuit lifts the foamy edge of the turquoise sea like a blanket. Underneath, a little pale blue whale is asleep." width="290"><br><sub>Under the Edge of the Sea</sub></td>
-<td align="center"><img src="docs/media/the-mountain-was-cold.webp" alt="A big blue mountain with a snowy cap sleeps with a smile under a pink sky. A small child in a green coat and red hat tucks a long yellow striped scarf around it." width="290"><br><sub>The Mountain Was Cold</sub></td>
-<td align="center"><img src="docs/media/bringing-the-clouds-down.webp" alt="Below a tall blue mountain with snow, a small shepherd in an orange poncho and straw hat walks ahead of five sheep that are fluffy white clouds. A sixth is still floating down from the sky." width="290"><br><sub>Bringing the Clouds Down</sub></td>
+<td align="center"><img src="docs/media/umbrella-weather.webp" alt="An orca arcs across a burning red-orange sky over a small red boat where a woman sits under a green umbrella with her dog, in front of a huge pale sun." width="290"><br><sub>Umbrella Weather</sub></td>
+<td align="center"><img src="docs/media/noon-in-the-river.webp" alt="A dark water buffalo stands in a green river inside an arch on hot pink, a white egret on its back facing the other way." width="290"><br><sub>Noon in the River</sub></td>
+<td align="center"><img src="docs/media/goose-on-duty.webp" alt="A white goose in a yellow hi-vis vest stands guard beside a traffic cone and a small puddle on an empty road in low morning light." width="290"><br><sub>Goose on Duty</sub></td>
 </tr>
 </table>
 <!-- /showcase:pieces -->
