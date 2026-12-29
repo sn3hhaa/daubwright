@@ -1,31 +1,35 @@
 # Test report
 
-2026-12-29, Skill 0.2.0. Run from a fresh clone of the release tree; only this report changed afterwards.
+2026-12-30, Skill 0.2.1. Run from a fresh clone of the commit before this page was last edited. Afterwards only this page changed and new gallery pictures were merged in from `main`.
 
-Machine: Ubuntu 24.04, x86-64, no graphics card. Chrome, FFmpeg 6.1.1.
+Machine: Ubuntu 24.04, x86-64, 2 processors, no graphics card. Chrome, FFmpeg 6.1.1.
 
 ## Automated tests
 
 | what | result |
 |---|---|
-| Node.js 24.22.3, `npm test` | 90 tests: 89 passed, 0 failed, 1 skipped, about 5 minutes |
-| Node.js 22.24.0, the same tests | 90 tests: 89 passed, 0 failed, 1 skipped, about 5 minutes |
-| `npm run test:visual` | 61 tests, all passed, about 6 minutes |
+| Node.js 24.22.3, `npm test` | 113 tests: 112 passed, 0 failed, 1 skipped |
+| Node.js 22.24.0, the same tests | 113 tests: 112 passed, 0 failed, 1 skipped |
+| `npm run test:visual` | 71 passed, 0 failed |
 | `npm run typecheck`, `npm run validate`, `skills-ref` validator | clean |
 | `npm run build` | changes no committed file |
 
 - **Skipped:** animal poses in the Node tests; they need a browser and are covered in the browser tests.
-- **Seen once, earlier:** the browser test that shows a real video to the exact picture failed in one run and has passed in every run since. The cause is not known.
+- **Fixed in 0.2.1:** the browser test that shows a real video to the exact picture used to fail now and then. There were two faults, both real: the video reader could take the old picture just after a seek, and an export could draw its first frame before the picture had arrived. After the fixes the test passed 40 times out of 40.
+
+- **Changed limit:** the browser test that drops a film on the flipbook page now waits up to six minutes for the painting. It takes about a minute and a half here on its own, before and after 0.2.1, but passed the old two-minute limit when the machine was busy.
 
 ## Install
 
 | way | result |
 |---|---|
-| `npx skills add <local copy> -a claude-code --copy -y` | installed, the same as the source file for file |
-| every starter and example, started and captured from that install | all painted; the 3D files are copied only into the 3D piece |
-| the example game, by scripted keys from that install | played to its end |
+| `npx skills add sn3hhaa/daubwright`, from GitHub, in a terminal | asks which agent, installs, the same as the source file for file |
+| the same command without a terminal | stops at the question and installs nothing |
+| `npx skills add sn3hhaa/daubwright -a claude-code --copy -y`, from GitHub | installed, the same as the source file for file |
+| the folder copied by hand | the same as the source file for file |
+| one new picture painted from the last two | painted, and the same on a second run |
 
-These were run on the version before the final brushes; the installing files have not changed since.
+These were run on 2026-12-29 with version 0.2.0; the files that installing depends on have not changed since.
 
 ## Documents
 
@@ -33,11 +37,21 @@ Every command in the quick start and tutorials 1 to 4 was copied out of the page
 
 ## Plain requests to fresh agents
 
-Five new agents, each with a clean install and one plain sentence with no style words: a dog at a window, a birthday card with old cars, a cooking loop, a one-page comic, a busy street. All finished, and each had its own place, colours and idea. **The look did not pass:** the car, the cook and the comic were too tidy, with closed outlines and many small parts. The default hand was then loosened, the brushes were rebuilt and the guidance was corrected. This test has not been repeated yet.
+Each agent got a clean install and one plain sentence with no style words.
+
+1. **First round, before 0.2.0.** Five agents. The look did not pass: a car, a cook and a comic were too tidy. The default hand was loosened and the brushes rebuilt.
+2. **Second round, 0.2.0 from GitHub, by agents outside the project.** A grandfather mending a radio, a scooter at a tea stall, a hedgehog making pancakes, a comic about a lost umbrella, a game with a penguin postman. The four pictures and films that were judged passed for medium and hand; the game was not judged here. Two habits showed: most had a teal or grey-green wall with a violet or indigo line, and the grandfather had separate sausage fingers and a wrist that did not join.
+3. **Third round, 0.2.1 before release, by agents inside the project** who were not told what was being tested. The grandfather, the scooter and the hedgehog again, a sister finishing a marathon, a bowl of lemons, and four plain landscapes: a mountain, a beach, a forest, a night sky. No picture had a teal wall with a violet line. Every one had its own light and place, eight of the nine in daylight, with lines in cobalt, maroon, iron red, oxblood, tea brown or rust. Hands joined their arms. The landscapes had one clear light and several distances.
+
+What the third round found wrong, and what was done: grey-olive stains on pale paint and patches like stubble on faces (fixed in `hand.js`; the pictures were painted again and looked at), a time limit reached without saying how to raise it, and advice about outlines that contradicted itself for landscapes (both corrected). Still open: some results are tidier than the examples, foliage can look like cut paper, and foam is too solid.
+
+After that round the outline was changed again: it is now a darker shade of the thing's own colour unless a program gives one. This was checked on a brown bear, the brown hedgehog, a pale figure and a black cat and a white figure at night. No fresh agent has worked with it yet, nor with the rule to make what was asked and nothing extra.
+
+The film guidance and the film starter are new in 0.2.1. The starter's cut was checked with `--joins`; no fresh agent has made a film with them yet.
 
 ## Not tested
 
 - macOS, Windows, Edge, Firefox, Safari, phones and tablets
 - a computer with a graphics card, so no claim about speed there
 - agents other than Claude
-- motion was judged from still frames
+- motion was judged from still frames, a quarter of a second apart around cuts

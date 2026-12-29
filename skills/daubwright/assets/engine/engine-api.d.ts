@@ -149,6 +149,8 @@ export interface LoopOptions {
   once?: boolean;
   /** Start a film again when it ends. */
   repeat?: boolean;
+  /** The frames at which one shot gives way to the next. `scenes().film()` fills this in; `capture.mjs --joins` reads it. */
+  joins?: readonly number[];
 }
 
 /** Planes and actors that show and hide together. A story's pages, a film's sets, a game's rooms. */
@@ -258,7 +260,7 @@ export interface PageHook {
   readonly error?: string;
   readonly kind: "still" | "loop" | "film" | "pages" | "world";
   readonly width: number; readonly height: number;
-  readonly fps?: number; readonly frames?: number;
+  readonly fps?: number; readonly frames?: number; readonly joins?: readonly number[];
   readonly canvas: HTMLCanvasElement;
   hold: boolean;
   render?(frame: number): void;

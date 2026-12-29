@@ -20,7 +20,7 @@ You get it by painting with `hand.js` in the order of the template. This page sa
 
 ## A quick, loose hand
 
-- A few big simple shapes. The subject is one readable silhouette with one saturated dark line, never black.
+- A few big simple shapes. The subject is one readable silhouette with one broken line in a darker shade of its own colour, never black, never one blue for everything.
 - The line swells, thins, lifts, is gone over in places, and misses the paint by up to its own width.
 - Very few marks inside: a fold, an ear, a cheek. Eyes are dabs. No glossy eyes, eyelashes, highlights or buttons unless the story needs them.
 - Shade is scribbled in the line's own colour on one side only.
@@ -38,7 +38,9 @@ You get it by painting with `hand.js` in the order of the template. This page sa
 | flat colour behind fine drawing | a plain `wash` for the background | `h.ground` with three to five neighbouring colours |
 | camouflage | too many hard patches | `busy: 0.1`, or colours closer together |
 | cartoon face | big glossy eyes, lashes, teeth | two dabs, one short line, one rubbed cheek |
-| the same picture as the example | its place, light or layout was copied | [ideas.md](ideas.md): choose the place from the idea |
+| a blue or violet line round a brown animal | one line colour for the whole picture | leave out `line`; each thing gets its own darker shade |
+| teal wall, violet line, evening, again | nobody chose the light | "Start from the light" in [colour.md](colour.md) |
+| the same picture as the example | its place, light or layout was copied | choose the place, hour and light from this request |
 
 ## Measured, as a share of the frame's short side
 
