@@ -167,16 +167,13 @@ with what works and what doesn't.
 
 **You should see:** one result for each request.
 
-These four pictures were made with Daubwright. The words in quotes are the request behind each one.
+These three pictures were made with Daubwright. The words in quotes are the request behind each one.
 
 <table>
 <tr>
-<td width="50%" valign="top"><img src="media/fireflies-walked-him-home.webp" alt="In a dark green forest at night, glowing fireflies form the shape of a large gentle bear with closed eyes, walking behind a small brown cub." width="100%"><br><b>The Fireflies Walked Him Home</b><br>"Make a square painting of a night forest. A small bear cub walks home, and hundreds of fireflies walk beside him in the shape of a big, kind bear."</td>
-<td width="50%" valign="top"><img src="media/close-enough-to-touch.webp" alt="A huge butter-yellow moon rests on a dark branch in a plum-coloured night. A small child in pale pyjamas reaches out and touches it, and rings of light spread from the hand." width="100%"><br><b>Close Enough to Touch</b><br>"Make a square painting of a huge moon caught in the branches of a tree at night. A small child in pyjamas stands on the branch and touches it, and the light ripples."</td>
-</tr>
-<tr>
-<td width="50%" valign="top"><img src="media/under-the-edge-of-the-sea.webp" alt="On a sunny beach a small girl in a coral swimsuit lifts the foamy edge of the turquoise sea like a blanket. Underneath, a little pale blue whale is asleep." width="100%"><br><b>Under the Edge of the Sea</b><br>"Make a square painting of a bright morning beach. A small child lifts the edge of the sea like a blanket and finds a baby whale asleep underneath. Turquoise sea, warm sand, one coral swimsuit."</td>
-<td width="50%" valign="top"><img src="media/bringing-the-clouds-down.webp" alt="Below a tall blue mountain with snow, a small shepherd in an orange poncho and straw hat walks ahead of five sheep that are fluffy white clouds. A sixth is still floating down from the sky." width="100%"><br><b>Bringing the Clouds Down</b><br>"Make a square painting of high mountains on a clear morning. A small shepherd in an orange poncho leads her flock home, and the sheep are little clouds. One of them is still floating."</td>
+<td width="33%" valign="top"><img src="media/umbrella-weather.webp" alt="An orca arcs across a burning red-orange sky over a small red boat where a woman sits under a green umbrella with her dog, in front of a huge pale sun." width="100%"><br><b>Umbrella Weather</b><br>"An orca leaping right over a small boat at sunset, and the woman in the boat has calmly put up an umbrella. A few bold colours, thick visible brush strokes, chalk, no words. 4:5."</td>
+<td width="33%" valign="top"><img src="media/noon-in-the-river.webp" alt="A dark water buffalo stands in a green river inside an arch on hot pink, a white egret on its back facing the other way." width="100%"><br><b>Noon in the River</b><br>"A water buffalo standing belly-deep in a river with an egret on its back, seen through an arch on a hot pink ground. Loose separate brush strokes with the pink showing through, thin drawn frame lines, no words. 4:5."</td>
+<td width="33%" valign="top"><img src="media/goose-on-duty.webp" alt="A white goose in a yellow hi-vis vest stands guard beside a traffic cone and a small puddle on an empty road in low morning light." width="100%"><br><b>Goose on Duty</b><br>"A white goose in a hi-vis vest guarding a very small puddle with one traffic cone, on a big empty road in early light. Deadpan, painted, lots of space, no words. 4:5."</td>
 </tr>
 </table>
 
@@ -235,7 +232,7 @@ npx skills add sn3hhaa/daubwright -a claude-code --copy -y
 
 | Make | Ask for |
 |---|---|
-| A picture | "Make a square painting of a sleeping mountain with a kind face in the snow at pink dusk. A small child wraps a very long yellow scarf round it." |
+| A picture | "A white goose in a hi-vis vest guarding a very small puddle with one traffic cone, on a big empty road in early light. Deadpan, painted, lots of space, no words. 4:5." |
 | An animation | "Make a four-second GIF of a tram in the rain." |
 | A comic | "Make a one-page comic about a snail who is late for school." |
 | A 3D world | "Make a misty island I can walk around, with a small tower on it." |
@@ -245,6 +242,6 @@ npx skills add sn3hhaa/daubwright -a claude-code --copy -y
 
 **You should see:** the finished file and the code that made it, so you can ask for changes.
 
-**Tip:** give it one surprising idea. "A mountain" is fine. "A sleeping mountain that needs a scarf" is much more fun.
+**Tip:** give it one surprising idea. "A goose" is fine. "A goose in a hi-vis vest, guarding a very small puddle" is much more fun.
 
 That's the whole process: describe it, build it small, give it an engine, test it, share it. Now make yours.
