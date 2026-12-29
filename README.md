@@ -44,12 +44,29 @@ piece and the program behind it, so you can change one leaf and keep everything 
 <!-- showcase:pieces -->
 <table align="center">
 <tr>
-<td align="center"><img src="docs/media/umbrella-weather.webp" alt="An orca arcs across a burning red-orange sky over a small red boat where a woman sits under a green umbrella with her dog, in front of a huge pale sun." width="290"><br><sub>Umbrella Weather</sub></td>
-<td align="center"><img src="docs/media/noon-in-the-river.webp" alt="A dark water buffalo stands in a green river inside an arch on hot pink, a white egret on its back facing the other way." width="290"><br><sub>Noon in the River</sub></td>
-<td align="center"><img src="docs/media/goose-on-duty.webp" alt="A white goose in a yellow hi-vis vest stands guard beside a traffic cone and a small puddle on an empty road in low morning light." width="290"><br><sub>Goose on Duty</sub></td>
+<td align="center"><img src="gallery/pictures/umbrella-weather/umbrella-weather.webp" alt="An orca arcs across a burning red-orange sky over a small red boat where a woman sits under a green umbrella with her dog, in front of a huge pale sun." width="290"><br><sub>Umbrella Weather</sub></td>
+<td align="center"><img src="gallery/pictures/noon-in-the-river/noon-in-the-river.webp" alt="A dark water buffalo stands in a green river inside an arch on hot pink, a white egret on its back facing the other way." width="290"><br><sub>Noon in the River</sub></td>
+<td align="center"><img src="gallery/pictures/goose-on-duty/goose-on-duty.webp" alt="A white goose in a yellow hi-vis vest stands guard beside a traffic cone and a small puddle on an empty road in low morning light." width="290"><br><sub>Goose on Duty</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="gallery/pictures/doing-its-best/doing-its-best.webp" alt="A polar bear sits on a small striped folding chair on a wide green lawn, eyes closed, enjoying the breeze from a tiny electric fan." width="290"><br><sub>Doing Its Best</sub></td>
+<td align="center"><img src="gallery/pictures/the-long-way-home/the-long-way-home.webp" alt="An ostrich in a long yellow scarf drives a turquoise open car through a red desert at sunset, with a large egg strapped into the back seat." width="290"><br><sub>The Long Way Home</sub></td>
+<td align="center"><img src="gallery/pictures/slow-light/slow-light.webp" alt="A giant snail wades through a stormy night sea carrying a red and white lighthouse on its shell, its beam sweeping over a tiny sailing boat." width="290"><br><sub>Slow Light</sub></td>
 </tr>
 </table>
 <!-- /showcase:pieces -->
+
+<p align="center"><a href="gallery/README.md"><b>See the gallery: pictures, posters and comics</b></a></p>
+
+## The film
+
+<p align="center">
+  <img src="docs/media/one-breath.gif" alt="On a night hill, a girl in a yellow dress blows a dandelion beside a sitting capybara. The seeds become a river of stars, and one glowing seed flies on into a green wood." width="100%">
+</p>
+
+A girl blows a dandelion beside a capybara, and one seed rides her breath through a wood of fireflies, past the moon and over
+the sea, where a small white whale sends it home. It lands beside them at sunrise, a new dandelion opens, and the capybara
+leans in for a sniff.
 
 ## Install
 
@@ -126,7 +143,7 @@ The installed Skill has no packages to download and paints without a network. On
 ```
 skills/daubwright/   the Skill, all that gets installed: guides, engine, tools, examples
 engine/              the engine's TypeScript source, demos and tests
-gallery/             the programs that painted the pictures on this page
+gallery/             pictures, posters and comics, each with its program
 docs/                tutorials, the Capy guide, architecture, README media and project notes
 tests/               checks for the Skill, its tools and this page
 tools/               fills in the pictures on this page
@@ -144,7 +161,7 @@ repainted until they were right.
 
 ## Credits and licence
 
-- Art and creative direction: [@sn3hhaa](https://github.com/sn3hhaa) (X [@sn3hhaa](https://x.com/sn3hhaa)). Code written by agents in [Capy](https://capy.ai).
-- Code and Skill: [Apache-2.0](LICENSE). Pictures: [CC BY 4.0](gallery/LICENSE). What you make with Daubwright is yours.
+- Film, art and creative direction: [@sn3hhaa](https://github.com/sn3hhaa) (X [@sn3hhaa](https://x.com/sn3hhaa)). Code written by agents in [Capy](https://capy.ai).
+- Code and Skill: [Apache-2.0](LICENSE). Pictures and film: [CC BY 4.0](gallery/LICENSE). What you make with Daubwright is yours.
 - Third-party work and its licences: [NOTICE](NOTICE) and the [licensing notes](docs/licensing.md).
 - Daubwright is an independent project, not an official Capy product.
