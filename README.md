@@ -153,7 +153,7 @@ The installed Skill has no packages to download and paints without a network. On
 ## Limits
 
 - **Small faces and hands are simple.**
-- **It can come out too neat.** Say "rougher, fewer outlines" and it will loosen up.
+- **It can come out too neat.** Asking for "rougher, fewer outlines" helps.
 - **It takes time.** A picture takes several rounds of painting and fixing. A film takes much longer. Both use your agent's plan or credits.
 - **You won't get the same picture twice.** An agent paints the same request differently each time. Keep the program it gives you if you want to make that picture again.
 - **There is no sound.** Add it in a video editor.
