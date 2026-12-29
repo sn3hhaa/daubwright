@@ -1,7 +1,3 @@
-<!-- showcase:banner -->
-<p align="center"><img src="gallery/studies/whale-village.webp" alt="A pale whale rises from a dark sea at sunset with a small village asleep on its back" width="100%"></p>
-<!-- /showcase:banner -->
-
 <h1 align="center">Daubwright</h1>
 
 <p align="center"><i>Tell your AI agent what you want to see. It paints it for you in chalk and gouache, with code.</i></p>
@@ -14,9 +10,7 @@
 
 <p align="center">
   <a href="#install"><b>Install</b></a> ·
-  <a href="#what-you-can-make">What you can make</a> ·
   <a href="#try-it-in-three-steps">Try it</a> ·
-  <a href="gallery/README.md">Gallery</a> ·
   <a href="docs/tutorials/README.md">Tutorials</a>
 </p>
 
@@ -24,6 +18,9 @@
   Built with <a href="https://capy.ai">Capy</a> by <a href="https://github.com/sn3hhaa">@sn3hhaa</a>.<br>
   <sub>Disclosure: I'm a Capy Ambassador and get Capy Max free.</sub>
 </p>
+
+<!-- showcase:banner -->
+<!-- /showcase:banner -->
 
 <!-- showcase:links -->
 <!-- /showcase:links -->
@@ -53,31 +50,7 @@ Copy the folder `skills/daubwright` into your agent's skills folder, for example
 </details>
 
 <!-- showcase:pieces -->
-## Made with Daubwright
-
-<table>
-<tr>
-<td width="33%" valign="top"><img src="gallery/studies/hung-sea.gif" alt="A sheet of sea hangs on a washing line, with a small boat still sailing across it" width="100%"><br><b>The sea, hung out to dry</b> · Loop<br><sub>Painted with engine 0.2.0 · <a href="skills/daubwright/examples/loop-hung-sea">source</a></sub></td>
-<td width="33%" valign="top"><img src="gallery/studies/soup-ferry.webp" alt="A small ferry crosses an enormous bowl of tomato soup" width="100%"><br><b>The late ferry</b> · Still<br><sub>Painted with engine 0.2.0 · <a href="skills/daubwright/examples/still-soup-ferry">source</a></sub></td>
-<td width="33%" valign="top"><img src="gallery/studies/sleeping-cat.webp" alt="A child walks along the dark back of a giant sleeping cat" width="100%"><br><b>Do not wake the dark</b> · Game<br><sub>Painted with engine 0.2.0 · <a href="skills/daubwright/examples/world-sleeping-cat">source</a></sub></td>
-</tr>
-</table>
 <!-- /showcase:pieces -->
-
-## What you can make
-
-| | Ask for something like |
-|---|---|
-| 🖼️ **Pictures** | "Paint my grandmother mending a net, late in the afternoon." |
-| 💬 **Comics** | "Make a one-page comic about a snail who is late for school." |
-| 🔁 **Loops** | "Make a four-second GIF of a tram in the rain." |
-| 🎬 **Films** | "Make a short film of a paper boat crossing a city at night." |
-| 🎮 **Games** | "Make a small game where a fox collects falling stars." |
-| 🏝️ **3D places** | "Make a misty island I can walk around." |
-| 📖 **Flipbooks from a video** | "Turn this video of my dog into a flipbook I can print." |
-| 📸 **Photobooth strips** | "Make a photobooth strip from these photos, set under the sea." |
-
-Any subject, any colours, any size. The hand-made look comes by itself, and you can ask for a different one. You can also start from a photo, a sketch or a screenshot.
 
 ## Try it in three steps
 

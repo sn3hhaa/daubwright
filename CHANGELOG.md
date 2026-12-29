@@ -15,7 +15,7 @@ Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic V
 - Six starters and five examples.
 - Quick start, five tutorials, architecture and licensing notes, contribution guide, code of conduct and project records.
 - A README showcase, filled from `docs/showcase/pieces.json` by `tools/showcase.mjs`.
-- A shorter README that leads with pictures and plain requests, and says how Daubwright was built with Capy.
+- A shorter README that says how Daubwright was built with Capy.
 
 ### Removed
 
