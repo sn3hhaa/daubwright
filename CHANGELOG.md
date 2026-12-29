@@ -1,0 +1,24 @@
+# Changelog
+
+Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Nothing has been released yet.
+
+## Unreleased
+
+### Added
+
+- The Daubwright Agent Skill, version 0.2.0, with its painting engine inside: gouache, chalk, crayon and loose lines on WebGL2, with a CPU fallback.
+- `hand.js`, the house look as a few calls, used by every starter. Walls and skies are calm unless you ask for `busy`.
+- Loops, films, comics and books, browser scenes and games, painted words, and real 3D places in `space.js`.
+- Ready-painted horse and capybara, and characters that can be saved for another project.
+- Export to PNG, JPG, WebP, GIF, PDF, MP4 (with your own FFmpeg) and single HTML files.
+- Six starters and five examples.
+- Quick start, five tutorials, architecture and licensing notes, contribution guide, code of conduct and project records.
+- A README showcase, filled from `docs/showcase/pieces.json` by `tools/showcase.mjs`.
+
+### Removed
+
+- The study kit, a small painter used before the engine was ready.
+
+### Fixed
+
+- On Node.js 22, removing the browser's temporary folder could fail and hide a script's real result.

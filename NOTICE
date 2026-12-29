@@ -1,0 +1,8 @@
+Daubwright
+Copyright 2026 The Daubwright contributors
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+Pictures in gallery/, docs/media/ and docs/tutorials/images/ are licensed under CC BY 4.0 (see gallery/LICENSE).
+
+Includes gifenc 1.0.3, copyright 2017 Matt DesLauriers, MIT licence
+(skills/daubwright/scripts/vendor/gifenc-LICENSE.md).

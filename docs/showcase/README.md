@@ -1,0 +1,34 @@
+# Adding a piece to the README
+
+The front page shows only real pieces made by following the Skill. While there are none, it shows no empty slots.
+
+1. Keep the program that made it in the repository, for example in `gallery/night-tram/`.
+2. Save a picture or GIF in `docs/media/`, 8 MB or less. About 1200 px wide suits a still; 640 px and a few seconds suit a GIF.
+3. Put video files in a [GitHub release](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository) or on a video site, never in the repository. Nothing for the front page goes in `skills/`, because everyone who installs the Skill downloads that folder.
+4. Add the piece to [`pieces.json`](pieces.json):
+
+   ```json
+   {
+     "kind": "film",
+     "title": "Night tram",
+     "request": "A thirty-second film of the last tram crossing the city in the rain.",
+     "alt": "A yellow tram crosses a wet square at night",
+     "media": "docs/media/night-tram.gif",
+     "source": "gallery/night-tram",
+     "painter": "engine 0.2.0",
+     "link": "https://example.com/night-tram.mp4",
+     "action": "▶ Watch the film"
+   }
+   ```
+
+5. Run `node tools/showcase.mjs` and look at the README on GitHub before merging.
+
+| field | |
+|---|---|
+| `kind` | `banner` (one only, wide, animated if you like), `still`, `loop`, `comic`, `world`, `film`, `flipbook` or `game` |
+| `request` | the words that were really given to the agent, not a description written afterwards |
+| `alt` | what the picture shows, for people who cannot see it |
+| `painter` | `engine x.y.z`, the version that painted it |
+| `link`, `action` | optional, together: where to watch or play, and the words of the link. They also appear under the title |
+
+Pieces appear in the order of the list. The script refuses missing files, videos, oversized media, and pieces not painted by the engine. `node tools/showcase.mjs --check` only compares.

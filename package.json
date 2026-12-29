@@ -1,0 +1,26 @@
+{
+  "name": "daubwright",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "node engine/tools/contract.mjs && node engine/build.mjs",
+    "typecheck": "tsc --noEmit -p engine && node engine/tools/contract.mjs --check",
+    "test": "node --test tests/*.test.mjs engine/tests/unit/*.test.ts",
+    "test:unit": "node --test engine/tests/unit/*.test.ts",
+    "test:visual": "playwright test -c engine/playwright.config.ts",
+    "bench": "node engine/tools/bench.ts",
+    "validate": "node tests/validate-skill.mjs",
+    "showcase": "node tools/showcase.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  }
+}

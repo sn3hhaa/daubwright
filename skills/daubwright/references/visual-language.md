@@ -1,0 +1,49 @@
+# The look
+
+The house look is a **medium and a hand**: gouache, chalk and crayon on toothy paper, put down fast by somebody confident. It should pass for a photograph of a real painting. It is not a set of colours and not a kind of scene: both come from the request, new each time.
+
+You get it by painting with `hand.js` in the order of the template. This page says what those calls are aiming at, so that you can judge the result and add marks of your own that belong.
+
+## Real chalk and crayon
+
+- Dry and crumbly. The stick rides on the paper's tooth, so the paint beneath shows through in flecks.
+- Pressure changes along one stroke: solid where the hand leaned, dust where it lifted. Strokes stop short.
+- Rubbed areas are a thin smeared film **and** close strokes on top. Flecks without a film look like digital speckle; a film without flecks looks like an airbrush.
+- Laid over paint that is already dry, in a neighbour of the colour below, in a few places. Bare calm paint between them.
+
+## Real gouache
+
+- Opaque in one place, thin in the next. Drags of the brush are visible and follow the thing painted.
+- Later patches overlap earlier ones; some edges dried hard and slightly darker, some melted while wet.
+- Water marks, blooms, colours that mixed on the paper. Never one flat fill, never an even gradient.
+- Paint stops where the hand stopped: a torn corner of paper, a sliver between two areas.
+
+## A quick, loose hand
+
+- A few big simple shapes. The subject is one readable silhouette with one saturated dark line, never black.
+- The line swells, thins, lifts, is gone over in places, and misses the paint by up to its own width.
+- Very few marks inside: a fold, an ear, a cheek. Eyes are dabs. No glossy eyes, eyelashes, highlights or buttons unless the story needs them.
+- Shade is scribbled in the line's own colour on one side only.
+- Two or three free chalk lines, each standing for something.
+- Large calm areas. If every part of the page is worked, nothing is loose.
+
+## What it is not
+
+| you see | because | do |
+|---|---|---|
+| tidy picture-book art | every object has a closed outline, a clean fill and details | outline only the subject; drop half the objects; `h.ground` under everything |
+| a pattern of hatching | `hatch` used to fill shapes | use `h.rub` once on the shaded side, and leave the rest |
+| digital speckle | chalk at one pressure, no film below | `h.rub`, not a bare `hatch` with high `tooth` |
+| a sticker on a backdrop | nothing touches the subject | `h.rub` a dark neighbour under it; let one shape cross its foot |
+| flat colour behind fine drawing | a plain `wash` for the background | `h.ground` with three to five neighbouring colours |
+| camouflage | too many hard patches | `busy: 0.1`, or colours closer together |
+| cartoon face | big glossy eyes, lashes, teeth | two dabs, one short line, one rubbed cheek |
+| the same picture as the example | its place, light or layout was copied | [ideas.md](ideas.md): choose the place from the idea |
+
+## Measured, as a share of the frame's short side
+
+Subject's line 0.4 to 0.6 %, thinning to half and swelling to 1.5 times. Free lines 0.7 to 1.1 %. Crayon strokes 0.6 to 1.2 %. Touches 1 to 3 %, most of them small. Bare paper 2 to 6 % of the page. The line covers about 0.5 % of the page and the hottest accent 0.3 %: they look strong because they are scarce.
+
+## Another style
+
+If the person asks for another style, theirs wins. Drop `hand.js`, paint with the marks in [painting.md](painting.md), and write in `BRIEF.md` what replaces each part above. Keep one paper for all marks and shapes before lines, and the work will still hold together. "Without outlines" in [brushwork.md](brushwork.md) covers flat and angular work.

@@ -1,0 +1,54 @@
+# Creative workflows
+
+## From words
+
+1. Keep the person's words. Underline the subject, the verb, the feeling, and any colour, size or format.
+2. Find the idea with [ideas.md](ideas.md): three candidates that differ in what happens, where and seen from where, not only in colour. If they asked for something plain, keep it plain.
+3. If the person seems unsure, show three quick block-ins at 600 px and let them choose. Otherwise pick and say why in a line.
+
+With a plain request from someone who does not code, do everything yourself, show the picture, and offer changes in everyday words: calmer, warmer, closer, less busy.
+
+| they say | change |
+|---|---|
+| calmer | fewer dry marks and accents, wider masses, closer values |
+| livelier | diagonals, more value contrast at the subject, stronger free lines |
+| more painterly | fewer contours and details, higher `busy` and `chalk` on the large areas, more bare paper |
+| cleaner | `chalk: 0.2`, `busy: 0.1`, lower `wobble` and `slip` on the line |
+| warmer or cooler | air and glow first, then masses; leave the line |
+| more like a children's book | bigger heads, simpler faces, clearer silhouettes |
+| more serious | realistic proportions, fewer accents, narrower palette |
+
+## From a photo
+
+Look at it, then draw it anew. Do not paste, trace automatically or filter it.
+
+1. `look.mjs photo.png --colors 8` for colour, and `--out` for the squint: note the three or four value shapes.
+2. Write down the proportions that make it this person or place: ratios and angles, in fractions of the frame.
+3. Decide what to leave out. Usually half.
+4. Compare side by side, feature by feature. For a portrait check the eye line, nose length, jaw width, hairline, tilt.
+
+Photos of people are private: keep them on the person's machine and out of anything you publish.
+
+## From a sketch
+
+The sketch owns the composition and the character of the line. Read off the main points as fractions, rebuild them with `curve` and `blob`, and keep its oddities; they are usually the point. Ask about parts you cannot read.
+
+## From a painting or a style image
+
+Take the behaviour, not the picture: palette by role, value plan, edge types, how lines meet paint, mark sizes as a share of the frame. Write these into `BRIEF.md` under Style, replacing the default. Use someone else's work as a guide only with the right to do so; do not copy its composition or imitate a living artist by name. Describe the qualities instead.
+
+## From a screenshot of their game or site
+
+Match before inventing: size, viewpoint, outline weight, contrast, palette. Deliver at their pixel size, with transparent sprites through `layer.toCanvas()`.
+
+## A series
+
+For comics, books and films see [stories.md](stories.md). Fix in one shared file: palette, line width, paper, character shapes, horizon rule. Vary viewpoint, value plan and hour. Place the pictures next to each other before calling any finished.
+
+## Changes to a finished piece
+
+Change what was asked and nothing else. Name the seeds of important marks early, since unnamed marks after an inserted one receive new seeds. Keep each delivered version.
+
+## With helpers
+
+If you can start another agent, give a fresh one only the request and the picture, and ask what it sees first, what the subject is doing, and what looks wrong. Its first sentence is the test.
