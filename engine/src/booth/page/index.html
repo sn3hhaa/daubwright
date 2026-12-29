@@ -6,26 +6,28 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src blob: data:; media-src blob:; connect-src 'none'; form-action 'none'">
 <title>Daubwright: painted photobooth</title>
 <style>/*STYLE*/
-#worlds { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; } #worlds label { display: block; margin: 0; } #worlds small { display: block; }
+.picks { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; } .picks.tight { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); } .picks label { display: block; margin: 0; } .picks small { display: block; } .chip { display: inline-block; width: 1em; height: 1em; margin-right: .4em; border-radius: 50%; border: 1px solid #0003; vertical-align: -.1em; } summary { cursor: pointer; margin: 8px 0; }
 #photos { display: flex; gap: 10px; flex-wrap: wrap; } #photos canvas { height: 200px; width: auto; max-width: 100%; border-radius: 8px; touch-action: none; cursor: crosshair; }
 #photos button { padding: 3px; background: none; border: 3px solid transparent; border-radius: 12px; opacity: .55; cursor: pointer; } #photos button canvas { display: block; height: 84px; cursor: pointer; touch-action: auto; } #photos button[aria-pressed=true] { border-color: #0d4b8c; opacity: 1; }
 #strip { max-height: 78vh; max-width: 100%; } #now { max-width: 100%; }</style>
 </head>
 <body>
 <header>
-  <h1>Step into a painted photobooth</h1>
+  <h1>Your photos, as a painted photo strip</h1>
   <p id="private"><strong>Your pictures stay on this computer.</strong> This page paints them here. It has no upload, account or tracking, and works offline.</p>
 </header>
 <main>
-  <section id="open"><label id="drop"><input id="file" type="file" multiple accept="image/*,video/*,.mp4,.mov,.m4v,.webm"><span class="big">Drop one to four photos, or a short video</span><span class="button">Choose files</span><small>One person, a few, or a pet</small></label></section>
+  <section id="open"><label id="drop"><input id="file" type="file" multiple accept="image/*,video/*,.mp4,.mov,.m4v,.webm"><span class="big">Drop your photos, or a short video</span><span class="button">Choose files</span><small>One person, a few, or a pet</small></label></section>
   <p id="say" role="alert" hidden></p>
   <section id="plan" hidden>
     <form id="form">
       <div id="photos"></div><p class="note" id="about"></p><p class="note" id="marking">Faces are found by themselves. If one is missed, mark it: press on its middle and drag to its edge. Press a ring to remove it.</p>
-      <fieldset><legend>Where to?</legend><div id="worlds"></div></fieldset>
-      <label>Words under the pictures <input id="title" type="text" maxlength="40"></label>
+      <fieldset><legend>Stickers</legend><div class="picks" id="stickers"></div></fieldset>
+      <fieldset><legend>Card</legend><div class="picks tight" id="cards"></div><div class="row"><label>Pattern <select id="pattern"><option value="">To match</option><option value="plain">Plain</option><option value="gingham">Gingham</option><option value="stripes">Stripes</option><option value="dots">Dots</option></select></label><label>Layout <select id="across"><option value="1">One below the other</option><option value="2">Two side by side</option></select></label></div></fieldset>
+      <label>Words under the pictures, if you want any <input id="title" type="text" maxlength="40"></label>
+      <details><summary>Put us somewhere else</summary><p class="note">This cuts you out of your photos and paints a place behind you.</p><div class="picks" id="worlds"></div></details>
       <div class="row"><button type="button" class="quiet" id="other">Use other pictures</button><button type="submit">Paint the strip</button></div>
-      <p class="note">It takes a minute or two. Your pose is kept, not invented: with one photo, the four pictures change the view and what happens around you.</p>
+      <p class="note">It takes a minute or two. Your photos stay whole and in your order; only what you choose here is added.</p>
     </form>
   </section>
   <section id="work" hidden aria-live="polite"><canvas id="now"></canvas><div class="bar"><progress id="done" max="1" value="0"></progress><span id="doing"></span><button type="button" id="stop" class="quiet">Stop</button></div></section>
@@ -33,11 +35,11 @@
     <div class="row centre"><canvas id="strip"></canvas></div>
     <div id="missed" role="status" hidden><div id="notes"></div><button type="button" id="mark">Mark a face</button></div>
     <div class="row centre save"><button type="button" data-save="png">Save PNG</button><button type="button" data-save="mp4">Save MP4</button><span class="print"><select id="paper" aria-label="Paper"><option value="a4">A4</option><option value="letter">Letter</option></select><button type="button" data-save="pdf">Save PDF to print</button></span></div>
-    <p class="note" id="saved" aria-live="polite">The PDF holds three strips, 2 × 6 inches each.</p>
-    <div class="row centre"><button type="button" class="link" id="again">Another world</button></div>
+    <p class="note" id="saved" aria-live="polite">The PDF has lines to cut along.</p>
+    <div class="row centre"><button type="button" class="link" id="again">Change something</button></div>
   </section>
 </main>
-<footer>Painted by Daubwright, an open-source engine that places every wash, brush touch, crayon stroke and outline. No image generator is involved. For a world of your own, ask your coding agent with the Daubwright Skill: it writes and paints one from your words. This page alone has the four above.</footer>
+<footer>Painted by Daubwright, an open-source engine that places every wash, brush touch, crayon stroke and outline. No image generator is involved. For stickers, borders or places of your own, ask your coding agent with the Daubwright Skill: it paints them from your words.</footer>
 <script>/*SCRIPT*/</script>
 </body>
 </html>

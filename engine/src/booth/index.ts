@@ -1,77 +1,91 @@
-// A painted photobooth: one to four pictures in, a strip of four painted ones out, each in a moment of the same painted world.
+// A painted photobooth: photos in, the same photos painted on a strip out, with whatever the person asked for round them and nothing else.
 import { highlights } from "../flipbook/aim.ts";
-import { drawTitle } from "../flipbook/title.ts";
 import { toMp4 } from "../flipbook/film.ts";
 import { MM, SIZES, writePdf } from "../flipbook/print.ts";
 import { createPeopleFinder } from "../people/index.ts";
 import { createFinder, createRepainter } from "../repaint/index.ts";
 import { hexToRgb } from "../colour.ts";
 import { rect } from "../shapes.ts";
+import { arrange, cardOf, dressed, paintCard, paintMounts, paintStickers, patternOf, writeWords } from "./design.ts";
 import { SPOTS } from "./worlds.ts";
 import type { Clip } from "../flipbook/clip.ts";
 import type { FoundFace, Mark, PeopleFinder } from "../people/index.ts";
 import type { Alpha, Finder, RepaintOptions } from "../repaint/index.ts";
-import type { Hex, Stage, StageOptions } from "../types.ts";
-import type { Spot, World } from "./worlds.ts";
+import type { Hex, Layer, Rect, Stage, StageOptions } from "../types.ts";
+import type { Design, Placed } from "./design.ts";
+import type { Spot } from "./worlds.ts";
 
 export { SPOTS, worlds } from "./worlds.ts";
+export { sets, stickers } from "./stickers.ts";
+export type { Design, Sticker } from "./design.ts";
+export type { Draw, Pattern, Pen, SetName, StickerName } from "./stickers.ts";
 export type { Mark } from "../people/index.ts";
 export type { Moment, Spot, World, WorldName } from "./worlds.ts";
 
 /** A picture of someone. With drawings of the same moment a little apart, taken from a film, the figure moves by itself. */
 export interface Sitting { width: number; height: number; frames: readonly CanvasImageSource[]; /** Faces pointed out by hand, for when one is missed. */ marks?: readonly Mark[] }
-export interface BoothOptions extends Pick<RepaintOptions, "colours" | "detail" | "line"> { title?: string; seed?: string; signal?: AbortSignal; /** Called after each painting. */ onPicture?: (picture: OffscreenCanvas, done: number, of: number) => void }
+export interface BoothOptions extends Pick<RepaintOptions, "colours" | "detail" | "line"> { seed?: string; signal?: AbortSignal; /** Called after each painting. */ onPicture?: (picture: OffscreenCanvas, done: number, of: number) => void }
 /** pictures[i][k] is picture i, drawing k of three. */
-export interface Strip { /** What to tell the person: a face or a figure that could not be found, and what to do. */ notes: string[]; world: World; title: string; pictures: OffscreenCanvas[][]; /** The strip in its k-th drawing. */ strips: OffscreenCanvas[] }
+export interface Strip { /** What to tell the person: a face or a figure that could not be found, and what to do. */ notes: string[]; title: string; card: Hex; width: number; height: number; /** Where each picture is on the strip. */ frames: Rect[]; pictures: OffscreenCanvas[][]; /** The strip in its k-th drawing. */ strips: OffscreenCanvas[] }
 
-/** 2 x 6 inches at 600 dpi. */
-export const STRIP = { width: 1200, height: 3600, picture: { width: 1080, height: 780 }, edge: 60, step: 820 } as const;
+/** One picture across is 1200 px wide, 2 inches at 600 dpi. In a painted world every picture has the same shape. */
+export const STRIP = { width: 1200, most: 8, world: { width: 1080, height: 780 } } as const;
 const PHASES = 3, breath = () => new Promise((r) => setTimeout(r));
 
 /** Who is in a picture: a mask, their faces, and the box they fill with the edges of the photo they run off. notes: what the person should know. */
 interface Found { mask: OffscreenCanvas; skin: OffscreenCanvas | null; faces: FoundFace[]; box: { x0: number; x1: number; y0: number; y1: number }; cut: { left: boolean; right: boolean; top: boolean; foot: boolean; /** The sides cut across at the height of the faces, not only at the shoulders. */ beside: boolean }; people: boolean }
-function find(tools: { people: PeopleFinder; any: () => Finder }, image: CanvasImageSource, width: number, height: number, marks: readonly Mark[] = [], name = ""): Found {
+function find(tools: { people: PeopleFinder; any: () => Finder }, image: CanvasImageSource, width: number, height: number, marks: readonly Mark[] = [], name: string | null = ""): Found {
   const k = Math.min(1, 1200 / Math.max(width, height)), w = Math.max(8, Math.round(width * k)), h = Math.max(8, Math.round(height * k)), c = new OffscreenCanvas(w, h), ctx = c.getContext("2d", { willReadFrequently: true })!; ctx.imageSmoothingQuality = "high"; ctx.drawImage(image, 0, 0, w, h);
   // People first, whatever else is in the picture. Without any, whatever stands out: a dog, a teapot.
   const px = ctx.getImageData(0, 0, w, h), rough = tools.any().find(px), seen = tools.people.find(px, marks, rough), m: Alpha = seen?.alpha ?? rough, n = m.width, N = m.height, cols = new Array<number>(n).fill(0), rows = new Array<number>(N).fill(0); const chin = seen?.faces.length ? Math.max(...seen.faces.map((f) => f.low)) * N : N; let beside = 0, sum = 0, west = 0, east = 0, north = 0, south = 0;
   for (let y = 0, i = 0; y < N; y++) for (let x = 0; x < n; x++, i++) if (m.alpha[i]! > 128) { cols[x]!++; rows[y]!++; sum++; if (y < 2) north++; if (y > N - 3) south++; if (x < 2) west++; if (x > n - 3) east++; if (y < chin && (x < 2 || x > n - 3)) beside++; }
-  if (sum < n * N * (seen ? 0.004 : 0.02)) throw new Error(name + "The booth cannot tell who this picture is of. Mark the face, or use a picture where a person or a pet stands out from the background.");
+  if (name !== null && sum < n * N * (seen ? 0.004 : 0.02)) throw new Error(name + "The booth cannot tell who this picture is of. Mark the face, or use a picture where a person or a pet stands out from the background.");
   const span = (a: number[], across: number): [number, number] => { const on = a.map((v) => v > across * 0.012), from = Math.max(0, on.indexOf(true)), to = on.lastIndexOf(true); return [from / a.length, (to < 0 ? a.length : to + 1) / a.length]; }, [x0, x1] = span(cols, N), [y0, y1] = span(rows, n);
   return { mask: canvasOfMask(m), skin: seen && canvasOfMask(seen.skin), faces: seen?.faces ?? [], people: !!seen, box: { x0, x1, y0, y1 }, cut: { left: west > N * 0.12, right: east > N * 0.12, top: north > n * 0.1, foot: south > n * 0.06, beside: beside > N * 0.2 } };
 }
 function canvasOfMask(m: Alpha): OffscreenCanvas { const c = new OffscreenCanvas(m.width, m.height), x = c.getContext("2d")!, px = x.createImageData(m.width, m.height); for (let i = 0; i < m.width * m.height; i++) { px.data[i * 4] = px.data[i * 4 + 1] = px.data[i * 4 + 2] = 255; px.data[i * 4 + 3] = m.alpha[i]!; } x.putImageData(px, 0, 0); return c; }
 
-export async function makeStrip(createStage: (o: StageOptions) => Promise<Stage>, sittings: readonly Sitting[], world: World, o: BoothOptions = {}): Promise<Strip> {
-  if (!sittings.length || sittings.length > 4) throw new RangeError("Give the booth one to four pictures.");
-  const { width: W, height: H } = STRIP.picture, people = createPeopleFinder(), any = lazy(createFinder), notes: string[] = [], seed = o.seed ?? "booth", spots = world.spots ?? SPOTS, title = o.title?.trim() || world.title, tone = hexToRgb(world.light), much = Math.max(0, Math.min(0.4, world.much));
-  const stage = await createStage({ width: W, height: H, seed, paper: world.paper }), back = stage.layer({ w: W, h: H, seed: seed + "back" }), front = stage.layer({ w: W, h: H, seed: seed + "front" }), plane = stage.plane("booth", { depth: 1 }), pictures: OffscreenCanvas[][] = [];
-  plane.sprite(back);
-  const recolour = (r: number, g: number, b: number) => { const l = (r * 0.3 + g * 0.6 + b * 0.1) / 200; return [r + (tone[0]! * 255 * l - r) * much, g + (tone[1]! * 255 * l - g) * much, b + (tone[2]! * 255 * l - b) * much] as const; };
-  let figure: ReturnType<typeof plane.sprite> | null = null, over: ReturnType<typeof plane.sprite> | null = null;
-  try {
-    for (let i = 0; i < 4; i++) {
-      const s = sittings[i % sittings.length]!, spot = spots[i % spots.length]!, drawings: OffscreenCanvas[] = [];
-      const painter = createRepainter(stage, { width: W, height: H, colours: o.colours, detail: o.detail ?? 0.75, line: o.line ?? "own", seed: seed + i, recolour, sight: 700 });
+/** Every photo whole and in its order, on a strip as long as they need. Two across, the photos of a row share a height. */
+function layOut(shapes: readonly number[], d: Design): { width: number; height: number; frames: Rect[] } {
+  const edge = dressed(d) ? 88 : 60, gap = dressed(d) ? 64 : 40, long = (across: number) => { const width = across === 2 ? 1900 : STRIP.width, frames: Rect[] = []; let y = edge; for (let i = 0; i < shapes.length; i += across) { const row = shapes.slice(i, i + across), free = width - 2 * edge - gap * (row.length - 1), h = Math.min(Math.round(free / row.reduce((s, v) => s + v, 0)), across === 2 && row.length < 2 ? 1000 : Infinity); let x = (width - gap * (row.length - 1) - h * row.reduce((s, v) => s + v, 0)) / 2; for (const v of row) { frames.push({ x: Math.round(x), y, w: Math.round(h * v), h }); x += h * v + gap; } y += h + gap; } return { width, height: Math.round(y - gap + (d.words ? width * 0.2 : edge)), frames }; };
+  const one = long(d.across ?? 1); return one.height > 8000 ? long(2) : one;
+}
+
+/** What the person asked for decides the strip. With no design it is their photos, painted, on plain paper. */
+export async function makeStrip(createStage: (o: StageOptions) => Promise<Stage>, sittings: readonly Sitting[], design: Design = {}, o: BoothOptions = {}): Promise<Strip> {
+  const world = design.world, several = sittings.length > 1, count = world ? Math.max(4, sittings.length) : sittings.length; if (!sittings.length || sittings.length > STRIP.most) throw new RangeError(`Give the booth one to ${STRIP.most} pictures.`);
+  const people = createPeopleFinder(), any = lazy(createFinder), notes: string[] = [], seed = o.seed ?? "booth", tone = world && hexToRgb(world.light), much = world ? Math.max(0, Math.min(0.4, world.much)) : 0, plan = layOut(Array.from({ length: count }, (_, i) => { const s = sittings[i % sittings.length]!; return world ? STRIP.world.width / STRIP.world.height : s.width / s.height; }), design);
+  const recolour = (r: number, g: number, b: number) => { const l = (r * 0.3 + g * 0.6 + b * 0.1) / 200; return [r + (tone![0]! * 255 * l - r) * much, g + (tone![1]! * 255 * l - g) * much, b + (tone![2]! * 255 * l - b) * much] as const; };
+  const pictures: OffscreenCanvas[][] = [], placed: Placed[] = [], known = new Map<CanvasImageSource, Found>();
+  for (const [i, frame] of plan.frames.entries()) {
+    const { w: W, h: H } = frame, s = sittings[i % sittings.length]!, spot = (world?.spots ?? SPOTS)[i % 4]!, drawings: OffscreenCanvas[] = [], stage = await createStage({ width: W, height: H, seed, paper: world?.paper ?? "#fbf6ea" }), plane = stage.plane("booth", { depth: 1 });
+    try {
+      const back = world && stage.layer({ w: W, h: H, seed: seed + "back" }), front = world && stage.layer({ w: W, h: H, seed: seed + "front" }); type Placing = ReturnType<typeof plane.sprite> | null; let figure: Placing = null, over: Placing = null; if (back) plane.sprite(back);
+      const painter = createRepainter(stage, { width: W, height: H, colours: o.colours, detail: o.detail ?? 0.75, line: o.line ?? "own", seed: seed + i, sight: 700, ...(world && { recolour }) });
+      // The place behind them is painted once, as closely as they are but calmer, and the people over it in colours of their own.
+      const place = world ? null : createRepainter(stage, { width: W, height: H, colours: o.colours, detail: (o.detail ?? 0.75) * 0.8, line: false, seed: seed + i + "place", sight: 700 }), whole: Alpha = { width: 1, height: 1, alpha: new Uint8Array([255]) };
       for (let phase = 0; phase < PHASES; phase++) {
         o.signal?.throwIfAborted();
-        const image = s.frames[Math.min(phase, s.frames.length - 1)]!, seen = find({ people, any }, image, s.width, s.height, s.marks, sittings.length > 1 ? `Picture ${i % sittings.length + 1}: ` : ""), moment = { w: W, h: H, u: Math.min(W, H), i, phase, seed: seed + i + "-" + phase };
-        back.clear(); world.behind({ ...moment, layer: back });
-        const at = placing(seen, s, spot, W, H, world.floor?.[i] ?? 0.88, world.side ?? 0, sittings.length > 1), lay = (src: CanvasImageSource) => { const c = new OffscreenCanvas(W, H), x = c.getContext("2d", { willReadFrequently: true })!; x.translate(at.x, at.y); x.rotate(at.turn); x.scale(at.flip ? -1 : 1, 1); x.imageSmoothingQuality = "high"; x.drawImage(src, -at.w / 2, -at.h / 2, at.w, at.h); return x.getImageData(0, 0, W, H); };
-        if (!phase && i < sittings.length) notes.push(...remarks(seen, sittings.length > 1 ? `Picture ${i + 1}` : "Your picture"));
-        const px = lay(image), cover = (c: OffscreenCanvas): Alpha => { const d = lay(c).data, alpha = new Uint8Array(W * H); for (let q = 0; q < alpha.length; q++) alpha[q] = d[q * 4 + 3]!; return { width: W, height: H, alpha }; };
+        const image = s.frames[Math.min(phase, s.frames.length - 1)]!, name = several ? `Picture ${(i % sittings.length) + 1}` : "Your picture"; let seen = known.get(image);
+        if (!seen) { seen = find({ people, any }, image, s.width, s.height, s.marks, world ? name + ": " : null); known.set(image, seen); }
+        const at = world ? placing(seen, s, spot, W, H, world.floor?.[i % 4] ?? 0.88, world.side ?? 0, several) : { x: W / 2, y: H / 2, w: W, h: H, turn: 0, flip: false }, lay = (src: CanvasImageSource) => { const c = new OffscreenCanvas(W, H), x = c.getContext("2d", { willReadFrequently: true })!; x.translate(at.x, at.y); x.rotate(at.turn); x.scale(at.flip ? -1 : 1, 1); x.imageSmoothingQuality = "high"; x.drawImage(src, -at.w / 2, -at.h / 2, at.w, at.h); return x.getImageData(0, 0, W, H); };
+        if (!phase && i < sittings.length) notes.push(...remarks(seen, name, !!world));
+        const px = lay(image), cover = (c: OffscreenCanvas): Alpha => { const d = lay(c).data, alpha = new Uint8Array(W * H); for (let q = 0; q < alpha.length; q++) alpha[q] = d[q * 4 + 3]!; return { width: W, height: H, alpha }; }, mask = cover(seen.mask);
         const move = ([x, y]: readonly [number, number]): readonly [number, number] => { const u = (x - 0.5) * at.w * (at.flip ? -1 : 1), v = (y - 0.5) * at.h, c = Math.cos(at.turn), q = Math.sin(at.turn); return [(at.x + u * c - v * q) / W, (at.y + u * q + v * c) / H]; }, faces = seen.faces.map((f) => { const [x, y] = move([f.x, f.y]); return { x, y, size: (f.size * at.h) / H, points: f.points && f.points.map(move) }; });
-        const layer = painter.paint(px, { figure: cover(seen.mask), ...(seen.skin && { fine: cover(seen.skin), faces }), ground: false, fresh: s.frames.length === 1 });
-        figure?.remove(); over?.remove(); figure = plane.sprite(layer); front.clear(); world.before({ ...moment, layer: front }); over = plane.sprite(front);
-        stage.render(); const c = new OffscreenCanvas(W, H); c.getContext("2d")!.drawImage(stage.canvas, 0, 0, W, H); drawings.push(c); o.onPicture?.(c, i * PHASES + phase + 1, 4 * PHASES); await breath();
+        if (place && (!phase || s.frames.length > 1)) { const all = place.paint(px, { figure: whole, ground: false, fresh: true }); if (!phase) plane.sprite(all); }
+        const layer = painter.paint(px, { figure: mask, ...(seen.skin && { fine: cover(seen.skin), faces }), ground: false, fresh: s.frames.length === 1 }), moment = { w: W, h: H, u: Math.min(W, H), i: i % 4, phase, seed: seed + i + "-" + phase };
+        figure?.remove(); over?.remove(); if (world) { back!.clear(); world.behind({ ...moment, layer: back! }); } figure = plane.sprite(layer); if (world) { front!.clear(); world.before({ ...moment, layer: front! }); over = plane.sprite(front!); }
+        stage.render(); const c = new OffscreenCanvas(W, H); c.getContext("2d")!.drawImage(stage.canvas, 0, 0, W, H); drawings.push(c); o.onPicture?.(c, i * PHASES + phase + 1, count * PHASES); await breath();
+        if (!phase) placed.push({ ...frame, faces: faces.map((f) => ({ x: frame.x + f.x * W, y: frame.y + f.y * H, r: f.size * H * 0.62 })), person: (x, y) => { const X = Math.round(x - frame.x), Y = Math.round(y - frame.y); return X < 0 || Y < 0 || X >= W || Y >= H ? 0 : mask.alpha[Y * W + X]! / 255; } });
       }
-      painter.dispose(); figure?.remove(); figure = null; pictures.push(drawings);
-    }
-  } finally { stage.dispose(); }
-  return { notes, world, title, pictures, strips: await mount(createStage, pictures, world, title, seed) };
+      painter.dispose(); place?.dispose(); pictures.push(drawings);
+    } finally { stage.dispose(); }
+  }
+  return { notes, title: design.words ?? "Photo strip", card: cardOf(design), ...plan, pictures, strips: await mount(createStage, pictures, plan, placed, design, seed, notes) };
 }
 const lazy = <T>(make: () => T) => { let it: T | null = null; return () => (it ??= make()); };
-function remarks(f: Found, name: string): string[] {
-  if (!f.people) return [`${name}: no person was found, so what stands out most was painted. If someone is in it, mark their face.`];
+function remarks(f: Found, name: string, world: boolean): string[] {
+  if (!f.people) return [`${name}: no person was found${world ? ", so what stands out most was painted" : ""}. If someone is in it, mark their face.`];
   if (!f.faces.length) return [`${name}: no face was found. If one shows, mark it.`];
   const bare = f.faces.filter((q) => !q.points && q.size > 0.06).length; return bare ? [`${name}: the eyes and mouth of ${bare === 1 ? "one face" : bare + " faces"} could not be made out. If they show, mark the face.`] : [];
 }
@@ -97,17 +111,16 @@ function placing({ box, cut, faces, people }: Found, s: Sitting, spot: Spot, W: 
   return { x: x + dx * Math.cos(turn) - dy * Math.sin(turn), y: y + dx * Math.sin(turn) + dy * Math.cos(turn), w, h, turn, flip };
 }
 
-async function mount(createStage: (o: StageOptions) => Promise<Stage>, pictures: OffscreenCanvas[][], world: World, title: string, seed: string): Promise<OffscreenCanvas[]> {
-  const { width, height, picture: { width: W, height: H }, edge, step } = STRIP, stage = await createStage({ width, height, seed, paper: world.paper }), out: OffscreenCanvas[] = [];
+async function mount(createStage: (o: StageOptions) => Promise<Stage>, pictures: OffscreenCanvas[][], { width, height, frames }: { width: number; height: number; frames: Rect[] }, placed: readonly Placed[], d: Design, seed: string, notes: string[]): Promise<OffscreenCanvas[]> {
+  const stage = await createStage({ width, height, seed, paper: d.world?.paper ?? "#fbf6ea" }), out: OffscreenCanvas[] = [];
   try {
-    stage.render(); const card = new OffscreenCanvas(width, height); card.getContext("2d")!.drawImage(stage.canvas, 0, 0, width, height);
+    const paper = stage.layer({ w: width, h: height, seed: seed + "card" }) as Layer; paintCard(paper, d, width, height, frames); if (patternOf(d) !== "plain" || d.card) paintMounts(paper, frames);
+    stage.render(); const card = new OffscreenCanvas(width, height), base = card.getContext("2d")!; base.drawImage(stage.canvas, 0, 0, width, height); base.drawImage(paper.toCanvas(), 0, 0); paper.dispose(); writeWords(base, stage, d, { w: width, y: height - width * 0.1 - 8 }, seed + "words");
+    const stick = paintStickers(stage, arrange(d, width, height, placed, seed, notes), d, seed), edges = pictures.map((_, i) => { const { w: W, h: H } = frames[i]!, l = stage.layer({ w: W, h: H, seed: seed + "edge" + i }), o = { color: "#000000" as Hex, opacity: 1, mottle: 0, variation: 0, patches: 0, pooling: 0 }; l.wash(rect(9, 9, W - 18, H - 18), { ...o, wobble: 5, rough: 0.9 }).wash(rect(20, 20, W - 40, H - 40), { ...o, wobble: 2, rough: 0.3, seed: "in" }); const c = l.toCanvas(); l.dispose(); return c; });
     for (let phase = 0; phase < PHASES; phase++) {
       const c = new OffscreenCanvas(width, height), x = c.getContext("2d")!; x.drawImage(card, 0, 0);
-      for (let i = 0; i < 4; i++) {
-        const l = stage.layer({ w: W, h: H, seed: seed + "edge" + i + phase }), o = { color: "#000000" as Hex, opacity: 1, mottle: 0, variation: 0, patches: 0, pooling: 0 }; l.wash(rect(9, 9, W - 18, H - 18), { ...o, wobble: 5, rough: 0.9 }).wash(rect(20, 20, W - 40, H - 40), { ...o, wobble: 2, rough: 0.3, seed: "in" });
-        const cut = l.toCanvas(), q = cut.getContext("2d")!; q.globalCompositeOperation = "source-in"; q.drawImage(pictures[i]![phase]!, 0, 0); x.drawImage(cut, edge, edge + i * step); l.dispose();
-      }
-      drawTitle(x, () => stage.layer({ w: width, h: height, seed: seed + "words" + phase }), title, { x: width / 2, y: (4 * step + edge + height) / 2 - 24, most: 88, wide: width - 170, ink: world.ink, lines: 2 }); out.push(c);
+      frames.forEach((f, i) => { const cut = new OffscreenCanvas(f.w, f.h), q = cut.getContext("2d")!; q.drawImage(edges[i]!, 0, 0); q.globalCompositeOperation = "source-in"; q.drawImage(pictures[i]![phase]!, 0, 0); x.drawImage(cut, f.x, f.y); });
+      stick(x, phase); out.push(c);
     }
   } finally { stage.dispose(); }
   return out;
@@ -137,23 +150,23 @@ export async function filmSittings(clip: Film, times: readonly number[]): Promis
 function canvasOf(d: ImageData): OffscreenCanvas { const c = new OffscreenCanvas(d.width, d.height); c.getContext("2d")!.putImageData(d, 0, 0); return c; }
 
 export const stripPng = (s: Strip): Promise<Blob> => s.strips[0]!.convertToBlob({ type: "image/png" });
-/** Three strips at their true size, 2 x 6 inches, side by side with lines to cut along. */
+/** As many copies as fit side by side, 2 inches wide for one picture across, with lines to cut along. A strip longer than the paper is made smaller. */
 export async function stripPdf(s: Strip, paper: "a4" | "letter" = "a4"): Promise<Blob> {
-  const [pw, ph] = SIZES[paper], w = 144, h = 432, x0 = (pw - 3 * w) / 2, y0 = (ph - h) / 2, jpeg = await s.strips[0]!.convertToBlob({ type: "image/jpeg", quality: 0.94 }); let draw = "";
-  for (let i = 0; i < 3; i++) draw += `q ${w} 0 0 ${h} ${(x0 + i * w).toFixed(2)} ${y0.toFixed(2)} cm /L0 Do Q\n`;
-  draw += "q 0.5 G 0.35 w [4 3] 0 d "; for (let i = 0; i <= 3; i++) draw += `${(x0 + i * w).toFixed(2)} ${(y0 - 5 * MM).toFixed(2)} m ${(x0 + i * w).toFixed(2)} ${(y0 + h + 5 * MM).toFixed(2)} l `; for (const y of [y0, y0 + h]) draw += `${(x0 - 5 * MM).toFixed(2)} ${y.toFixed(2)} m ${(x0 + 3 * w + 5 * MM).toFixed(2)} ${y.toFixed(2)} l `;
-  draw += `S Q\n0.4 g BT /F 8 Tf ${x0.toFixed(2)} ${(y0 - 9 * MM).toFixed(2)} Td (Print at 100%, "Actual size". Each strip is 2 x 6 inches, 51 x 152 mm.) Tj ET\n`;
-  return writePdf({ count: 1, width: STRIP.width, height: STRIP.height, get: async () => jpeg }, [{ size: [pw, ph], draw, uses: [0] }], s.title);
+  const [pw, ph] = SIZES[paper], full = s.width > STRIP.width ? 288 : 144, k = Math.min(1, (ph - 30 * MM) / ((full * s.height) / s.width)), w = full * k, h = (w * s.height) / s.width, n = Math.max(1, Math.min(3, Math.floor((pw - 20 * MM) / w))), x0 = (pw - n * w) / 2, y0 = (ph - h) / 2, jpeg = await s.strips[0]!.convertToBlob({ type: "image/jpeg", quality: 0.94 }), inch = (v: number) => (v / 72).toFixed(1).replace(".0", ""), mm = (v: number) => Math.round(v / MM); let draw = "";
+  for (let i = 0; i < n; i++) draw += `q ${w.toFixed(2)} 0 0 ${h.toFixed(2)} ${(x0 + i * w).toFixed(2)} ${y0.toFixed(2)} cm /L0 Do Q\n`;
+  draw += "q 0.5 G 0.35 w [4 3] 0 d "; for (let i = 0; i <= n; i++) draw += `${(x0 + i * w).toFixed(2)} ${(y0 - 5 * MM).toFixed(2)} m ${(x0 + i * w).toFixed(2)} ${(y0 + h + 5 * MM).toFixed(2)} l `; for (const y of [y0, y0 + h]) draw += `${(x0 - 5 * MM).toFixed(2)} ${y.toFixed(2)} m ${(x0 + n * w + 5 * MM).toFixed(2)} ${y.toFixed(2)} l `;
+  draw += `S Q\n0.4 g BT /F 8 Tf ${x0.toFixed(2)} ${(y0 - 9 * MM).toFixed(2)} Td (Print at 100%, "Actual size": ${inch(w)} x ${inch(h)} inches, ${mm(w)} x ${mm(h)} mm.) Tj ET\n`;
+  return writePdf({ count: 1, width: s.width, height: s.height, get: async () => jpeg }, [{ size: [pw, ph], draw, uses: [0] }], s.title);
 }
-/** Each picture in turn with a flash between, then the whole strip. Eight seconds, no sound. */
+/** Each picture in turn with a flash between, then the whole strip. Eight seconds for four pictures, no sound. */
 export function stripFilm(s: Strip, { onProgress, signal }: { onProgress?: (share: number) => void; signal?: AbortSignal } = {}): Promise<{ file: Blob; codec: string }> {
-  const width = 1080, height = 1350, fps = 24, each = 30, end = 72, W = 1000, H = (W * STRIP.picture.height) / STRIP.picture.width;
-  return toMp4({ width, height, fps, frames: 4 * each + end, onProgress, signal, draw(x, f) {
-    const phase = Math.floor(f / 4) % PHASES, i = Math.floor(f / each); x.fillStyle = s.world.paper; x.fillRect(0, 0, width, height); x.imageSmoothingQuality = "high";
-    if (i < 4) {
-      // The picture cut from its strip, so its brushed edge comes along.
-      x.drawImage(s.strips[phase]!, 40, STRIP.edge - 20 + i * STRIP.step, 1120, 820, (width - W * 1.037) / 2, (height - H * 1.037) / 2, W * 1.037, (W * 1.037 * 820) / 1120);
+  const width = 1080, height = 1350, fps = 24, each = 30, end = 72, n = s.frames.length;
+  return toMp4({ width, height, fps, frames: n * each + end, onProgress, signal, draw(x, f) {
+    const phase = Math.floor(f / 4) % PHASES, i = Math.floor(f / each), strip = s.strips[phase]!; x.fillStyle = s.card; x.fillRect(0, 0, width, height); x.imageSmoothingQuality = "high";
+    if (i < n) {
+      // The picture cut from its strip, so its brushed edge and its stickers come along.
+      const q = s.frames[i]!, m = 34, X = Math.max(0, q.x - m), Y = Math.max(0, q.y - m), w = Math.min(s.width - X, q.w + 2 * m), h = Math.min(s.height - Y, q.h + 2 * m), k = Math.min(width / w, height / h); x.drawImage(strip, X, Y, w, h, (width - w * k) / 2, (height - h * k) / 2, w * k, h * k);
       const lit = 1 - (f % each) / 5; if (lit > 0) { x.fillStyle = `rgba(255,255,255,${lit})`; x.fillRect(0, 0, width, height); }
-    } else { const t = Math.min(1, (f - 4 * each) / 14), k = 1 - (1 - t) ** 3, h = 1270, w = h / 3; x.save(); x.shadowColor = "rgba(60,45,40,.35)"; x.shadowBlur = 30; x.shadowOffsetY = 10; x.translate(width / 2, 40 + h / 2 - (1 - k) * height); x.rotate((1 - k) * 0.12); x.drawImage(s.strips[phase]!, -w / 2, -h / 2, w, h); x.restore(); }
+    } else { const t = Math.min(1, (f - n * each) / 14), k = 1 - (1 - t) ** 3, h = Math.min(1270, (1000 * s.height) / s.width), w = (h * s.width) / s.height; x.save(); x.shadowColor = "rgba(60,45,40,.35)"; x.shadowBlur = 30; x.shadowOffsetY = 10; x.translate(width / 2, height / 2 - (1 - k) * height); x.rotate((1 - k) * 0.12); x.drawImage(strip, -w / 2, -h / 2, w, h); x.restore(); }
   } });
 }
