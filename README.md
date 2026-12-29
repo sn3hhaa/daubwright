@@ -1,95 +1,152 @@
-<h1 align="center">Daubwright</h1>
-
-<p align="center"><i>Tell your AI agent what you want to see. It paints it for you in chalk and gouache, with code.</i></p>
-
-<p align="center">
-  <img src="https://img.shields.io/badge/licence-Apache--2.0-7c810c?style=flat-square" alt="Apache-2.0 licence">
-  <img src="https://img.shields.io/badge/makes-PNG_%C2%B7_GIF_%C2%B7_MP4_%C2%B7_PDF_%C2%B7_HTML-d9654f?style=flat-square" alt="Makes PNG, GIF, MP4, PDF and HTML files">
-  <img src="https://img.shields.io/badge/Node.js-22_or_newer-495720?style=flat-square" alt="Needs Node.js 22 or newer">
-</p>
-
-<p align="center">
-  <a href="#install"><b>Install</b></a> ·
-  <a href="#try-it-in-three-steps">Try it</a> ·
-  <a href="docs/tutorials/README.md">Tutorials</a>
-</p>
-
-<p align="center">
-  Built with <a href="https://capy.ai">Capy</a> by <a href="https://github.com/sn3hhaa">@sn3hhaa</a>.<br>
-  <sub>Disclosure: I'm a Capy Ambassador and get Capy Max free.</sub>
-</p>
-
 <!-- showcase:banner -->
+<p align="center">
+  <img src="docs/media/banner.jpg" alt="A small girl in a yellow dress stands on a dark hill and blows a dandelion. Its seeds turn into stars and stream across the violet night sky as a glowing pink and cream Milky Way." width="100%">
+</p>
 <!-- /showcase:banner -->
 
-<!-- showcase:links -->
-<!-- /showcase:links -->
+<h1 align="center">DAUBWRIGHT — YOUR AGENT CAN PAINT</h1>
+
+<p align="center">
+  <i>An open-source Skill that gives AI agents chalk, crayon, thick paint and a loose hand. All of it is code.</i>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/image_generators-0-c9628a?style=flat-square" alt="No image generators">
+  <img src="https://img.shields.io/badge/TypeScript_%2B_GLSL-WebGL2-2e2a78?style=flat-square" alt="TypeScript, GLSL and WebGL2">
+  <img src="https://img.shields.io/badge/PNG_%C2%B7_GIF_%C2%B7_MP4-stills_to_films-6b4bab?style=flat-square" alt="PNG, GIF and MP4, from stills to films">
+  <img src="https://img.shields.io/badge/Node.js-22%2B-2e2a78?style=flat-square" alt="Node.js 22 or newer">
+  <img src="https://img.shields.io/badge/licence-Apache--2.0-c98f1e?style=flat-square" alt="Apache-2.0 licence">
+</p>
+
+<p align="center">
+  <a href="#install"><b>Install</b></a> &nbsp;·&nbsp;
+  <a href="#how-it-works"><b>How it works</b></a> &nbsp;·&nbsp;
+  <a href="#built-with-capy"><b>How it was made</b></a> &nbsp;·&nbsp;
+  <a href="#credits-and-licence"><b>Credits</b></a>
+</p>
+
+<p align="center">
+  <sub>Built with <a href="https://capy.ai">Capy</a> by <a href="https://github.com/sn3hhaa">@sn3hhaa</a>. Disclosure: I'm a Capy Ambassador and get Capy Max free.</sub>
+</p>
+
+<br>
+
+## What it is
+
+Daubwright is a Skill you add to your AI agent. Tell the agent what you imagine, in plain words, and it paints it: washes
+that dry at the edges, chalk that catches on the paper, lines that wobble like a hand drew them. **There is no image
+generator. Every mark is code, and anyone can ask for anything: any subject, any colours, any size.**
+
+The agent plans the picture, writes a small program, looks at what it painted and fixes what is wrong. You get the finished
+piece and the program behind it, so you can change one leaf and keep everything else.
+
+<!-- showcase:pieces -->
+<table align="center">
+<tr>
+<td align="center"><img src="docs/media/fireflies-walked-him-home.webp" alt="In a dark green forest at night, glowing fireflies form the shape of a large gentle bear with closed eyes, walking behind a small brown cub." width="290"><br><sub>The Fireflies Walked Him Home</sub></td>
+<td align="center"><img src="docs/media/close-enough-to-touch.webp" alt="A huge butter-yellow moon rests on a dark branch in a plum-coloured night. A small child in pale pyjamas reaches out and touches it, and rings of light spread from the hand." width="290"><br><sub>Close Enough to Touch</sub></td>
+<td align="center"><img src="docs/media/waterfalls-plait.webp" alt="Between coral cliffs, a waterfall is braided like hair and tied with a yellow ribbon above a turquoise pool. A small girl in a blue dress stands on a plank, plaiting it." width="290"><br><sub>The Waterfall's Plait</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/media/under-the-edge-of-the-sea.webp" alt="On a sunny beach a small girl in a coral swimsuit lifts the foamy edge of the turquoise sea like a blanket. Underneath, a little pale blue whale is asleep." width="290"><br><sub>Under the Edge of the Sea</sub></td>
+<td align="center"><img src="docs/media/the-mountain-was-cold.webp" alt="A big blue mountain with a snowy cap sleeps with a smile under a pink sky. A small child in a green coat and red hat tucks a long yellow striped scarf around it." width="290"><br><sub>The Mountain Was Cold</sub></td>
+<td align="center"><img src="docs/media/bringing-the-clouds-down.webp" alt="Below a tall blue mountain with snow, a small shepherd in an orange poncho and straw hat walks ahead of five sheep that are fluffy white clouds. A sixth is still floating down from the sky." width="290"><br><sub>Bringing the Clouds Down</sub></td>
+</tr>
+</table>
+<!-- /showcase:pieces -->
 
 ## Install
 
-Run this in your project's folder:
-
-```sh
-npx skills add sn3hhaa/daubwright
+```bash
+npx skills add sn3hhaa/daubwright                               # asks which agent you use
+npx skills add sn3hhaa/daubwright -a claude-code --copy -y      # Claude Code, no questions
 ```
 
-It asks which agent you use. If nobody is there to answer, for example when an agent runs it for you, use this for Claude Code:
+Then tell your agent what you want to see. You need [Node.js](https://nodejs.org) 22 or newer and Chrome, Chromium or Edge.
+Saving MP4 files also needs [FFmpeg](https://ffmpeg.org). The painting engine comes with the Skill.
 
-```sh
-npx skills add sn3hhaa/daubwright -a claude-code --copy -y
-```
-
-You need [Node.js](https://nodejs.org) 22 or newer, and Chrome, Chromium or Edge. Saving MP4 videos also needs [FFmpeg](https://ffmpeg.org). The painting engine comes with the Skill.
-
-<details>
-<summary>Install by hand</summary>
-<br>
-
-Copy the folder `skills/daubwright` into your agent's skills folder, for example `.claude/skills/` or `.agents/skills/`. It needs nothing outside itself.
-
-</details>
-
-<!-- showcase:pieces -->
-<!-- /showcase:pieces -->
-
-## Try it in three steps
-
-1. **Install** the Skill with the command above.
-2. **Ask** your agent in plain words. One surprising idea helps: "a ferry crossing a bowl of soup" is more fun than "a ferry".
-3. **Change it.** Say "make it night" or "rougher, with fewer outlines". The agent repaints it.
-
-No agent at hand? Two tools open with a double click: `flipbook.html` in `skills/daubwright/assets/flipbook/` for your videos, and `photobooth.html` in `skills/daubwright/assets/photobooth/` for your photos. Everything stays on your computer.
+New to it? Start with the [tutorials](docs/tutorials/README.md), or paint without an agent using the
+[quick start](docs/quick-start.md).
 
 ## How it works
 
-1. The agent reads the Skill and plans the big shapes.
-2. It writes a small program. Every wash of paint, rub of chalk and loose line is a line of code.
-3. A browser paints it. The agent looks at the picture, fixes the biggest faults and looks again.
-4. You get the finished files and the program, so you can change one leaf and keep the rest.
+```mermaid
+flowchart LR
+  ASK["Your words"]
+  AG["Agent + Skill<br/>writes a program"]
+  EN["Paint engine<br/>wash · chalk · line"]
+  LOOK["Agent looks<br/>finds the faults"]
+  OUT["🎨 Your piece<br/>PNG · GIF · MP4"]
+  ASK --> AG --> EN --> LOOK --> OUT
+  LOOK -->|repaint| AG
+  OUT ~~~ END["&nbsp;<br/>&nbsp;<br/>&nbsp;"]
+  classDef make fill:#e8e3f6,stroke:#6b4bab,color:#231f4d
+  classDef look fill:#fae3ec,stroke:#c9628a,color:#231f4d
+  classDef out fill:#fdf0cf,stroke:#c98f1e,color:#231f4d
+  class ASK,AG,EN make
+  class LOOK look
+  class OUT out
+  style END fill:none,stroke:none
+```
 
-No image generator is involved. To paint with the scripts yourself, follow the [quick start](docs/quick-start.md). For the details, read the [architecture](docs/architecture.md).
+| Part | How it works |
+|---|---|
+| Guides | [`SKILL.md`](skills/daubwright/SKILL.md) sets the order of work. The [`references`](skills/daubwright/references) cover composition, colour, characters, stories and more. |
+| The hand | [`hand.js`](skills/daubwright/assets/engine/hand.js) is the house look: a few big washes, loose broken lines, calm open space. You can ask for another look. |
+| Marks | [`marks.ts`](engine/src/marks.ts) turns each stroke into drawing, with wobble, line weight and brush touches. |
+| Paint | [`shaders.ts`](engine/src/backend/shaders.ts) holds the paint itself as GLSL. [`cpu.ts`](engine/src/backend/cpu.ts) does the same sums without a graphics card. |
+| Paper and grain | [`tiles.ts`](engine/src/tiles.ts) builds the paper tooth, edge grit and brush bristles from fixed seeds, so the same program paints the same picture again on your computer. |
+| Movement | [`motion`](engine/src/motion) has the rigs, walks, cameras and cuts. It moves finished paintings, so the paint doesn't flicker. |
+| 3D | [`space`](engine/src/space) builds places you can walk into, made of paint. |
+| Your own video and photos | [`repaint`](engine/src/repaint) paints your video again from its shapes, frame by frame. The [flipbook](skills/daubwright/assets/flipbook) and [photobooth](skills/daubwright/assets/photobooth) pages open with a double click, and your files stay on your computer. |
+| Checking and saving | [`look.mjs`](skills/daubwright/scripts/look.mjs) helps the agent judge a picture. [`capture.mjs`](skills/daubwright/scripts/capture.mjs) saves the files. |
 
-## Limits
+More detail is in the [architecture notes](docs/architecture.md).
 
-- Hands and small faces are simple. In 3D, the ground near your feet looks smooth.
-- An agent can still draw too much, too neatly. Asking for "rougher, fewer outlines" helps.
-- There is no sound, and you can't bring in 3D models.
+## Tech stack
+
+| Where | Tools |
+|---|---|
+| Engine | TypeScript, bundled with esbuild |
+| Paint | GLSL on WebGL2, with a CPU painter as fallback |
+| 3D | The engine's own WebGL2 renderer |
+| Rendering | Headless Chrome, Chromium or Edge, driven by Node.js |
+| GIF and MP4 | gifenc (included), FFmpeg (yours) |
+| Tests | Node's test runner, Playwright |
+| Built with | Claude agents in [Capy](https://capy.ai) |
+
+The installed Skill has no packages to download and paints without a network. Only finger frames need a one-time download.
+
+## Where it falls short
+
+- Hands and small faces are simple.
+- An agent can still draw too neatly. Asking for "rougher, fewer outlines" helps.
 - Finger frames are tested on computer-made hands only, not yet on a real person's. They need good light and a one-time 17 MB hand-tracking download ([how](skills/daubwright/references/finger-frame.md)).
-- It isn't made for photoreal, pixel-art or flat vector pictures.
-- So far it has been tested on Linux with Chrome and Claude agents. See the [test report](docs/project/TEST_REPORT.md).
+- There is no sound, and it isn't made for photoreal, pixel-art or flat vector pictures.
+- So far it has been tested only on Linux, with Chrome and Claude agents.
+
+## Repository layout
+
+```
+skills/daubwright/   the Skill, all that gets installed: guides, engine, tools, examples
+engine/              the engine's TypeScript source, demos and tests
+gallery/             the programs that painted the pictures on this page
+docs/                tutorials, architecture, README media and project notes
+tests/               checks for the Skill, its tools and this page
+tools/               fills in the pictures on this page
+```
+
+To help, read [Contributing](CONTRIBUTING.md) and the [roadmap](ROADMAP.md).
 
 ## Built with Capy
 
-Daubwright was built with [Capy](https://capy.ai) by [@sn3hhaa](https://github.com/sn3hhaa). One Captain, an agent that runs other agents, directed parallel threads for the engine, the Skill, the tests and the art.
+Daubwright was built in [Capy](https://capy.ai). One Captain, an agent that runs other agents, took the direction and split the
+work into parallel threads: the engine, the Skill, the tests and the art. Pictures came back, notes went in, and the threads
+repainted until they were right.
 
-Disclosure: I'm a Capy Ambassador and get Capy Max free.
+## Credits and licence
 
-Daubwright is an independent project, not an official Capy product.
-
-## Licence
-
-What you make with Daubwright is yours.
-
-The code and the Skill are under [Apache-2.0](LICENSE). The pictures in `gallery/`, `docs/media/` and `docs/tutorials/images/` are under [CC BY 4.0](gallery/LICENSE). Work included from other projects is listed in [NOTICE](NOTICE) and the [licensing notes](docs/licensing.md).
-
-[Contributing](CONTRIBUTING.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) · [Status](docs/project/PROJECT_STATUS.md) · [Decisions](docs/project/DECISIONS.md) · [Sources](docs/sources.md) · [Code of conduct](CODE_OF_CONDUCT.md)
+- Art and creative direction: [@sn3hhaa](https://github.com/sn3hhaa) (X [@sn3hhaa](https://x.com/sn3hhaa)). Code written by agents in [Capy](https://capy.ai).
+- Code and Skill: [Apache-2.0](LICENSE). Pictures: [CC BY 4.0](gallery/LICENSE). What you make with Daubwright is yours.
+- Third-party work and its licences: [NOTICE](NOTICE) and the [licensing notes](docs/licensing.md).
+- Daubwright is an independent project, not an official Capy product.

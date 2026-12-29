@@ -1,6 +1,6 @@
 # Adding a piece to the README
 
-The front page shows one banner and three to six real pieces made by following the Skill. The rest belong in the [gallery](../../gallery/README.md). To swap a piece, change its entry in `pieces.json` and run the script again; `README.md` needs no editing by hand.
+The front page shows one wide banner and six pictures in rows of three, all made by following the Skill. The rest belong in the [gallery](../../gallery/README.md). To swap a picture, change its entry in `pieces.json` and run the script again. `README.md` needs no editing by hand.
 
 1. Keep the program that made it in the repository, for example in `gallery/night-tram/`.
 2. Save a picture or GIF in `docs/media/`, 8 MB or less, or point to one already in `gallery/`. About 1200 px wide suits a still; 640 px and a few seconds suit a GIF.
@@ -26,9 +26,10 @@ The front page shows one banner and three to six real pieces made by following t
 | field | |
 |---|---|
 | `kind` | `banner` (one only, wide, animated if you like), `still`, `loop`, `comic`, `world`, `film`, `flipbook` or `game` |
-| `request` | optional: the words that were really given to the agent. Leave it out if there were none; do not write one afterwards |
+| `request` | optional: the words that were really given to the agent. Leave it out if there were none; do not write one afterwards. Kept as a record, not shown |
+| `source` | optional: the folder that holds the program, once it is in the repository |
 | `alt` | what the picture shows, for people who cannot see it |
-| `painter` | `engine x.y.z`, the version that painted it |
-| `link`, `action` | optional, together: where to watch or play, and the words of the link. They also appear under the title |
+| `painter` | `engine x.y.z`, the version that painted it. Kept as a record, not shown |
+| `link`, `action` | optional, together: where to watch or play, and the words of the link. They appear under the title |
 
-Pieces appear in the order of the list. The script refuses missing files, videos, oversized media, and pieces not painted by the engine. `node tools/showcase.mjs --check` only compares.
+Pieces appear in the order of the list, with only the title underneath. The script refuses missing files, videos, oversized media, and pieces not painted by the engine. `node tools/showcase.mjs --check` only compares.
