@@ -14,6 +14,8 @@ Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic V
 
 ### Changed
 
+- The person's words decide: the guide now says to make what was asked, all of it and nothing extra, and to invent only when the request leaves the idea open. The brief and the idea page follow it.
+- The Skill's description answers plain requests that name no style, and says what it is not for.
 - Films must connect: the guide has a rule for actions and cuts and a method (rough moving version, check the joins, then paint), and the film starter shows it.
 - An outline is now a darker shade of the thing's own colour unless you give a `line`, instead of one colour for the whole picture; `ownLine` gives the colour.
 - Starters, examples and ready palettes no longer share violet and navy lines or grey-green walls, which agents were copying into every picture.

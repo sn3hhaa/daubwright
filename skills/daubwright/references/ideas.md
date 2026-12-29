@@ -2,7 +2,9 @@
 
 The look says how paint, chalk and line behave. It says nothing about what is in the picture. Green hills, a sunset sky, looping sky lines, dotted flowers and a pale animal were the scene of one painting; never use them as a default background.
 
-If the person asked for something plain ("a pear on a plate") or something of their own ("my dog", "our house"), give them that, recognisable and the largest thing in the picture; the idea goes into the moment and the place around it. When you cannot tell, keep every thing they named as they named it, change one thing about it, and say in the handover that a plainer version is one step away. A request for a plain landscape ("a mountain", "the sea at night") wants a beautiful one: spend the idea on the hour, the light and the viewpoint, and add no creature or trick. Take the steps below when the brief leaves room, or asks for something striking. Never let an idea remove or replace a thing they named.
+**Most requests already hold their idea.** "A pear on a plate", "my dog", "a poster for our jazz night" and "a boat at sea" want exactly that: the thing they named, recognisable and the largest thing in the picture, with no added story, creature, title or trick. Spend your care on the moment, the hour, the light, the viewpoint and the colours. A plain landscape ("a mountain", "the sea at night") wants a beautiful one.
+
+Take the steps below only when the person leaves the idea to you ("surprise me", "something striking", "make up a story") or asks for a series and gives no subjects. Even then, never let an idea remove or replace a thing they named.
 
 ## Five minutes before drawing
 

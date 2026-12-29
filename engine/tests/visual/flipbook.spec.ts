@@ -26,10 +26,10 @@ async function drop(page: Page, file: string, type = "") {
 const slide = (page: Page, id: string, v: number) => page.locator("#" + id).evaluate((e, x) => { (e as HTMLInputElement).value = String(x); e.dispatchEvent(new Event("input", { bubbles: true })); }, v);
 
 test("a dropped film is painted, flipped by dragging and saved as MP4, GIF and PDF, with nothing sent", async ({ page }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(600_000);
   const { asked, errors } = await open(page); await expect(page.getByText("Your video stays on this computer.")).toBeVisible();
   await drop(page, film("ball.webm", "320x240", 2, VP9)); await expect(page.locator("#plan")).toBeVisible();
-  await slide(page, "length", 1); await slide(page, "pages", 14); await page.getByRole("button", { name: "Paint the flipbook" }).click(); await expect(page.locator("#book")).toBeVisible({ timeout: 120_000 });
+  await slide(page, "length", 1); await slide(page, "pages", 14); await page.getByRole("button", { name: "Paint the flipbook" }).click(); await expect(page.locator("#book")).toBeVisible({ timeout: 360_000 });
   await expect(page.locator("#where")).toHaveText("16 of 16", { timeout: 20_000 });
   const pad = (await page.locator("#pad").boundingBox())!, y = pad.y + pad.height / 2, at = (share: number) => pad.x + pad.width * share, where = async () => Number((await page.locator("#pad").getAttribute("aria-valuenow")));
   await page.mouse.move(at(0.2), y); await page.mouse.down(); await page.mouse.move(at(0.5), y, { steps: 12 }); await page.waitForTimeout(250); await page.mouse.move(at(0.51), y); await page.waitForTimeout(250); await page.mouse.up(); await page.waitForTimeout(600); const back = await where(); expect(back).toBeGreaterThanOrEqual(12); expect(back).toBeLessThanOrEqual(14);

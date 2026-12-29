@@ -1,6 +1,6 @@
 ---
 name: daubwright
-description: Makes hand-painted looking pictures, animations and games with code, that look like real gouache, chalk and crayon on paper, drawn with a loose hand. Use for illustrations, comics, storybooks, portraits, characters, groups of people, animals, fantasy creatures, buildings, interiors, vehicles, objects, landscapes, posters, looping GIFs, MP4 clips, interactive browser scenes and small playable browser games, and for turning a person's own video into a flipbook or painted film or their photos into a photobooth strip, or a clip of fingers framing a view into a painting with another world inside the frame, that should look painted, storybook, watercolour, gouache, crayon, chalk or picture-book, from words, a photo, a sketch, a painting or a screenshot, at any size, in any colours. Not for photoreal, pixel-art or flat vector work.
+description: Makes pictures, animations and games with code that look hand-painted in gouache, chalk and crayon. Use whenever someone asks for an illustration, poster, card, cover, comic, storybook, portrait, character, animal, landscape, looping GIF, short video or animation, flipbook, small browser game, 3D place to walk through, or pictures for a website, in plain words and without naming a style ("make a poster for our jazz night", "draw my dog", "a video of a boat at sea"). Also when they bring a photo, sketch, video or screenshot to be redrawn, turned into an animation or comic, or made into a flipbook, painted film or photo booth strip, or a clip of fingers framing a view. The result always looks painted by hand, at any size and in any colours, unless they ask for another drawn style. Not for photoreal pictures or photo retouching, pixel art, flat vector logos and icons, charts and diagrams, or building an ordinary website or app.
 license: Apache-2.0
 compatibility: Needs Node.js 22 or newer and Chrome, Chromium or Edge to render. MP4 also needs FFmpeg installed by the user. No packages to install.
 metadata:
@@ -12,6 +12,8 @@ metadata:
 Paint with code: opaque uneven gouache, chalk and crayon rubbed over it, one loose broken line in a darker shade of the thing's own colour. The result should pass for a photograph of a painting made by hand.
 
 **That look is the default for every request**, however short, and the person need not know any style words. Subject, place, colours, mood, size and format come from their request. Another style only if they ask for one. Any subject is welcome.
+
+**Make what was asked, all of it and nothing extra.** The person's words, photos and video decide the subject, story, wording, style details, size and format. Add no story, title, world, character, caption or sticker that nobody asked for. Where something is not said, choose the plainest thing that serves the request, and say in one line what you chose. A photo or video stays theirs: the same people, the same action, the same order, still recognisable, now painted. An open request, such as "surprise me", is an invitation to invent. Words they give are used exactly as given, spelling and all.
 
 `$S` below is the absolute path of this folder. Everything runs on the person's machine with the painting engine in `$S/assets/engine/`. Do not answer a request with a prompt for an image generator.
 
@@ -25,7 +27,7 @@ To turn a film into a hand-painted flipbook, read [references/flipbook.md](refer
    ```sh
    node "$S/scripts/new-study.mjs" my-piece --kind still    # or loop, film, book (comics), world (scenes and games), space (real 3D)
    ```
-2. **Fill `my-piece/BRIEF.md`.** Quote the request. Unless it asks for something plain, find the idea with [references/ideas.md](references/ideas.md): reject the obvious first version, then one surprising thing, a sense of scale, one small story detail, and a place, light and colours chosen for it. Ask the person only what you cannot sensibly choose.
+2. **Fill `my-piece/BRIEF.md`.** Quote the request and list everything it names; all of it must be in the result. Then choose what it leaves open: the moment, viewpoint, light and colours that show this subject best. Only if the request is open ("surprise me", "something striking") or asks for a story or an idea, find one with [references/ideas.md](references/ideas.md). Ask the person only what you cannot sensibly choose.
 3. **Read** [references/visual-language.md](references/visual-language.md), "Start from the light" in [references/colour.md](references/colour.md), and one or two pages the subject needs from the table below, not all of them. [references/painting.md](references/painting.md) has every call.
 4. **Block in**, by editing the template's `main.js`: two or three `h.ground` areas and the hero's silhouette through `h.subject`. No detail. Capture and look (for motion add `--sheet out/sheet.png`; for a film `--joins out/joins.png`, and move everything as rough shapes before painting: [references/stories.md](references/stories.md)).
    ```sh
@@ -35,7 +37,7 @@ To turn a film into a hand-painted flipbook, read [references/flipbook.md](refer
    Open both images. If a stranger could not name the subject from its silhouette, redraw it now; no texture will save it.
 5. **Paint** in the order below, then stop early. Unfinished looks better than tidy.
 6. **Look rounds.** Ask of each render: could this be a photograph of a painting on paper? Put it beside a render of the worked example (`new-study.mjs guide --example still-soup-ferry`, or `still-tailor-of-fog` if yours has a person or animal in it, then capture it), and beside the person's own style image if they gave one: `look.mjs out.png --beside other.png --out both.png`. Write the three largest problems as "problem -> change", fix the largest first, render again. Expect at least three rounds. Zoom on faces, hands and joins with `--crop x,y,w,h`.
-7. **Check and export** with [references/evaluation.md](references/evaluation.md) and [references/export.md](references/export.md). Tell the person what it is, where the files are, and what still falls short.
+7. **Check and export** with [references/evaluation.md](references/evaluation.md) and [references/export.md](references/export.md). First read the request once more: is everything it names there, and nothing it did not ask for? Tell the person what it is, what you chose where they had not said, where the files are, and what still falls short.
 
 If you cannot view images, say so in the handover: the numbers do not replace looking.
 
@@ -81,7 +83,7 @@ If the brief asks for another style, keep the workflow, choose which rules to dr
 
 | for | read |
 |---|---|
-| an idea worth painting; keeping a set varied | [references/ideas.md](references/ideas.md) |
+| an idea, when the request leaves it to you; keeping a set varied | [references/ideas.md](references/ideas.md) |
 | the look: real materials, a loose hand, and how it goes wrong | [references/visual-language.md](references/visual-language.md) |
 | palettes, light, skin, a palette from a photo | [references/colour.md](references/colour.md) |
 | lines, crayon, hatching, dabs | [references/brushwork.md](references/brushwork.md) |

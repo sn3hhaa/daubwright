@@ -46,7 +46,7 @@ Answer each with something you can point at in the image. Score 0 to 2.
 | 4 | Paint | wet and dry media both visible; edges vary; no dead flat or uniformly noisy areas |
 | 5 | Line and colour | the line has life and a hue; each line is a darker shade of the thing it goes round; light and palette were chosen for this subject and would not suit the last piece; accents are scarce |
 | 6 | Composition | unequal shapes, overlaps, calm areas, no tangents |
-| 7 | Itself | one idea nobody would guess from the request (or, for a plain request, a plain thing seen freshly); place, light and layout belong to it and repeat no earlier piece |
+| 7 | Itself | everything the request names is there and nothing it did not ask for; place, light and layout belong to this subject and repeat no earlier piece |
 
 Ship at 11 or more with no zero. A zero in 1 to 3 means redrawing, not adding texture. Be strict on question 3: faces, hands, legs and wheels are where viewers stop believing.
 

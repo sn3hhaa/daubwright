@@ -40,7 +40,7 @@ You get it by painting with `hand.js` in the order of the template. This page sa
 | cartoon face | big glossy eyes, lashes, teeth | two dabs, one short line, one rubbed cheek |
 | a blue or violet line round a brown animal | one line colour for the whole picture | leave out `line`; each thing gets its own darker shade |
 | teal wall, violet line, evening, again | nobody chose the light | "Start from the light" in [colour.md](colour.md) |
-| the same picture as the example | its place, light or layout was copied | [ideas.md](ideas.md): choose the place from the idea |
+| the same picture as the example | its place, light or layout was copied | choose the place, hour and light from this request |
 
 ## Measured, as a share of the frame's short side
 

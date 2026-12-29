@@ -3,12 +3,12 @@
 One short line each; for a small request two minutes is enough. Copy the person's own words first; they outrank everything below.
 
 - Request, verbatim:
+- Everything it names, each of which must be in the result:
+- What it leaves open, and the plainest choice for each:
 - Deliverable: (still, loop, film, book, world, game) and files wanted:
 - Size and shape:
-- The obvious first picture, crossed out:
-- Three other ideas, one line each, and the one chosen:
-- The surprising thing, what shows its scale, the small story detail:
-- Place, hour, light and viewpoint, and why this idea needs them (dusk only if the request or the idea asks for it):
+- Only if the idea was left to you: the obvious first picture, crossed out; three others, one line each; the one chosen, and its surprising thing:
+- Place, hour, light and viewpoint, and why they show this subject best (dusk only if the request asks for it):
 - Subject, and what it is doing:
 - The one thing seen first:
 - Feeling, in three words:
