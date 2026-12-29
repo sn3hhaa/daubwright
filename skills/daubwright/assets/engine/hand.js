@@ -1,6 +1,6 @@
 // Daubwright's hand: the order of work that makes a page look painted and drawn by a person.
 // It is made of the engine's own marks. Subject, place and colours are yours; the handling is the default.
-import { blob, bounds, clamp, curve, ellipse, limb, makeRng, mix, resample, scatter, tint, union } from "./index.js";
+import { blob, bounds, clamp, curve, ellipse, limb, makeRng, mix, resample, scatter, tint, toLab, union } from "./index.js";
 
 const mix2 = (a, b, t) => a + (b - a) * t;
 const list = (v) => (Array.isArray(v) ? v : [v]);
@@ -23,6 +23,14 @@ export function mitten(from, to, { size = 60, pose = "rest", turn = 0, flip = fa
   const a = Math.atan2(to[1] - from[1], to[0] - from[0]) + turn, q = Math.cos(a), k = Math.sin(a), m = flip ? -1 : 1, at = ([x, y]) => [to[0] + (x * q - y * m * k) * size, to[1] + (x * k + y * m * q) * size];
   const parts = [limb([from, to, at([0.3, 0])], [width * 1.25, width, size * 0.44]), blob(p.palm.map(at)), ...(p.thumb ? [limb(p.thumb.map(at), p.wide.map((w) => w * size))] : [])];
   return { shape: union(parts, { smooth: Math.max(1, size * 0.045) }), lines: p.lines.map((l) => curve(l.map(at))), grip: at(p.grip) };
+}
+
+/** The line a thing gets by default: a darker shade of its own colour, brown round brown and warm ochre round cream. A thing that
+ *  is nearly black gets a lighter shade instead, or the line would vanish. */
+export function ownLine(colors) {
+  const all = list(colors).map(toLab), [L, a, b] = [0, 1, 2].map((i) => all.reduce((n, c) => n + c[i], 0) / all.length), C = Math.hypot(a, b), hue = (Math.atan2(b, a) * 180) / Math.PI, base = mix(list(colors)[0], list(colors).at(-1), 0.5), [l0, a0, b0] = toLab(base), c0 = Math.hypot(a0, b0) || 1e-6;
+  const grey = C < 0.008, wanted = grey ? 0.03 : L < 0.36 ? clamp(C, 0.012, 0.09) : clamp(C * 1.35, 0.055, 0.13), light = L < 0.36 ? L + 0.26 : clamp(L * 0.52, 0.27, 0.45);
+  return tint(grey ? "#8a7f78" : base, { l: light - (grey ? toLab("#8a7f78")[0] : l0), c: wanted / (grey ? Math.hypot(...toLab("#8a7f78").slice(1)) : c0), h: hue > 70 && hue < 115 ? 60 - hue : 0 });   // dark yellow would be green
 }
 
 /** How strongly a colour may cloud: pale paint takes little, or its darker clouds look like dirt. */
@@ -125,11 +133,13 @@ export function hand(stage) {
 
   /** The thing the picture is about. Paint, shade scribbled on one side in the line's own colour, and a line drawn fast over
    *  it: heavy on the shaded side, missing or barely there where the light falls, off the paint, gone over in places.
+   *  line: a darker shade of the thing's own colour unless you give one.
    *  plain: calm paint without patches or chalk, for faces and skin.
    *  free: how loose the line is; 0.4 for a face, a hand or a machine. open: shapes where the line is left out, such as where an arm joins a body. */
   function subject(s, shapes, { color, line, light, shade = [], inner = [], open = [], seed = "subject", angle = -1, width = 4.6 * u, free = 1, plain = false, halo, within, without } = {}) {
     const parts = list(shapes), b = bounds(parts), low = Math.min(b.w, b.h), clip = { ...(within && { within }), ...(without && { without }) }, r = rngOf(s, seed + "line");
-    if (!color || !line) throw new Error("h.subject: color and line are required");
+    if (!color) throw new Error("h.subject: color is required");
+    line ??= ownLine(color);
     body(s, parts, list(color), { seed, angle, light, clip, plain });
     list(shade).forEach((z, i) => {
       s.wash(z, { color: line, soft: Math.min(22 * u, low * 0.08), opacity: 0.13, patches: 0, pooling: 0, within: parts, seed: seed + "tone" + i });

@@ -34,8 +34,8 @@ const lamp = room.sprite(lit, { x: 486, y: 60, anchor: [0, 0], opacity: 0 });
 // One character, painted once per pose and used, at one size, in both places. Its paint stays put; its line breathes.
 const coat = blob([[60, 262], [84, 130], [150, 96], [216, 130], [240, 262], [150, 276]]), face = blob([[104, 96], [112, 40], [156, 24], [198, 48], [196, 100], [150, 122]]);
 const pose = (arm) => (s) => {
-  hero(s, union([coat, limb([[206, 150], ...arm], [34, 28, 18])]), { color: ["#c4543f", "#a83f3b"], line, seed: "coat", shade: blob([[70, 200], [130, 180], [130, 276], [60, 264]]) });
-  hero(s, face, { color: ["#e9c3a0", "#dcab88"], line, plain: true, seed: "face", inner: curve([[160, 82], [172, 88], [184, 82]]) });
+  hero(s, union([coat, limb([[206, 150], ...arm], [34, 28, 18])]), { color: ["#c4543f", "#a83f3b"], seed: "coat", shade: blob([[70, 200], [130, 180], [130, 276], [60, 264]]) });
+  hero(s, face, { color: ["#e9c3a0", "#dcab88"], plain: true, seed: "face", inner: curve([[160, 82], [172, 88], [184, 82]]) });
   s.dabs([[156, 66], [184, 66]], { color: line, size: 7, seed: "eyes" });
 };
 const sheet = { box: { w: 300, h: 290 }, anchor: [150, 274], boil: 3, poses: { stand: pose([[250, 196], [272, 236]]), raise: pose([[256, 160], [290, 142]]), pull: pose([[250, 116], [272, 62]]) } };

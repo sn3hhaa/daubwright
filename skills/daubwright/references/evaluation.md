@@ -44,7 +44,7 @@ Answer each with something you can point at in the image. Score 0 to 2.
 | 2 | Read | a stranger names the subject and action in a second, also in grey |
 | 3 | Drawing | proportions, joints, perspective and contact with the ground convince; oddities are chosen |
 | 4 | Paint | wet and dry media both visible; edges vary; no dead flat or uniformly noisy areas |
-| 5 | Line and colour | the line has life and a hue; light, palette and line hue were chosen for this subject and would not suit the last piece; accents are scarce |
+| 5 | Line and colour | the line has life and a hue; each line is a darker shade of the thing it goes round; light and palette were chosen for this subject and would not suit the last piece; accents are scarce |
 | 6 | Composition | unequal shapes, overlaps, calm areas, no tangents |
 | 7 | Itself | one idea nobody would guess from the request (or, for a plain request, a plain thing seen freshly); place, light and layout belong to it and repeat no earlier piece |
 

@@ -1,13 +1,13 @@
 import { blob, createStage, curve, ellipse, limb, panels, rect, say, union } from "./engine/index.js";
 import { hand } from "./engine/hand.js";
 
-const W = 900, H = 1200, line = "#7a2430";
+const W = 900, H = 1200, line = "#6b3a26";
 const stage = await createStage({ width: W, height: H, seed: "my-book", paper: "#f4ead8" }), h = hand(stage);
 
 // One character, drawn by one function and used in every panel. Only pose, place and size change.
 function visitor(s, x, y, k, { look = 0, id }) {
   const body = union([blob([[x - 52 * k, y], [x - 40 * k, y - 74 * k], [x + 4 * k, y - 104 * k], [x + 47 * k, y - 66 * k], [x + 50 * k, y]]), limb([[x, y - 96 * k], [x + 12 * k, y - 136 * k]], [12 * k, 6 * k])]);
-  h.subject(s, body, { color: ["#efcfb8", "#e0b39a"], line, seed: "visitor " + id, width: Math.max(3, 4.4 * k), shade: blob([[x + 14 * k, y - 60 * k], [x + 48 * k, y - 62 * k], [x + 50 * k, y], [x + 8 * k, y]]) });
+  h.subject(s, body, { color: ["#efcfb8", "#e0b39a"], seed: "visitor " + id, width: Math.max(3, 4.4 * k), shade: blob([[x + 14 * k, y - 60 * k], [x + 48 * k, y - 62 * k], [x + 50 * k, y], [x + 8 * k, y]]) });
   s.dabs([[x + (look * 14 - 12) * k, y - 60 * k], [x + (look * 14 + 13) * k, y - 60 * k]], { color: line, size: 8 * k, seed: id + "eyes" });
   h.loose(s, curve([[x + (look * 14 - 8) * k, y - 42 * k], [x + look * 14 * k, y - 37 * k], [x + (look * 14 + 9) * k, y - 43 * k]]), line, { width: 3 * k, seed: id + "mouth" });
   return [x + look * 14 * k, y - 44 * k];

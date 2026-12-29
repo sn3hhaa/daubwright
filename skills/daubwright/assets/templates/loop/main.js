@@ -13,7 +13,7 @@ h.rub(back, ellipse(360, 610, 170, 34), "#2e3a63", { seed: "shadow", angle: 0.05
 const lamp = union([blob([[60, 210], [90, 90], [170, 50], [250, 96], [270, 210], [170, 250]]), limb([[165, 60], [170, 20]], [26, 14])]);
 const actor = stage.actor({
   plane: stage.plane("play", { depth: 1 }), at: [360, 600],
-  sheet: { box: { w: 330, h: 290 }, anchor: [165, 262], boil: 3, poses: { hang: (s) => h.subject(s, lamp, { color: ["#f5d58a", "#efb65c"], line: "#6b2f16", shade: blob([[190, 120], [262, 110], [262, 220], [180, 240]]), inner: curve([[110, 120], [170, 136], [226, 118]]) }) } },
+  sheet: { box: { w: 330, h: 290 }, anchor: [165, 262], boil: 3, poses: { hang: (s) => h.subject(s, lamp, { color: ["#f5d58a", "#efb65c"], shade: blob([[190, 120], [262, 110], [262, 220], [180, 240]]), inner: curve([[110, 120], [170, 136], [226, 118]]) }) } },
   clips: { hang: { poses: ["hang"], holds: SECONDS * FPS, repeat: true } },
 });
 actor.play("hang");

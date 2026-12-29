@@ -15,6 +15,7 @@ Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic V
 ### Changed
 
 - Films must connect: the guide has a rule for actions and cuts and a method (rough moving version, check the joins, then paint), and the film starter shows it.
+- An outline is now a darker shade of the thing's own colour unless you give a `line`, instead of one colour for the whole picture; `ownLine` gives the colour.
 - Starters, examples and ready palettes no longer share violet and navy lines or grey-green walls, which agents were copying into every picture.
 - The guide no longer tells agents to build hands from separate fingers.
 - Pale areas take less dark mottling, so cream, sand and white no longer look stained. Faces have `plain: true`, and arms and hands use it, so skin stays even.

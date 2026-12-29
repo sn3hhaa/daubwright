@@ -18,8 +18,9 @@ Each takes the surface first: the stage, a plane, a layer, a view, or the surfac
 | `h.rub(s, shape, color, o)` | chalk or crayon rubbed over: a smeared film with broken strokes on it | `angle -0.6`; `press 0.5` 0.3 dusty to 0.8 leaned on; `film 0.3`; `width` of the stick; `within`, `without`. On a narrow shape it breaks into flecks: put a `wash` under it |
 | `h.light(s, shape, color, o)` | light falling on a surface, a glow, a beam: an opaque warm coat, then chalk in `color`. Stays clean over blue, where a thin yellow turns green | `angle -0.6`, `press 0.6`, `soft` edge, `within`, `without` |
 | `h.thing(s, shapes, colors, o)` | everything that is not the hero: furniture, houses, cars, trees, passers-by. Solid paint and a little chalk, **no outline** | `angle -0.5`; `light` chalk colour, `false` for none; `within`, `without` |
-| `h.subject(s, shapes, o)` | the hero: opaque paint brushed along the form, chalk where light falls, scribbled shade, one loose line | `color`, `line` required; `shade` a shape or list on the dark side; `inner` lines inside; `light` chalk colour near the top, `false` for none; `open` shapes where the line is left out; `plain: true` calm paint for faces and skin; `free 1` looseness of the line, 0.4 for a face, a hand or a machine; `angle -1`; `width 4.6`; `halo` a pale line underneath, for dark places; `within`, `without` |
-| `h.arm(s, [shoulder, elbow, wrist], o)` | an arm and a simple mitten hand in one joined outline, then its sleeve. Returns `{ shape, lines, grip }`; `mitten(elbow, wrist, o)` from `hand.js` gives the same before painting | `color`, `line` required; `pose "rest"`, or `hold`, `point`, `wave`; `size` hand length; `sleeve` colours, none for a bare arm; `cuff 0.75`; `turn`, `flip`, `width` |
+| `h.subject(s, shapes, o)` | the hero: opaque paint brushed along the form, chalk where light falls, scribbled shade, one loose line | `color` required; `line` defaults to a darker shade of `color`, see `ownLine`; `shade` a shape or list on the dark side; `inner` lines inside; `light` chalk colour near the top, `false` for none; `open` shapes where the line is left out; `plain: true` calm paint for faces and skin; `free 1` looseness of the line, 0.4 for a face, a hand or a machine; `angle -1`; `width 4.6`; `halo` a pale line underneath, for dark places; `within`, `without` |
+| `h.arm(s, [shoulder, elbow, wrist], o)` | an arm and a simple mitten hand in one joined outline, then its sleeve. Returns `{ shape, lines, grip }`; `mitten(elbow, wrist, o)` from `hand.js` gives the same before painting | `color` required; `line` defaults to the skin's and the sleeve's own darker shades; `pose "rest"`, or `hold`, `point`, `wave`; `size` hand length; `sleeve` colours, none for a bare arm; `cuff 0.75`; `turn`, `flip`, `width` |
+| `ownLine(colors)` from `hand.js` | the darker shade itself, for eyes, folds, whiskers and `s.contour` | |
 | `h.loose(s, line, color, o)` | one free chalk line, gone over and broken | `width 8`, `press 0.6`, `within` |
 | `h.touches(s, line, count, colors, o)` | thick dabs in uneven clumps along a line, chalk under them | `size [8, 24]`, `spread 24`, `chalk: false` for six dabs or fewer |
 | `h.sweep(s, line, colors, o)` | last: chalk dragged fast across finished shapes and their edges, along `line` | optional; `count 5`, `spread 90`, `press 0.45`, `keep` shapes to stay clear, such as a face or a finished trunk; `within` |
@@ -90,9 +91,9 @@ const body = union([f.torso, f.neck, f.armR, f.handR, f.legL, f.legR, f.footL, f
 
 ```js
 const a = quadruped({ x: 500, y: 700, height: 300, build: { like: "goat", ear: 0.24 }, stance: "stretch", lift: 60 });
-h.subject(s, [a.frontFar, a.hindFar], { color: dim, line, seed: "far legs" });          // far legs first
+h.subject(s, [a.frontFar, a.hindFar], { color: dim, seed: "far legs" });          // far legs first
 const near = union([a.body, a.neck, a.head, a.frontNear, a.hindNear, a.feet.frontNear, a.feet.hindNear, a.tail]);
-h.subject(s, near, { color, line });
+h.subject(s, near, { color });
 ```
 
 

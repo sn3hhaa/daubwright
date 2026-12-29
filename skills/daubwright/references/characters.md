@@ -7,10 +7,10 @@ People, portraits, groups, animals and creatures. In the house look they are **s
 ```js
 const f = figure({ x: 500, y: 760, height: 380, heads: 5.5, lean: 8, armR: [80, 120], legL: [-20, -34], legR: [16, 4] });
 const coat = blob([f.joints.shL, f.joints.shR, [560, 640], [430, 640]]);            // clothes are wider than the body
-h.subject(s, [union([f.legL, f.footL]), union([f.legR, f.footR])], { color: "#6b5a78", line, seed: "legs" });
-h.subject(s, union([coat, f.armL, f.armR]), { color: ["#e0a24c", "#c98436"], line, seed: "coat", shade: blob([[430, 560], [480, 560], [480, 650], [425, 650]]) });
-h.subject(s, union([f.neck, f.head.skull]), { color: skins[3].base, line, plain: true, seed: "face" });
-s.dabs([f.head.eyes.left, f.head.eyes.right], { color: line, size: 7, seed: "eyes" });
+h.subject(s, [union([f.legL, f.footL]), union([f.legR, f.footR])], { color: "#6b5a78", seed: "legs" });
+h.subject(s, union([coat, f.armL, f.armR]), { color: ["#e0a24c", "#c98436"], seed: "coat", shade: blob([[430, 560], [480, 560], [480, 650], [425, 650]]) });
+h.subject(s, union([f.neck, f.head.skull]), { color: skins[3].base, plain: true, seed: "face" });
+s.dabs([f.head.eyes.left, f.head.eyes.right], { color: ownLine(skins[3].base), size: 7, seed: "eyes" });
 h.rub(s, ellipse(...f.head.cheeks.right, 9, 7), skins[3].flush, { seed: "cheek", width: 5, press: 0.8 });
 ```
 
@@ -104,9 +104,9 @@ Viewers look at faces first and hands second, so a badly drawn hand spoils a goo
 
 ```js
 const joints = [[620, 420], [560, 560], [440, 580]];                      // shoulder, elbow, wrist; or [f.joints.shR, f.joints.elR, f.joints.wrR]
-const { grip } = mitten(joints[1], joints[2], { size: 70, pose: "hold" });  // import { hand, mitten } from "./engine/hand.js"
+const { grip } = mitten(joints[1], joints[2], { size: 70, pose: "hold" });  // import { hand, mitten, ownLine } from "./engine/hand.js"
 h.thing(s, limb([[grip[0] - 70, grip[1] + 50], [grip[0] + 30, grip[1] - 20]], [8, 16]), "#a8402f", { seed: "tool" });   // the held thing first
-h.arm(s, joints, { color: skins[2].base, line, sleeve: ["#d8c9a4", "#efe4c8"], size: 70, pose: "hold", seed: "right arm" });
+h.arm(s, joints, { color: skins[2].base, sleeve: ["#d8c9a4", "#efe4c8"], size: 70, pose: "hold", seed: "right arm" });
 ```
 
 - `pose`: `rest` (on a table, a lap, a shoulder), `hold` (closed round a handle, a string, another hand), `point`, `wave`. `flip: true` puts the thumb on the other side: up when the hand is on a table, towards the body when it hangs. `turn` bends the wrist, up to about 0.5.

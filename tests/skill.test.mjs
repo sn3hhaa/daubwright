@@ -6,7 +6,8 @@ import path from "node:path";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { readPng, writePng } from "../skills/daubwright/scripts/lib/png.mjs";
-import { bird, bounds, camera, curve, drift, face, inside, lettering, limb, panels, place, poly, quadruped, scatter } from "../skills/daubwright/assets/engine/index.js";
+import { bird, bounds, camera, curve, drift, face, inside, lettering, limb, panels, place, poly, quadruped, scatter, toLab } from "../skills/daubwright/assets/engine/index.js";
+import { ownLine } from "../skills/daubwright/assets/engine/hand.js";
 import { validate } from "./validate-skill.mjs";
 
 const SOURCE = path.join(path.dirname(fileURLToPath(import.meta.url)), "../skills/daubwright");
@@ -176,4 +177,10 @@ test("a film shows its cuts a quarter second apart, and says where nothing moves
   const still = page("film still", "const s = await F.createStage({ width: 320, height: 180, seed: 'f', paper: '#ffffff' }), a = s.plane('a', { depth: 0 }), b = s.plane('b', { depth: 0 }); a.wash(F.rect(20, 20, 60, 60), { color: '#a03020' }); b.wash(F.rect(20, 20, 60, 60), { color: '#2040a0' });\nconst show = F.scenes(s, { a: { planes: [a] }, b: { planes: [b] } });\ns.loop(show.film([{ scene: 'a', seconds: 1 }, { scene: 'b', seconds: 1 }], { fps: 12 })).play();");
   assert.match(ok(node("capture.mjs", still, "--joins", out)), /nothing moves from 0\.00 s to 1\.00 s[^]*nothing moves from 1\.00 s to 2\.00 s/);
   assert.equal(node("capture.mjs", still, "--joins", out, "--joins-at", "40").status, 1); assert.equal(node("capture.mjs", page("no cuts", null, "loop"), "--joins", out).status, 1);
+});
+
+test("an outline is a darker shade of the thing's own colour, and lighter only when the thing is nearly black", () => {
+  const hue = (c) => { const [, a, b] = toLab(c); return Math.atan2(b, a) * 180 / Math.PI; }, turn = (a, b) => Math.abs(((hue(a) - hue(b) + 540) % 360) - 180);
+  for (const c of ["#8a5a3a", "#f3ead6", "#c4543f", "#8fb4d8", "#6f8a4a", "#dfe6ea", "#573426", "#f2cd74"]) { const line = ownLine([c]), [L] = toLab(line); assert.ok(L < 0.47 && L < toLab(c)[0] - 0.09, c + " " + line); assert.ok(turn(c, line) < 48, c + " turned to " + line); }
+  assert.ok(toLab(ownLine("#2b2530"))[0] > 0.45); assert.match(ownLine("#888888"), /^#[0-9a-f]{6}$/);
 });

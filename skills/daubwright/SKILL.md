@@ -9,7 +9,7 @@ metadata:
 
 # Daubwright
 
-Paint with code: opaque uneven gouache, chalk and crayon rubbed over it, one loose coloured line. The result should pass for a photograph of a painting made by hand.
+Paint with code: opaque uneven gouache, chalk and crayon rubbed over it, one loose broken line in a darker shade of the thing's own colour. The result should pass for a photograph of a painting made by hand.
 
 **That look is the default for every request**, however short, and the person need not know any style words. Subject, place, colours, mood, size and format come from their request. Another style only if they ask for one. Any subject is welcome.
 
@@ -49,7 +49,7 @@ If you cannot view images, say so in the handover: the numbers do not replace lo
 | 2 | the place: two or three big areas that run off the page | `h.ground(s, shape, [three to five neighbouring colours], { angle })`: a calm blotchy wash. `busy: 0.6` for ground underfoot, foliage, rough water |
 | 3 | dust, mist, a dark patch under the hero; light, above all yellow light on blue | `h.rub(s, shape, color)`; `h.light(s, shape, color)` |
 | 4 | the few other things, no outline | `h.thing(s, shapes, colors)` |
-| 5 | the hero: a few simple shapes joined with `union`, one loose line, shade on one side | `h.subject(s, shapes, { color, line, shade, inner })` |
+| 5 | the hero: a few simple shapes joined with `union`, one loose line, shade on one side | `h.subject(s, shapes, { color, shade, inner })` |
 | 6 | its few inner marks: eyes as dabs, a cheek, a fold | `s.dabs`, `h.rub`, `inner` |
 | 7 | two or three free lines, each standing for something | `h.loose(s, line, color)` |
 | 8 | one or two clumps of thick touches | `h.touches(s, line, count, colors)` |
@@ -70,7 +70,7 @@ If you cannot view images, say so in the handover: the numbers do not replace lo
 3. **Only the hero and what it holds get an outline** (a landscape has none: see [references/environments.md](references/environments.md)). Everything else goes through `h.thing`: paint and chalk with no line, even when the idea depends on it. Outlining it all is the commonest way to end up with a tidy picture book.
 4. **Simple figures.** Plain shapes, dab eyes, a short mouth. No glossy eyes, lashes or buttons. Hands are mittens from `h.arm`, or hidden; never separate fingers.
 5. **Shade once.** One scribbled patch on the dark side. Hatching is not a pattern.
-6. **Colours are mixed, not pure**, and belong to this subject. Choose the hour and light first, then the palette, then a line whose hue comes from something in the picture, never black. Evening, a teal or grey-green wall and a violet or indigo line is a habit, not the look: use it only when the request asks. See "Start from the light" in [references/colour.md](references/colour.md).
+6. **Colours are mixed, not pure**, and belong to this subject. Choose the hour and light first, then the palette. **An outline is a darker shade of the thing's own colour**, which `h.subject` picks when you give no `line`: brown round a brown animal, never one blue or violet for everything, never black. Evening, a teal or grey-green wall and a violet or indigo line is a habit, not the look: use it only when the request asks. See "Start from the light" in [references/colour.md](references/colour.md).
 7. **Nothing is stamped or lined up.** Vary size, spacing, angle and silhouette of anything repeated.
 8. **Seeds, not chance.** No `Math.random` or clock. Give every call its own `seed` name, so that it stays put while you edit others. If one patch lands badly, change that seed, or lower `busy` and `chalk` there; look at the whole picture again, since a new seed can also shift how light the area is.
 9. **The look is not a scene.** Never fall back on green hills, a sunset, loops in the sky or dotted flowers, and never reuse an example's place, colours or layout.

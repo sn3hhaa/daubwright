@@ -14,7 +14,7 @@ One short line each; for a small request two minutes is enough. Copy the person'
 - Feeling, in three words:
 - Style: the house look, unless the person asked for another:
 - The first palette that came to mind, crossed out:
-- Colours: three to five neighbours for each big area, the line and the thing in the picture its hue comes from, the accent:
+- Colours: three to five neighbours for each big area, the accent (lines are each thing's own colour, darker, unless there is a reason):
 - Starting material: (words, photo, sketch, painting, screenshot) and what is taken from it:
 - Big shapes, back to front, each with light, middle or dark:
 - Where the drawing is loose, and where it is quiet:
