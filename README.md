@@ -58,16 +58,6 @@ piece and the program behind it, so you can change one leaf and keep everything 
 
 <p align="center"><a href="gallery/README.md"><b>See the gallery: pictures, posters and comics</b></a></p>
 
-## The film
-
-<p align="center">
-  <img src="docs/media/one-breath.gif" alt="On a night hill, a girl in a yellow dress blows a dandelion beside a sitting capybara. The seeds become a river of stars, and one glowing seed flies on into a green wood." width="100%">
-</p>
-
-A girl blows a dandelion beside a capybara, and one seed rides her breath through a wood of fireflies, past the moon and over
-the sea, where a small white whale sends it home. It lands beside them at sunrise, a new dandelion opens, and the capybara
-leans in for a sniff.
-
 ## Install
 
 ```bash
@@ -161,7 +151,7 @@ repainted until they were right.
 
 ## Credits and licence
 
-- Film, art and creative direction: [@sn3hhaa](https://github.com/sn3hhaa) (X [@sn3hhaa](https://x.com/sn3hhaa)). Code written by agents in [Capy](https://capy.ai).
-- Code and Skill: [Apache-2.0](LICENSE). Pictures and film: [CC BY 4.0](gallery/LICENSE). What you make with Daubwright is yours.
+- Art and creative direction: [@sn3hhaa](https://github.com/sn3hhaa) (X [@sn3hhaa](https://x.com/sn3hhaa)). Code written by agents in [Capy](https://capy.ai).
+- Code and Skill: [Apache-2.0](LICENSE). Pictures: [CC BY 4.0](gallery/LICENSE). What you make with Daubwright is yours.
 - Third-party work and its licences: [NOTICE](NOTICE) and the [licensing notes](docs/licensing.md).
 - Daubwright is an independent project, not an official Capy product.
