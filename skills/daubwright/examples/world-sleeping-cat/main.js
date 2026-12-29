@@ -2,7 +2,7 @@
 import { blob, button, createStage, curve, limb, text, union } from "./engine/index.js";
 import { hand } from "./engine/hand.js";
 
-const W = 960, H = 600, LONG = 2300, line = "#2a2147", warm = "#ffd98a";
+const W = 960, H = 600, LONG = 2300, line = "#4a1a1c", warm = "#ffd98a";
 const stage = await createStage({ width: W, height: H, seed: "night cat", paper: "#f4e6c8" }), h = hand(stage);
 const back = (x) => 452 - 66 * Math.sin((x / LONG) * Math.PI) - 16 * Math.sin(x / 190);
 

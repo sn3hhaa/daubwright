@@ -6,14 +6,14 @@ const stage = await createStage({ width: W, height: H, seed: "my-world", paper: 
 
 // Painted once each; at run time only planes and sprites move.
 const far = stage.plane("far", { depth: 0, parallax: 0.4, area: { x: 0, y: 0, w: 1400, h: H } }), near = stage.plane("near", { depth: 1, area: { x: 0, y: 0, w: WORLD, h: H } }), play = stage.plane("play", { depth: 2, area: { x: 0, y: 0, w: WORLD, h: H } }), words = stage.plane("words", { depth: 3, parallax: 0 });
-h.ground(far, blob([[-30, -30, 1], [1430, -30, 1], [1430, H + 30, 1], [-30, H + 30, 1]]), ["#a8a2b8", "#c4b9bd", "#8d93ad", "#d6c5b0"], { seed: "evening air", angle: -0.4 });
-h.ground(near, blob([[-30, 470, 1], [500, 450], [1200, 474], [WORLD + 30, 452, 1], [WORLD + 30, H + 30, 1], [-30, H + 30, 1]]), ["#5f4c55", "#7b6060", "#4a4159"], { seed: "floor", busy: 0.6 });
+h.ground(far, blob([[-30, -30, 1], [1430, -30, 1], [1430, H + 30, 1], [-30, H + 30, 1]]), ["#a9553f", "#bf7053", "#8f4433", "#cc8a63"], { seed: "warm air", angle: -0.4 });
+h.ground(near, blob([[-30, 470, 1], [500, 450], [1200, 474], [WORLD + 30, 452, 1], [WORLD + 30, H + 30, 1], [-30, H + 30, 1]]), ["#8a6a34", "#a58446", "#6f5229"], { seed: "floor", busy: 0.6 });
 
 // Things to find: each has a dark and a lit picture, and the lit one fades in.
-const line = "#2a2f5b", jar = union([blob([[24, 100], [20, 50], [50, 34], [80, 50], [78, 100], [50, 108]]), ellipse(50, 30, 22, 8)]);
+const line = "#4a2f14", jar = union([blob([[24, 100], [20, 50], [50, 34], [80, 50], [78, 100], [50, 108]]), ellipse(50, 30, 22, 8)]);
 const spots = [430, 860, 1290, 1700].map((x, i) => {
   const lit = stage.layer({ w: 100, h: 116, seed: "lit" + i }), dim = stage.layer({ w: 100, h: 116, seed: "lit" + i });
-  h.subject(dim, jar, { color: ["#8a93a6", "#7a8198"], line }); h.subject(lit, jar, { color: ["#f6cf6d", "#f0a94f"], line });
+  h.subject(dim, jar, { color: ["#8f8a78", "#7c7767"], line }); h.subject(lit, jar, { color: ["#f6cf6d", "#f0a94f"], line });
   const at = { x, y: GROUND, anchor: [50, 106] };
   play.sprite(dim, at);
   return { id: "jar" + i, x, y: GROUND - 50, w: 90, h: 120, lit: play.sprite(lit, { ...at, opacity: 0 }) };

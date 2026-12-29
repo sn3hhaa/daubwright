@@ -1,9 +1,29 @@
 // Daubwright's hand: the order of work that makes a page look painted and drawn by a person.
 // It is made of the engine's own marks. Subject, place and colours are yours; the handling is the default.
-import { blob, bounds, clamp, curve, ellipse, makeRng, mix, resample, scatter, tint } from "./index.js";
+import { blob, bounds, clamp, curve, ellipse, limb, makeRng, mix, resample, scatter, tint, union } from "./index.js";
 
+const mix2 = (a, b, t) => a + (b - a) * t;
 const list = (v) => (Array.isArray(v) ? v : [v]);
 const lab = (hex) => { const n = parseInt(hex.slice(1), 16); return (0.3 * (n >> 16) + 0.59 * ((n >> 8) & 255) + 0.11 * (n & 255)) / 255; };
+
+// Hands, in hand lengths: x runs on from the forearm, y towards the thumb.
+const POSES = {
+  rest: { palm: [[0.02, -0.2], [0.32, -0.27], [0.66, -0.25], [0.93, -0.12], [0.99, 0.02], [0.84, 0.13], [0.5, 0.19], [0.05, 0.2]], thumb: [[0.1, 0.06], [0.34, 0.26], [0.56, 0.35]], wide: [0.3, 0.2, 0.14], lines: [[[0.95, 0], [0.8, -0.03], [0.62, -0.03]]], grip: [0.7, 0.05] },
+  hold: { palm: [[0.02, -0.2], [0.3, -0.31], [0.56, -0.29], [0.71, -0.12], [0.69, 0.1], [0.52, 0.25], [0.24, 0.26], [0.02, 0.2]], lines: [[[0.16, 0.2], [0.3, 0.05], [0.5, 0.02], [0.55, 0.12]], [[0.7, -0.07], [0.56, -0.1], [0.46, -0.09]]], grip: [0.42, 0] },
+  point: { palm: [[0.02, -0.2], [0.28, -0.27], [0.5, -0.25], [0.62, -0.08], [0.6, 0.12], [0.44, 0.24], [0.2, 0.24], [0.02, 0.2]], thumb: [[0.36, -0.14], [0.72, -0.16], [1.06, -0.14]], wide: [0.24, 0.17, 0.13], lines: [[[0.16, 0.18], [0.3, 0.06], [0.46, 0.05]]], grip: [1.1, -0.14] },
+  wave: { palm: [[0.02, -0.2], [0.3, -0.3], [0.66, -0.36], [0.95, -0.27], [1.06, -0.06], [0.97, 0.12], [0.62, 0.2], [0.05, 0.2]], thumb: [[0.14, 0.04], [0.38, 0.27], [0.56, 0.45]], wide: [0.3, 0.2, 0.14], lines: [[[1.0, -0.1], [0.84, -0.09], [0.66, -0.06]]], grip: [0.55, -0.05] },
+};
+
+/** A simple hand on its forearm, as one shape: a mitten with a thumb and one or two finger lines.
+ *  from: elbow. to: wrist. size: length of the hand, about three quarters of the face. pose: rest, hold, point or wave.
+ *  turn bends the wrist; flip puts the thumb on the other side. Returns shape, lines for inside it, and grip, where a held thing passes. */
+export function mitten(from, to, { size = 60, pose = "rest", turn = 0, flip = false, width = size * 0.4 } = {}) {
+  const p = POSES[pose];
+  if (!p) throw new Error("mitten: pose is " + Object.keys(POSES).join(", ") + ", not " + pose);
+  const a = Math.atan2(to[1] - from[1], to[0] - from[0]) + turn, q = Math.cos(a), k = Math.sin(a), m = flip ? -1 : 1, at = ([x, y]) => [to[0] + (x * q - y * m * k) * size, to[1] + (x * k + y * m * q) * size];
+  const parts = [limb([from, to, at([0.3, 0])], [width * 1.25, width, size * 0.44]), blob(p.palm.map(at)), ...(p.thumb ? [limb(p.thumb.map(at), p.wide.map((w) => w * size))] : [])];
+  return { shape: union(parts, { smooth: Math.max(1, size * 0.045) }), lines: p.lines.map((l) => curve(l.map(at))), grip: at(p.grip) };
+}
 
 /** hand(stage) gives the calls below, sized for that stage. Each takes the surface to paint on first. */
 export function hand(stage) {
@@ -29,6 +49,14 @@ export function hand(stage) {
     s.hatch(shape, { color, width: w * 2.2, spacing: w * 1.5, angle: angle + r.range(-0.06, 0.06), pressure: press * 0.88, tooth: 1, smudge: 0.75, jitter: 1, fade: 0.7, bend: 0.1, overshoot: w, opacity: 0.85, seed: seed + "side", ...clip });
     s.hatch(shape, { color: tint(color, { l: 0.02 }), width: w * 0.8, spacing: w * 1.9, angle: angle + r.range(-0.16, 0.16), pressure: press * 1.25, tooth: 0.8, scribble: 0.35, jitter: 1, fade: 1.3, bend: 0.12, seed: seed + "tip", ...clip });
     return s;
+  }
+
+  /** Light falling on a surface or shining in the dark: an opaque warm paint first, then the light's own colour as chalk.
+   *  Yellow laid thinly over blue mixes to green, so the first coat hides what is below. */
+  function light(s, shape, color, { seed = "light", angle = -0.6, press = 0.6, soft, ...clip } = {}) {
+    const b = bounds(shape), under = tint(color, { l: -0.05, c: 0.72, h: -14 });
+    s.wash(shape, { color: [under, tint(color, { l: -0.02, c: 0.85, h: -7 })], family: 0, patches: 0, pooling: 0.15, mottle: 0.8, soft: soft ?? Math.min(18 * u, Math.min(b.w, b.h) * 0.1), angle, seed: seed + "coat", ...clip });
+    return rub(s, shape, color, { seed: seed + "chalk", angle, press, film: 0, ...clip });
   }
 
   /** One free chalk line: gone over in parts, broken where the hand lifted, never one even ribbon. */
@@ -114,6 +142,17 @@ export function hand(stage) {
     return s;
   }
 
+  /** An arm with its hand, joined: skin from the elbow to the fingertips in one outline, then the sleeve over it.
+   *  joints: shoulder, elbow, wrist. sleeve: its colours, or leave it out for a bare arm. cuff: how far down the forearm it reaches.
+   *  Paint a held thing first, through the `grip` that mitten() gives, then the arm over it. Returns the mitten. */
+  function arm(s, [shoulder, elbow, wrist], { color, line, sleeve, size = 60 * u, pose, turn, flip, width = size * 0.4, cuff = 0.75, seed = "arm", ...o } = {}) {
+    const m = mitten(elbow, wrist, { size, pose, turn, flip, width }), how = { line, free: 0.4, light: false, ...o }, end = [mix2(elbow[0], wrist[0], cuff), mix2(elbow[1], wrist[1], cuff)], w = width * (sleeve ? 1.75 : 1.35);
+    const upper = limb(sleeve ? [shoulder, elbow, end] : [shoulder, elbow, [mix2(elbow[0], wrist[0], 0.4), mix2(elbow[1], wrist[1], 0.4)]], sleeve ? [w * 1.2, w * 1.05, w * 0.95] : [w, w * 0.95, width * 1.15]), open = ellipse(shoulder[0], shoulder[1], w * 0.8, w * 0.8);
+    if (sleeve) { subject(s, m.shape, { ...how, color, inner: m.lines, seed: seed + "hand" }); subject(s, upper, { ...how, color: sleeve, light: undefined, open, seed: seed + "sleeve" }); }
+    else subject(s, union([upper, m.shape]), { ...how, color, inner: m.lines, open, seed: seed + "hand" });
+    return m;
+  }
+
   /** The last layer: chalk dragged fast across finished shapes and their edges, so that nothing sits in its own box.
    *  Give it the direction the picture moves in, and one to three colours already used. keep: shapes to stay clear, such as a face. */
   function sweep(s, line, colors, { seed = "sweep", count = 5, spread = 90 * u, press = 0.45, keep } = {}) {
@@ -136,5 +175,5 @@ export function hand(stage) {
     return s.dabs(at, { color, size, tooth: 0.22, seed: seed + "dabs", ...clip });
   }
 
-  return { u, bare, ground, rub, thing, subject, loose, touches, sweep };
+  return { u, bare, ground, rub, light, thing, subject, arm, loose, touches, sweep };
 }

@@ -2,15 +2,15 @@
 import { blob, createStage, curve, ellipse, limb, poly, union } from "./engine/index.js";
 import { hand } from "./engine/hand.js";
 
-const W = 1200, H = 900, line = "#1f2f5c";
+const W = 1200, H = 900, line = "#26452b";
 const s = await createStage({ width: W, height: H, seed: "ferry", paper: "#f3ead9" }), h = hand(s), paper = h.bare();
 
 // The table, seen from above: cool and quiet, so that the soup glows.
-h.ground(s, blob([[-30, -30, 1], [W + 30, -30, 1], [W + 30, H + 30, 1], [-30, H + 30, 1]]), ["#7f93a3", "#9fb0b5", "#667a93", "#b9bdb4"], { seed: "table", angle: 0.25, without: paper });
+h.ground(s, blob([[-30, -30, 1], [W + 30, -30, 1], [W + 30, H + 30, 1], [-30, H + 30, 1]]), ["#a3a35c", "#bdb878", "#87894a", "#cfc595"], { seed: "table", angle: 0.25, without: paper });
 
 // The bowl is far bigger than the boat, and leaves the frame.
 const rim = ellipse(700, 520, 760, 520, -0.05), soup = ellipse(706, 520, 640, 412, -0.05);
-h.rub(s, blob([[-10, 640], [180, 860], [520, 1000], [300, 940], [20, 820]]), "#33456b", { seed: "under bowl", angle: 0.7, press: 0.7 });
+h.rub(s, blob([[-10, 640], [180, 860], [520, 1000], [300, 940], [20, 820]]), "#4b4f24", { seed: "under bowl", angle: 0.7, press: 0.7 });
 h.subject(s, rim, { color: ["#f1e9d6", "#e2d9c6", "#d5d3cb"], line, width: 6, seed: "bowl", angle: 0.9 });
 h.ground(s, soup, ["#d9603a", "#e88650", "#c4472f", "#eea868"], { seed: "soup", angle: 0.1, busy: 0.5, chalk: 0.8 });
 s.contour(soup, { color: "#8c2f2c", width: 6, breaks: 0.3, seed: "tide" });
@@ -25,7 +25,7 @@ const hull = blob([[330, 600, 1], [610, 604, 1], [570, 662], [390, 666]]), cabin
 h.subject(s, [funnel, cabin], { color: ["#f0c457", "#e0a53e"], line, seed: "cabin" });
 h.subject(s, hull, { color: ["#eef0ea", "#cfd9dc"], line, seed: "hull", shade: blob([[470, 630], [600, 620], [570, 668], [440, 670]]) });
 s.wash([poly([[414, 556], [442, 555], [442, 578], [414, 579]]), poly([[456, 556], [484, 557], [483, 579], [456, 578]]), poly([[500, 557], [527, 556], [528, 578], [500, 579]])], { color: ["#fff3cf", "#ffe3a0"], seed: "lit windows" });
-s.wash([ellipse(566, 580, 9, 10), blob([[553, 602, 1], [557, 588], [576, 588], [580, 603, 1]]), ellipse(366, 582, 8, 9), blob([[354, 602, 1], [358, 590], [375, 590], [379, 602, 1]])], { color: [line, "#3f4a78"], seed: "passengers" });
+s.wash([ellipse(566, 580, 9, 10), blob([[553, 602, 1], [557, 588], [576, 588], [580, 603, 1]]), ellipse(366, 582, 8, 9), blob([[354, 602, 1], [358, 590], [375, 590], [379, 602, 1]])], { color: [line, "#4d6a45"], seed: "passengers" });
 
 // The ferry's smoke and the soup's steam are the same thing.
 h.loose(s, curve([[506, 484], [470, 400], [560, 330], [500, 230], [590, 150], [560, 60]]), "#fff8ea", { seed: "smoke", width: 11, press: 0.72 });

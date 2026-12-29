@@ -2,12 +2,12 @@
 import { blob, createStage, curve, ellipse, limb, union } from "./engine/index.js";
 import { hand } from "./engine/hand.js";
 
-const W = 1000, H = 1250, line = "#3a2a5c";
+const W = 1000, H = 1250, line = "#5a2a1a";
 const s = await createStage({ width: W, height: H, seed: "hem", paper: "#f5ecda" }), h = hand(s), paper = h.bare({ amount: 1.3 });
 
 // One wall of a street in thin pink light, and the fog coming down it like cloth.
 h.ground(s, blob([[-30, -30, 1], [W + 30, -30, 1], [W + 30, 960, 1], [480, 985], [-30, 950, 1]]), ["#d8a99a", "#e6c3ac", "#c48d8b", "#dcb7b4"], { seed: "wall", angle: -1.2, busy: 0.2, without: paper });
-h.ground(s, blob([[-30, 975, 1], [500, 1002], [W + 30, 978, 1], [W + 30, H + 30, 1], [-30, H + 30, 1]]), ["#75627c", "#8b7488", "#5f5572"], { seed: "street", angle: 0.04, busy: 0.6, without: paper });
+h.ground(s, blob([[-30, 975, 1], [500, 1002], [W + 30, 978, 1], [W + 30, H + 30, 1], [-30, H + 30, 1]]), ["#80604e", "#9a7760", "#684b40"], { seed: "street", angle: 0.04, busy: 0.6, without: paper });
 const fog = blob([[-30, 330, 1], [180, 300], [360, 380], [470, 560], [560, 760], [640, 900], [520, 1000], [300, 1030], [120, 1010], [-30, 1040, 1]]);
 h.ground(s, fog, ["#dfe3e0", "#cbd5d8", "#eef0e8"], { seed: "fog", angle: 1.1, busy: 0.3, chalk: 0.9 });
 h.rub(s, blob([[40, 380], [260, 390], [420, 640], [380, 900], [180, 860]]), "#fdfbf2", { seed: "folds", angle: 1.15, press: 0.6, width: 14 });
@@ -17,9 +17,9 @@ h.thing(s, blob([[760, 560, 1], [900, 552, 1], [906, 968, 1], [764, 974, 1]]), [
 h.rub(s, blob([[700, 1000], [940, 994], [960, 1090], [660, 1100]]), "#f0bf62", { seed: "doorlight", angle: 0.1, press: 0.55 });
 
 // The tailor: a bent back, one arm out, one inside line. She is three shapes, a bun and two marks for a face.
-h.rub(s, blob([[560, 1040], [860, 1030], [840, 1078], [600, 1092]]), "#3b3054", { seed: "under her", angle: 0.04, press: 0.65 });
+h.rub(s, blob([[560, 1040], [860, 1030], [840, 1078], [600, 1092]]), "#43261c", { seed: "under her", angle: 0.04, press: 0.65 });
 const skirt = blob([[640, 1052, 1], [628, 880], [650, 770], [740, 730], [820, 790], [850, 920], [856, 1050, 1], [740, 1064]]);
-h.subject(s, skirt, { color: ["#3f6f78", "#578891", "#345a6a"], line, seed: "skirt", light: "#9cc0bd", shade: blob([[770, 800], [850, 860], [860, 1050], [770, 1056]]) });
+h.subject(s, skirt, { color: ["#6f7a3c", "#8a9150", "#596330"], line, seed: "skirt", light: "#c3c587", shade: blob([[770, 800], [850, 860], [860, 1050], [770, 1056]]) });
 const back = union([blob([[652, 800], [640, 700], [676, 600], [752, 560], [822, 610], [836, 720], [812, 806], [730, 820]]), limb([[690, 640], [600, 730], [520, 800]], [74, 52, 34])]);
 h.subject(s, back, { color: ["#efe4cf", "#dccdb6"], line, seed: "back", open: ellipse(735, 812, 90, 26), shade: blob([[770, 620], [838, 660], [826, 800], [770, 800]]), inner: curve([[700, 700], [676, 730], [630, 772]]) });
 h.subject(s, blob([[492, 792], [520, 778], [546, 800], [528, 824], [498, 820]]), { color: "#8a5a3f", line, seed: "hand" });

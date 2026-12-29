@@ -2,7 +2,7 @@
 import { blob, createStage, curve, limb, poly } from "./engine/index.js";
 import { hand } from "./engine/hand.js";
 
-const W = 720, H = 720, SECONDS = 4, FPS = 12, line = "#2d3560";
+const W = 720, H = 720, SECONDS = 4, FPS = 12, line = "#7a2f22";
 const stage = await createStage({ width: W, height: H, seed: "wash day", paper: "#f7f0df" }), h = hand(stage), paper = h.bare({ amount: 1.2 });
 
 // A sunlit yard wall, close up and nearly flat: a calm yellow, so the only depth is in the cloth.

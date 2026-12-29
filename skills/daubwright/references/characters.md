@@ -93,11 +93,28 @@ Check on a real render that chin, neck and collar moved with it.
 
 - Weight: hips tilt up over the standing leg, shoulders tilt the other way.
 - Clothes are shapes of their own, wider than the body: `blob` a coat or skirt using the joints as guides. Hems curve round the body. A sleeve is a `limb` wider than the arm from shoulder to cuff; draw only the forearm that comes out of it, and give the cuff a small ellipse.
-- Hands: a mitten shape with a separate thumb, then one or two lines for fingers. When a hand holds something, draw the palm, the object, then the fingers over it. Hands are about as long as the face. An open hand is a palm `blob` plus five `limb` shapes fanned from the wrist, then `union` and one contour. A grip shows knuckles in an arc, fingers stacked, the thumb across them.
-- A line across the wrist turns a hand into a glove. Pass `without: ellipse(...)` at the wrist, or `union` hand and forearm. In a palm-up hand the thumb points away from the body and the fingers curl up behind what they hold. Shade fingers with a thin wash; hatching there looks like corn.
+- **Hands: `h.arm`.** It joins sleeve, forearm and a mitten hand, with one or two finger lines at most. See "Hands" below.
 - Seated towards us: the thighs shorten to one third or less, so draw each knee as a large round front with the shin hanging from it, and show the edge of the seat. Kneeling, crawling and crouching are not in `figure()`: place hip, knee, ankle and shoulder, elbow, wrist yourself and use `limb`.
 - Feet point where the weight goes and sit on the ground at different heights if the ground recedes. Add a contact shadow.
 - Bodies differ in age, size, build, ability. A wheelchair, cane or prosthesis is drawn with the same care as a face. Plan it first, since it sets the pose; paint it in overlap order (far wheel, person, near wheel). A wheelchair's big wheel reaches from the ground to about the seat or a little above, the hub sits under the shoulder, front casters are small, feet rest on plates.
+
+## Hands
+
+Viewers look at faces first and hands second, so a badly drawn hand spoils a good picture and a plain one never does. Use the ready hand; do not build one from separate fingers.
+
+```js
+const joints = [[620, 420], [560, 560], [440, 580]];                      // shoulder, elbow, wrist; or [f.joints.shR, f.joints.elR, f.joints.wrR]
+const { grip } = mitten(joints[1], joints[2], { size: 70, pose: "hold" });  // import { hand, mitten } from "./engine/hand.js"
+h.thing(s, limb([[grip[0] - 70, grip[1] + 50], [grip[0] + 30, grip[1] - 20]], [8, 16]), "#a8402f", { seed: "tool" });   // the held thing first
+h.arm(s, joints, { color: skins[2].base, line, sleeve: ["#d8c9a4", "#efe4c8"], size: 70, pose: "hold", seed: "right arm" });
+```
+
+- `pose`: `rest` (on a table, a lap, a shoulder), `hold` (closed round a handle, a string, another hand), `point`, `wave`. `flip: true` puts the thumb on the other side: up when the hand is on a table, towards the body when it hangs. `turn` bends the wrist, up to about 0.5.
+- `size` is the hand's length: three quarters of the face, chin to brow. Too small looks weaker than too large.
+- **First ask whether the hand is needed.** If the picture is not about it, hide it: behind the thing it holds, in a pocket, under a sleeve, behind the body, outside the frame. One hand that acts and one that is hidden is better than two on show.
+- Small figures (face under 40 px): let the arm `limb` end round and add nothing.
+- Holding something large, such as a box or a baby: paint the thing over the palm and show only the mitten's end round its edge, `without` the thing's shape.
+- Look at each hand with `--crop`. If it does not read, simplify it or hide it; never add fingers.
 
 ## The same person at different ages
 

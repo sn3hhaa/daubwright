@@ -14,9 +14,9 @@ h.ground(room, blob([[-30, -30, 1], [W + 30, -30, 1], [W + 30, H + 30, 1], [-30,
 // The character is painted once per pose and used in both places. Its paint stays put; only its line is redrawn.
 const coat = blob([[60, 262], [84, 130], [150, 96], [216, 130], [240, 262], [150, 276]]), face = blob([[104, 96], [112, 40], [156, 24], [198, 48], [196, 100], [150, 122]]);
 const pose = (reach) => (s) => {
-  h.subject(s, union([coat, limb([[206, 150], [250, reach ? 116 : 196], [272, reach ? 62 : 236]], [34, 28, 18])]), { color: ["#c4543f", "#a83f3b"], line: "#27325e", seed: "coat", shade: blob([[70, 200], [130, 180], [130, 276], [60, 264]]) });
-  h.subject(s, face, { color: ["#e9c3a0", "#dcab88"], line: "#27325e", seed: "face", inner: curve([[160, 82], [172, 88], [184, 82]]) });
-  s.dabs([[156, 66], [184, 66]], { color: "#27325e", size: 7, seed: "eyes" });
+  h.subject(s, union([coat, limb([[206, 150], [250, reach ? 116 : 196], [272, reach ? 62 : 236]], [34, 28, 18])]), { color: ["#c4543f", "#a83f3b"], line: "#4a2013", seed: "coat", shade: blob([[70, 200], [130, 180], [130, 276], [60, 264]]) });
+  h.subject(s, face, { color: ["#e9c3a0", "#dcab88"], line: "#4a2013", seed: "face", inner: curve([[160, 82], [172, 88], [184, 82]]) });
+  s.dabs([[156, 66], [184, 66]], { color: "#4a2013", size: 7, seed: "eyes" });
 };
 const sheet = { box: { w: 300, h: 290 }, anchor: [150, 274], boil: 3, poses: { stand: pose(false), reach: pose(true) } }, clips = { stand: { poses: ["stand"], holds: 6, repeat: true }, reach: { poses: ["reach"], holds: 6, repeat: true } };
 const outside = stage.actor({ sheet, clips, plane: actors1, at: [120, 480] }), inside = stage.actor({ sheet, clips, plane: actors2, at: [480, 520] });

@@ -8,12 +8,13 @@ One short line each; for a small request two minutes is enough. Copy the person'
 - The obvious first picture, crossed out:
 - Three other ideas, one line each, and the one chosen:
 - The surprising thing, what shows its scale, the small story detail:
-- Place, hour, light and viewpoint, and why this idea needs them:
+- Place, hour, light and viewpoint, and why this idea needs them (dusk only if the request or the idea asks for it):
 - Subject, and what it is doing:
 - The one thing seen first:
 - Feeling, in three words:
 - Style: the house look, unless the person asked for another:
-- Colours: three to five neighbours for each big area, the line, the accent, and why they fit this subject:
+- The first palette that came to mind, crossed out:
+- Colours: three to five neighbours for each big area, the line and the thing in the picture its hue comes from, the accent:
 - Starting material: (words, photo, sketch, painting, screenshot) and what is taken from it:
 - Big shapes, back to front, each with light, middle or dark:
 - Where the drawing is loose, and where it is quiet:

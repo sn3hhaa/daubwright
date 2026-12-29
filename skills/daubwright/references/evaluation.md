@@ -24,7 +24,8 @@ The guide goes on the left, your picture on the right, at the same size, then th
 | fills | blotchy, visible overlaps, some paint pooled at edges | an even gradient, or one flat colour |
 | chalk and crayon | a smeared film with flecks on it; pressure changes along a stroke; direction can be read | even speckle, solid lines, or hatching used as a pattern |
 | subject's line | swells, thins, lifts, doubles somewhere, misses the fill by under its own width | the same width all round; outlines on everything |
-| figures | plain silhouettes with a handful of inner marks | cartoon faces, glossy eyes, fine detail in every part |
+| figures | plain silhouettes with a handful of inner marks; hands are mittens that grow out of the arm, or hidden | cartoon faces, glossy eyes, fine detail in every part; separate fingers, a break at the wrist |
+| landscapes | one brightest place; land fades with distance; colours share the light | even light all over; near and far equally strong; bands stacked like a flag |
 | space | at least a third of the page is calm, blotchy paint | every part worked, many small objects |
 | free lines | a few, crossing painted edges | none, or arches repeated |
 | paint edges | hard, soft and crumbly ones near each other | all clean, or all blurred |
@@ -43,7 +44,7 @@ Answer each with something you can point at in the image. Score 0 to 2.
 | 2 | Read | a stranger names the subject and action in a second, also in grey |
 | 3 | Drawing | proportions, joints, perspective and contact with the ground convince; oddities are chosen |
 | 4 | Paint | wet and dry media both visible; edges vary; no dead flat or uniformly noisy areas |
-| 5 | Line and colour | the line has life and a hue; palette belongs to this subject; accents are scarce |
+| 5 | Line and colour | the line has life and a hue; light, palette and line hue were chosen for this subject and would not suit the last piece; accents are scarce |
 | 6 | Composition | unequal shapes, overlaps, calm areas, no tangents |
 | 7 | Itself | one idea nobody would guess from the request (or, for a plain request, a plain thing seen freshly); place, light and layout belong to it and repeat no earlier piece |
 

@@ -4,7 +4,7 @@ description: Makes hand-painted looking pictures, animations and games with code
 license: Apache-2.0
 compatibility: Needs Node.js 22 or newer and Chrome, Chromium or Edge to render. MP4 also needs FFmpeg installed by the user. No packages to install.
 metadata:
-  version: "0.2.0"
+  version: "0.2.1"
 ---
 
 # Daubwright
@@ -26,7 +26,7 @@ To turn a film into a hand-painted flipbook, read [references/flipbook.md](refer
    node "$S/scripts/new-study.mjs" my-piece --kind still    # or loop, film, book (comics), world (scenes and games), space (real 3D)
    ```
 2. **Fill `my-piece/BRIEF.md`.** Quote the request. Unless it asks for something plain, find the idea with [references/ideas.md](references/ideas.md): reject the obvious first version, then one surprising thing, a sense of scale, one small story detail, and a place, light and colours chosen for it. Ask the person only what you cannot sensibly choose.
-3. **Read** [references/visual-language.md](references/visual-language.md), and one or two pages the subject needs from the table below, not all of them. [references/painting.md](references/painting.md) has every call.
+3. **Read** [references/visual-language.md](references/visual-language.md), "Start from the light" in [references/colour.md](references/colour.md), and one or two pages the subject needs from the table below, not all of them. [references/painting.md](references/painting.md) has every call.
 4. **Block in**, by editing the template's `main.js`: two or three `h.ground` areas and the hero's silhouette through `h.subject`. No detail. Capture and look (for motion add `--sheet out/sheet.png`).
    ```sh
    node "$S/scripts/capture.mjs" my-piece --out my-piece/out/1.png
@@ -47,7 +47,7 @@ If you cannot view images, say so in the handover: the numbers do not replace lo
 |---|---|---|
 | 1 | paper, bare at a torn corner or two | `const paper = h.bare()`, passed as `without: paper` |
 | 2 | the place: two or three big areas that run off the page | `h.ground(s, shape, [three to five neighbouring colours], { angle })`: a calm blotchy wash. `busy: 0.6` for ground underfoot, foliage, rough water |
-| 3 | light, dust, mist, and a dark patch under the hero | `h.rub(s, shape, color)` |
+| 3 | dust, mist, a dark patch under the hero; light, above all yellow light on blue | `h.rub(s, shape, color)`; `h.light(s, shape, color)` |
 | 4 | the few other things, no outline | `h.thing(s, shapes, colors)` |
 | 5 | the hero: a few simple shapes joined with `union`, one loose line, shade on one side | `h.subject(s, shapes, { color, line, shade, inner })` |
 | 6 | its few inner marks: eyes as dabs, a cheek, a fold | `s.dabs`, `h.rub`, `inner` |
@@ -68,9 +68,9 @@ If you cannot view images, say so in the handover: the numbers do not replace lo
 1. **Big areas go through `h.ground`, never a bare `wash`.** A flat or smooth background is the commonest way to lose the look.
 2. **Few objects.** Two or three besides the hero. At least a third of the page is calm paint. A busy subject (a street, a market, a kitchen) is two or three large masses of paint with a few things picked out, not many drawn objects.
 3. **Only the hero and what it holds get an outline.** Everything else goes through `h.thing`: paint and chalk with no line, even when the idea depends on it. Outlining it all is the commonest way to end up with a tidy picture book.
-4. **Simple figures.** Plain shapes, dab eyes, a short mouth. No glossy eyes, lashes, buttons or fingers unless the story needs them.
+4. **Simple figures.** Plain shapes, dab eyes, a short mouth. No glossy eyes, lashes or buttons. Hands are mittens from `h.arm`, or hidden; never separate fingers.
 5. **Shade once.** One scribbled patch on the dark side. Hatching is not a pattern.
-6. **Colours are mixed, not pure**, and belong to this subject. The darkest note and the line have a hue, never black.
+6. **Colours are mixed, not pure**, and belong to this subject. Choose the hour and light first, then the palette, then a line whose hue comes from something in the picture, never black. Evening, a teal or grey-green wall and a violet or indigo line is a habit, not the look: use it only when the request asks. See "Start from the light" in [references/colour.md](references/colour.md).
 7. **Nothing is stamped or lined up.** Vary size, spacing, angle and silhouette of anything repeated.
 8. **Seeds, not chance.** No `Math.random` or clock. Give every call its own `seed` name, so that it stays put while you edit others. If one patch lands badly, change that seed, or lower `busy` and `chalk` there; look at the whole picture again, since a new seed can also shift how light the area is.
 9. **The look is not a scene.** Never fall back on green hills, a sunset, loops in the sky or dotted flowers, and never reuse an example's place, colours or layout.
@@ -88,7 +88,7 @@ If the brief asks for another style, keep the workflow, choose which rules to dr
 | fur, glass, metal, cloth, stone, water, wood | [references/materials.md](references/materials.md) |
 | framing, value plan, any aspect ratio | [references/composition.md](references/composition.md) |
 | people, portraits, groups, animals, creatures | [references/characters.md](references/characters.md) |
-| landscapes, buildings, interiors, vehicles, objects | [references/environments.md](references/environments.md) |
+| landscapes (a mountain, a beach, a forest, a night sky), buildings, interiors, vehicles, objects | [references/environments.md](references/environments.md) |
 | loops, GIF, MP4 | [references/animation.md](references/animation.md) |
 | comic strips and books, balloons, short films, flipbooks, storybooks | [references/stories.md](references/stories.md) |
 | interactive scenes and games | [references/interactive.md](references/interactive.md) |
