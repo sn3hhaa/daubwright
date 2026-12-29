@@ -11,6 +11,8 @@ export interface World {
   readonly name: string; readonly about: string;
   /** Paper round a mounted picture, dark to light. */
   readonly paper: readonly [Hex, Hex, Hex];
+  /** The wet colour that runs in first. */
+  readonly rim: Hex;
   /** The place itself, painted once. */
   readonly set: (s: Surface, at: Spot) => void;
   /** What moves in it, painted again for every drawing. t is in seconds. */
@@ -58,7 +60,7 @@ const sea: Coat = { body: ["#f3e6cf", "#fbf3e4", "#e6d3d0"], shade: "#c58f9c", l
 const list = {
   "lantern-tide": {
     name: "Lantern tide", about: "Deep night. A jellyfish as big as a hill drifts over a tiny town, lit from inside like a lamp.",
-    paper: ["#c9c3dc", "#dcd6e6", "#f1e6dc"],
+    paper: ["#c9c3dc", "#dcd6e6", "#f1e6dc"], rim: "#5b4aa8",
     set(s, at) {
       const p = frameOf(at), { u, wide } = at, ridge = (x: number) => 0.335 + 0.025 * Math.sin(x * 2.3) + 0.02 * Math.sin(x * 5 + 1);
       s.wash(all(p, at), { color: ["#141a52", "#222a78", "#2c1f63"], variation: 1, patches: 0.7, mottle: 0.7, rough: 0.5, angle: -0.15, seed: "night" });
@@ -78,7 +80,7 @@ const list = {
   },
   "moon-orchard": {
     name: "Moon orchard", about: "Small moons ripen on the trees. A moth is towing one home, and a hare has noticed.",
-    paper: ["#b9cfc6", "#d3dfd2", "#f1ead6"],
+    paper: ["#b9cfc6", "#d3dfd2", "#f1ead6"], rim: "#2f7f86",
     set(s, at) {
       const p = frameOf(at), { u, wide } = at;
       s.wash(all(p, at), { color: ["#0b3a45", "#11525a", "#0c2c40"], variation: 1, patches: 0.7, mottle: 0.7, rough: 0.5, angle: 0.1, seed: "night" });
@@ -97,7 +99,7 @@ const list = {
   },
   "long-summer": {
     name: "Long summer", about: "Evening that never ends. A snail the size of a hill carries its garden past, and a goose keeps watch.",
-    paper: ["#eec3a8", "#f4d8bd", "#fbeed9"],
+    paper: ["#eec3a8", "#f4d8bd", "#fbeed9"], rim: "#b8455a",
     set(s, at) {
       const p = frameOf(at), { u } = at;
       s.wash(all(p, at), { color: ["#d9432f", "#ee7340", "#c93a4c"], variation: 1, patches: 0.7, mottle: 0.7, rough: 0.5, angle: -0.1, seed: "sky" });
@@ -113,7 +115,7 @@ const list = {
   },
   "red-tide": {
     name: "Red tide", about: "A warm red sea with the light coming up from below. A pale whale goes by.",
-    paper: ["#e8bcae", "#f1d2c0", "#fbeadb"],
+    paper: ["#e8bcae", "#f1d2c0", "#fbeadb"], rim: "#a8405e",
     set(s, at) {
       const p = frameOf(at), { u } = at;
       s.wash(all(p, at), { color: ["#5c1238", "#7d1c40", "#430f3a"], variation: 1, patches: 0.7, mottle: 0.7, rough: 0.5, angle: 0.12, seed: "deep" });
