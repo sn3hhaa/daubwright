@@ -37,7 +37,7 @@ These were run on 2026-12-29 with version 0.2.0; the files that installing depen
 
 ## Documents
 
-Every command in the quick start and tutorials 1 to 4 was copied out of the pages and run in order, except `serve.mjs`, which waits for a visitor. All succeeded. Tutorial 4 lights two lanterns with the pointer, all five with a longer script, and none after "Again". Every link inside the repository resolves; external links were not checked again. Tutorial 5 tells of a run made before the default hand was loosened.
+Every command in [Paint with code](paint-with-code.md) and tutorials 1 to 4 was copied out of the pages and run in order, except `serve.mjs`, which waits for a visitor. All succeeded. Tutorial 4 lights two lanterns with the pointer, all five with a longer script, and none after "Again". Every link inside the repository resolves; external links were not checked again. Tutorial 5 tells of a run made before the default hand was loosened.
 
 ## Plain requests to fresh agents
 
@@ -52,6 +52,11 @@ What the third round found wrong, and what was done: grey-olive stains on pale p
 After that round the outline was changed again: it is now a darker shade of the thing's own colour unless a program gives one. This was checked on a brown bear, the brown hedgehog, a pale figure and a black cat and a white figure at night. No fresh agent has worked with it yet, nor with the rule to make what was asked and nothing extra.
 
 The film guidance and the film starter are new in 0.2.1. The starter's cut was checked with `--joins`; no fresh agent has made a film with them yet.
+
+## Known weak spots
+
+- Small faces are simple. Hands are plain mittens, and a bent arm in a sleeve sometimes needs drawing by hand.
+- In 3D, ground close to the camera looks smooth.
 
 ## Not tested
 

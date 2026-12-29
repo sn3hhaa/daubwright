@@ -1,7 +1,5 @@
 # 1. A first still
 
-![A yellow pear with a loose purple outline on a dark blue table](images/pear.webp)
-
 ## Start
 
 ```sh

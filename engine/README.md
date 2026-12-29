@@ -11,7 +11,8 @@
 | `src/motion/` | actors, loops, films, worlds, input, rigs, words |
 | `src/video/` | reads the person's own video, frame by frame |
 | `src/space/` | optional 3D, built to a separate `space.js` |
-| `scenes/` | pictures used by the tests and the benchmark |
+| `tests/scenes/` | pictures painted by the look test and the benchmark |
+| `tests/motion/` | a small game and a shape change that the motion tests open |
 | `tests/visual/golden/` | approved pictures. After an intended change, look at the new ones, then `UPDATE_GOLDEN=1 npm run test:visual` |
 
 ## Why WebGL2 first

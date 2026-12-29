@@ -5,7 +5,7 @@ Checked 2026-12-29. Not legal advice.
 | part | licence |
 |---|---|
 | Code, Skill and documents | [Apache-2.0](../LICENSE), except the code of conduct |
-| Pictures in `gallery/`, `docs/media/` and `docs/tutorials/images/` | [CC BY 4.0](../gallery/LICENSE) |
+| Pictures in `gallery/` and `docs/media/` | [CC BY 4.0](../gallery/LICENSE) |
 | Code of conduct | CC BY-SA 4.0, from the Contributor Covenant |
 | gifenc 1.0.3, included | MIT, [notice kept](../skills/daubwright/scripts/vendor/gifenc-LICENSE.md) |
 | the pico face cascade and its method, ported | MIT, [notice kept](../skills/daubwright/scripts/vendor/pico-LICENSE.md) |

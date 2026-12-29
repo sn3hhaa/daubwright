@@ -17,7 +17,7 @@ In these four you write the paint code yourself and run the scripts. Do tutorial
 | [3. An MP4](3-mp4.md) | the same boat as a video |
 | [4. An interactive scene](4-interactive-scene.md) | a shelf of lanterns to light with a moth, in one HTML file |
 
-Every command and program in these four was copied from the page and run. The [test report](../project/TEST_REPORT.md) has the details.
+Every command and program in these four was copied from the page and run. The [test report](../test-report.md) has the details.
 
 ### Before you start
 

@@ -1,4 +1,4 @@
-# Architecture
+# How the engine works
 
 Daubwright is one folder, `skills/daubwright/`, that an agent or a person can use on its own. The rest of the repository supports it.
 

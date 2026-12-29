@@ -1,6 +1,6 @@
 // At the top of his ladder an old man sews up a tear in the sky before the night leaks out.
-import * as d from "../src/index.ts";
-import type { StageOptions } from "../src/types.ts";
+import * as d from "../../src/index.ts";
+import type { StageOptions } from "../../src/types.ts";
 
 export default async function (options: Partial<StageOptions> = {}) {
   const tear = d.curve([[620, -40], [760, 120], [900, 230], [1060, 330], [1240, 420]]);

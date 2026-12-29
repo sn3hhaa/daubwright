@@ -99,7 +99,8 @@ A Skill is a folder of instructions and tools that your AI agent reads. You add 
 **Want more?**
 
 - [Tutorials](docs/tutorials/README.md): five small projects to follow step by step.
-- [Quick start](docs/quick-start.md): for people who want to write the paint code themselves, without an agent.
+- [Paint with code](docs/paint-with-code.md): a quick start for people who want to write the paint code themselves, without an agent.
+- [All documents](docs/README.md), in reading order.
 
 ## How it works
 
@@ -134,7 +135,7 @@ flowchart LR
 | Your own video and photos | [`repaint`](engine/src/repaint) paints your video again from its shapes, frame by frame. The [flipbook](skills/daubwright/assets/flipbook) and [photobooth](skills/daubwright/assets/photobooth) pages open with a double click, and your files stay on your computer. |
 | Checking and saving | [`look.mjs`](skills/daubwright/scripts/look.mjs) helps the agent judge a picture. [`capture.mjs`](skills/daubwright/scripts/capture.mjs) saves the files. |
 
-More detail is in the [architecture notes](docs/architecture.md).
+More detail is in [How the engine works](docs/how-the-engine-works.md).
 
 ## Tech stack
 
@@ -162,17 +163,17 @@ The installed Skill has no packages to download and paints without a network. On
 - **It is tested mainly on Linux.** On Windows there has been one small test, on one laptop: installing, starting a piece and saving a picture worked. It has not been tested on a Mac.
 - **Only Claude agents have been tested.** Others may work, but nobody has checked.
 
-The [test report](docs/project/TEST_REPORT.md) has the details.
+The [test report](docs/test-report.md) has the details.
 
 ## Repository layout
 
 ```
 skills/daubwright/   the Skill, all that gets installed: guides, engine, tools, examples
-engine/              the engine's TypeScript source, demos and tests
+engine/              the engine's TypeScript source and its tests
 gallery/             pictures, posters and comics, each with its program
-docs/                tutorials, the Capy guide, architecture, README media and project notes
+docs/                tutorials, guides, the test report and this page's banner
 tests/               checks for the Skill, its tools and this page
-tools/               fills in the pictures on this page
+tools/               the list of pictures on this page, and the script that fills them in
 ```
 
 To help, read [Contributing](CONTRIBUTING.md) and the [roadmap](ROADMAP.md).

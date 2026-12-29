@@ -1,6 +1,6 @@
 import { speech, blob, button, createStage, curve, ellipse, meet, noRub, rub, scenes, slide, type Rub, type Solid } from "../../src/index.ts";
 import type { Collider } from "../../src/types.ts";
-import { keeper } from "./animals.ts";
+import { keeper } from "./keeper.ts";
 import { coral, cream, ground, line } from "./hand.ts";
 
 // Under the bed, where everything lost ends up: matches for lamp posts, odd socks for rocks, a watch as big as the moon.

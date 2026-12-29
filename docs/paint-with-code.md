@@ -1,8 +1,8 @@
-# Quick start
+# Paint with code
 
-For people who want to write the paint code themselves, without an agent. To ask an agent for pictures instead, follow [How to use it](../README.md#how-to-use-it).
+A quick start for people who want to write the paint code themselves, without an agent. To ask an agent for pictures instead, follow [How to use it](../README.md#how-to-use-it).
 
-You need Node.js 22 or newer and Chrome, Chromium or Edge. There is nothing to `npm install`. The commands are written for a Linux or Mac style terminal; on Windows, Git Bash is the closest match, though it has not been tested. The [test report](project/TEST_REPORT.md) says what was run where.
+You need Node.js 22 or newer and Chrome, Chromium or Edge. There is nothing to `npm install`. The commands are written for a Linux or Mac style terminal; on Windows, Git Bash is the closest match, though it has not been tested. The [test report](test-report.md) says what was run where.
 
 ## 1. Paint something
 

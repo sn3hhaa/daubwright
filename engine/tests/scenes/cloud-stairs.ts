@@ -1,6 +1,6 @@
 // A girl leaps from one cloud to the next, late for the morning, her suitcase swinging behind her.
-import * as d from "../src/index.ts";
-import type { StageOptions } from "../src/types.ts";
+import * as d from "../../src/index.ts";
+import type { StageOptions } from "../../src/types.ts";
 
 export default async function (options: Partial<StageOptions> = {}) {
   const leap = d.curve([[-40, 800], [240, 640], [560, 430], [900, 200], [1240, 60]]);

@@ -6,7 +6,7 @@ import { shoot } from "../../tools/page.ts";
 
 const golden = "engine/tests/visual/golden/";
 for (const name of ["whale-village", "cloud-stairs", "night-train", "mending-the-sky", "tram", "dragon", "marks"]) test(name + " still looks the way it was approved", async ({ page }) => {
-  const shot = await shoot(page, "engine/scenes/" + name + ".ts", { scale: 0.5 }), file = golden + name + ".webp";
+  const shot = await shoot(page, "engine/tests/scenes/" + name + ".ts", { scale: 0.5 }), file = golden + name + ".webp";
   const pack = (png: Buffer) => page.evaluate(async (b64) => { const img = await createImageBitmap(await (await fetch("data:image/png;base64," + b64)).blob()), c = new OffscreenCanvas(img.width, img.height); c.getContext("2d")!.drawImage(img, 0, 0); const blob = await c.convertToBlob({ type: "image/webp", quality: 0.92 }), bytes = new Uint8Array(await blob.arrayBuffer()); let s = ""; for (const v of bytes) s += String.fromCharCode(v); return btoa(s); }, png.toString("base64"));
   if (process.env.UPDATE_GOLDEN) { mkdirSync(golden, { recursive: true }); writeFileSync(file, Buffer.from(await pack(shot.png), "base64")); return; }
   expect(existsSync(file), "no golden picture for " + name).toBe(true);
