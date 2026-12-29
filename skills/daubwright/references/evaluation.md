@@ -15,7 +15,7 @@ node "$S/scripts/look.mjs" out.png --out face.png --crop 400,180,160,120  # area
 node "$S/scripts/look.mjs" out.png --beside guide.png --out both.png
 ```
 
-The guide goes on the left, your picture on the right, at the same size, then three crops of each covering the same share of the frame. The guide is the person's style image if they gave one; for the house look, use a render of `examples/still-soup-ferry`. Compare how the marks behave, never the subject, the colours or the layout. Keep a private guide and every comparison made from it out of anything you publish.
+The guide goes on the left, your picture on the right, at the same size, then three crops of each covering the same share of the frame. The guide is the person's style image if they gave one; for the house look, use a render of `examples/still-soup-ferry`, or `still-tailor-of-fog` if yours has a person or animal in it. Compare how the marks behave, never the subject, the colours or the layout. Keep a private guide and every comparison made from it out of anything you publish.
 
 **The question:** could this be a photograph of a painting somebody made with gouache, chalk and crayon? For the house look each line must hold at full size **and** in the crops:
 
@@ -24,7 +24,8 @@ The guide goes on the left, your picture on the right, at the same size, then th
 | fills | blotchy, visible overlaps, some paint pooled at edges | an even gradient, or one flat colour |
 | chalk and crayon | a smeared film with flecks on it; pressure changes along a stroke; direction can be read | even speckle, solid lines, or hatching used as a pattern |
 | subject's line | swells, thins, lifts, doubles somewhere, misses the fill by under its own width | the same width all round; outlines on everything |
-| figures | plain silhouettes with a handful of inner marks | cartoon faces, glossy eyes, fine detail in every part |
+| figures | plain silhouettes with a handful of inner marks; hands are mittens that grow out of the arm, or hidden | cartoon faces, glossy eyes, fine detail in every part; separate fingers, a break at the wrist |
+| landscapes | one brightest place; land fades with distance; colours share the light | even light all over; near and far equally strong; bands stacked like a flag |
 | space | at least a third of the page is calm, blotchy paint | every part worked, many small objects |
 | free lines | a few, crossing painted edges | none, or arches repeated |
 | paint edges | hard, soft and crumbly ones near each other | all clean, or all blurred |
@@ -43,13 +44,13 @@ Answer each with something you can point at in the image. Score 0 to 2.
 | 2 | Read | a stranger names the subject and action in a second, also in grey |
 | 3 | Drawing | proportions, joints, perspective and contact with the ground convince; oddities are chosen |
 | 4 | Paint | wet and dry media both visible; edges vary; no dead flat or uniformly noisy areas |
-| 5 | Line and colour | the line has life and a hue; palette belongs to this subject; accents are scarce |
+| 5 | Line and colour | the line has life and a hue; each line is a darker shade of the thing it goes round; light and palette were chosen for this subject and would not suit the last piece; accents are scarce |
 | 6 | Composition | unequal shapes, overlaps, calm areas, no tangents |
-| 7 | Itself | one idea nobody would guess from the request (or, for a plain request, a plain thing seen freshly); place, light and layout belong to it and repeat no earlier piece |
+| 7 | Itself | everything the request names is there and nothing it did not ask for; place, light and layout belong to this subject and repeat no earlier piece |
 
 Ship at 11 or more with no zero. A zero in 1 to 3 means redrawing, not adding texture. Be strict on question 3: faces, hands, legs and wheels are where viewers stop believing.
 
-For motion add: the loop closes, nothing flickers, holds are deliberate. For games add: it can be finished and restarted, the player always sees what can be touched, keyboard and pointer both work.
+For motion add: the loop closes, nothing flickers, holds are deliberate and alive. For films add: every row of `--joins` reads as one continuous action, in one direction, with the same places and people looking the same. For games add: it can be finished and restarted, the player always sees what can be touched, keyboard and pointer both work.
 
 For several pieces, put them side by side as thumbnails and use the check in [ideas.md](ideas.md): no shared background, horizon height or layout.
 

@@ -41,6 +41,6 @@ For things that grow, are cut or come apart, paint the whole thing in 4 to 6 len
 
 ## Clips that do not loop
 
-`stage.loop(show.film([...]))` plays shots one after another: see [stories.md](stories.md).
+`stage.loop(show.film([...]))` plays shots one after another: see [stories.md](stories.md), "Shots must connect". That rule holds for a two-shot clip as well as for a film.
 
 There is no sound.

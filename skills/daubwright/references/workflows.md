@@ -3,7 +3,7 @@
 ## From words
 
 1. Keep the person's words. Underline the subject, the verb, the feeling, and any colour, size or format.
-2. Find the idea with [ideas.md](ideas.md): three candidates that differ in what happens, where and seen from where, not only in colour. If they asked for something plain, keep it plain.
+2. Make that, all of it and nothing extra. Choose the moment, viewpoint, light and colours that show it best. Only when they leave the idea to you, find one with [ideas.md](ideas.md).
 3. If the person seems unsure, show three quick block-ins at 600 px and let them choose. Otherwise pick and say why in a line.
 
 With a plain request from someone who does not code, do everything yourself, show the picture, and offer changes in everyday words: calmer, warmer, closer, less busy.
