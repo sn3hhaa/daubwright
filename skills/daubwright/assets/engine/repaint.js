@@ -535,9 +535,10 @@ function patches(labels, w, h, least, calm2 = least, focus = null) {
 }
 function outline(of, w, h, id, first) {
   let on = (x2, y2) => x2 >= 0 && y2 >= 0 && x2 < w && y2 < h && of[y2 * w + x2] === id, x0 = first % w, y0 = first / w | 0, pts = [], x = x0, y = y0, dir = 0, DX = [1, 0, -1, 0], DY = [0, 1, 0, -1], AHEAD_R = [[0, 0], [-1, 0], [-1, -1], [0, -1]], AHEAD_L = [[0, -1], [0, 0], [-1, 0], [-1, -1]];
-  for (let guard = 0; guard < 4 * w * h && (pts.push([x, y]), x += DX[dir], y += DY[dir], !(x === x0 && y === y0)); guard++) {
+  for (let guard = 0; guard < 4 * w * h; guard++) {
+    pts.push([x, y]), x += DX[dir], y += DY[dir];
     let r = AHEAD_R[dir], l = AHEAD_L[dir];
-    on(x + l[0], y + l[1]) ? dir = (dir + 3) % 4 : on(x + r[0], y + r[1]) || (dir = (dir + 1) % 4);
+    if (on(x + l[0], y + l[1]) ? dir = (dir + 3) % 4 : on(x + r[0], y + r[1]) || (dir = (dir + 1) % 4), x === x0 && y === y0 && dir === 0) break;
   }
   return pts;
 }

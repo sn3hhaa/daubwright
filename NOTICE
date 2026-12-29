@@ -7,6 +7,13 @@ Pictures in gallery/, docs/media/ and docs/tutorials/images/ are licensed under 
 Includes gifenc 1.0.3, copyright 2017 Matt DesLauriers, MIT licence
 (skills/daubwright/scripts/vendor/gifenc-LICENSE.md).
 
+Includes mp4-muxer 5.2.2, copyright 2023 Vanilagy, MIT licence
+(skills/daubwright/assets/finger-frame/mp4-muxer-LICENSE.txt).
+
+The finger frame can download MediaPipe Tasks Vision 0.10.21 and the Hand
+Landmarker model, copyright The MediaPipe Authors, Apache-2.0. They are not
+part of this distribution.
+
 The video-to-flipbook painter includes a face detector ported from picojs and the
 facefinder cascade of pico, copyright (c) 2013 Nenad Markus, MIT licence
 (skills/daubwright/scripts/vendor/pico-LICENSE.md). It runs on the user's machine and only finds where faces are.

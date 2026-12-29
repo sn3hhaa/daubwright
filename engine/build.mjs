@@ -25,3 +25,6 @@ const page = path.join(here, "src", from, "page"), made = await build({ ...share
 mkdirSync(put, { recursive: true });
 writeFileSync(path.join(put, name + ".html"), readFileSync(path.join(page, "index.html"), "utf8").replace("/*STYLE*/", () => readFileSync(path.join(here, "src/flipbook/page/style.css"), "utf8")).replace("/*SCRIPT*/", () => made.outputFiles[0].text.replace(/<\/script/gi, "<\\/script")));
 }
+
+// The finger frame page: one classic script beside its index.html, so it opens by double-click.
+await build({ ...shared, entryPoints: [path.join(here, "src/frame/page.ts")], format: "iife", minify: true, supported: { "dynamic-import": true }, legalComments: "inline", outfile: path.join(out, "../finger-frame/finger-frame.js") });
