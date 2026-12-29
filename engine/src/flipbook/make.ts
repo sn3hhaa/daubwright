@@ -20,7 +20,7 @@ export interface MakeOptions extends Shared {
   size?: number;
   /** Edge to bind. By default upright films are bound at the top, on upright leaves, and others at the left. */
   bound?: "left" | "top";
-  title?: string; aims?: readonly Aim[];
+  /** On the cover. Default: none. */ title?: string; /** On the last page. Default: none. */ ending?: string; aims?: readonly Aim[];
   /** Numbers of up to eight painted pages for the one sheet, the first of them also for the cover. Default: those that differ most. */ best?: readonly number[];
   onLeaf?: (leaf: OffscreenCanvas, source: ImageData, i: number) => void;
 }
@@ -41,7 +41,7 @@ const due = (keep: readonly Keep[] | undefined, after: number, to: number, pages
 
 /** createStage is the engine's own, passed in so a page holds one copy. */
 export async function makeLeaves(createStage: (o: StageOptions) => Promise<Stage>, clip: Source, o: MakeOptions): Promise<Leaves> {
-  const plan = planLeaf(o.size, o.bound ?? (clip.width < clip.height * 0.9 ? "top" : "left")), { w, h } = plan.art, ratio = w / h, title = o.title?.trim() || "My flipbook", small = 160 / Math.max(clip.width, clip.height), sw = Math.max(24, Math.round(clip.width * small)), sh = Math.max(24, Math.round(clip.height * small));
+  const plan = planLeaf(o.size, o.bound ?? (clip.width < clip.height * 0.9 ? "top" : "left")), { w, h } = plan.art, ratio = w / h, title = o.title?.trim() ?? "", small = 160 / Math.max(clip.width, clip.height), sw = Math.max(24, Math.round(clip.width * small)), sh = Math.max(24, Math.round(clip.height * small));
   const looks: { at: number; picture: ImageData }[] = [], count = Math.max(o.pages, Math.min(300, Math.ceil(o.seconds * 10)));
   for (let i = 0; i < count; i++) { o.signal?.throwIfAborted(); const at = o.from + ((i + 0.5) * o.seconds) / count; looks.push({ at, picture: await clip.grab(at, sw, sh) }); }
   const story = read(looks, ratio), when = moments(story, o.from, o.seconds, o.pages);
@@ -54,7 +54,7 @@ export async function makeLeaves(createStage: (o: StageOptions) => Promise<Stage
       const inside = due(o.keep, i ? when[i - 1]! : -Infinity, at, (a, b) => when.filter((t) => t >= a && t < b).length).map((k) => within(k, area)), leaf = await maker.finish(painter.paint(source, { keep: inside, figure: finder.find(source) }), i);
       made.push(leaf); sources.push(whole); o.onLeaf?.(leaf.page, source, i); await breath();
     }
-    const own = (o.best ?? []).filter((n) => Number.isInteger(n) && n >= 1 && n <= made.length).slice(0, 8), best = own.length ? [...own].sort((a, b) => a - b) : highlights(made.map((l) => thumb(l.page))).map((i) => i + 1), all = [await maker.cover(title, made[(own[0] ?? best[Math.floor(best.length / 2)]!) - 1]!.page), ...made, await maker.ending()];
+    const own = (o.best ?? []).filter((n) => Number.isInteger(n) && n >= 1 && n <= made.length).slice(0, 8), best = own.length ? [...own].sort((a, b) => a - b) : highlights(made.map((l) => thumb(l.page))).map((i) => i + 1), all = [await maker.cover(title, made[(own[0] ?? best[Math.floor(best.length / 2)]!) - 1]!.page), ...made, await maker.ending(o.ending?.trim() ?? "")];
     return { plan, leaves: all.map((l) => l.page), prints: all.map((l) => l.print), times: [0, ...when.map((t, i) => (i ? t - o.from : 0) + 1), o.seconds + 1], sources, best, seconds: o.seconds, title };
   } finally { painter.dispose(); stage.dispose(); }
 }

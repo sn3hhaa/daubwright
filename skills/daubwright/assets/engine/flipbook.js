@@ -383,11 +383,11 @@ function createLeafMaker(stage, plan) {
     finish: (painting, i) => bind(trim(painting.toCanvas(), i)),
     cover(title, picture) {
       let cut2 = new OffscreenCanvas(art.w, art.h), ctx = cut2.getContext("2d");
-      return ctx.drawImage(picture, art.x, art.y, art.w, art.h, 0, 0, art.w, art.h), ctx.drawImage(label(art.h * 0.66, art.h * 0.22, "cover"), 0, 0), write(ctx, title, art.h * 0.772, 84 * du, art.w * 0.68, 2), bind(trim(cut2, 0));
+      return ctx.drawImage(picture, art.x, art.y, art.w, art.h, 0, 0, art.w, art.h), title && (ctx.drawImage(label(art.h * 0.66, art.h * 0.22, "cover"), 0, 0), write(ctx, title, art.h * 0.772, 84 * du, art.w * 0.68, 2)), bind(trim(cut2, 0));
     },
-    ending() {
+    ending(words) {
       let cut2 = new OffscreenCanvas(art.w, art.h), ctx = cut2.getContext("2d");
-      return ctx.drawImage(label(art.h * 0.36, art.h * 0.28, "ending"), 0, 0), write(ctx, "The end", art.h * 0.5, 92 * du, art.w * 0.6), bind(cut2);
+      return words && (ctx.drawImage(label(art.h * 0.36, art.h * 0.28, "ending"), 0, 0), write(ctx, words, art.h * 0.5, 92 * du, art.w * 0.6)), bind(cut2);
     }
   };
 }
@@ -2123,7 +2123,7 @@ function highlights(pictures, count = 8) {
 // engine/src/flipbook/make.ts
 var fitPages = (seconds) => 8 * Math.max(2, Math.min(8, Math.round((seconds * 10 + 2) / 8))) - 2, breath = () => new Promise((r) => setTimeout(r)), due = (keep, after, to, pages) => (keep ?? []).filter((k) => k.at > after && k.at <= to).map((k) => ({ ...k, frames: k.seconds === void 0 ? void 0 : Math.max(1, pages(to, k.at + k.seconds)) }));
 async function makeLeaves(createStage, clip, o) {
-  let plan = planLeaf(o.size, o.bound ?? (clip.width < clip.height * 0.9 ? "top" : "left")), { w, h } = plan.art, ratio = w / h, title = o.title?.trim() || "My flipbook", small = 160 / Math.max(clip.width, clip.height), sw = Math.max(24, Math.round(clip.width * small)), sh = Math.max(24, Math.round(clip.height * small)), looks = [], count = Math.max(o.pages, Math.min(300, Math.ceil(o.seconds * 10)));
+  let plan = planLeaf(o.size, o.bound ?? (clip.width < clip.height * 0.9 ? "top" : "left")), { w, h } = plan.art, ratio = w / h, title = o.title?.trim() ?? "", small = 160 / Math.max(clip.width, clip.height), sw = Math.max(24, Math.round(clip.width * small)), sh = Math.max(24, Math.round(clip.height * small)), looks = [], count = Math.max(o.pages, Math.min(300, Math.ceil(o.seconds * 10)));
   for (let i = 0; i < count; i++) {
     o.signal?.throwIfAborted();
     let at2 = o.from + (i + 0.5) * o.seconds / count;
@@ -2136,7 +2136,7 @@ async function makeLeaves(createStage, clip, o) {
       let area = areaAt(story, at2, ratio, o.aims), source = await clip.grab(at2, w, h, area), whole = canvasOf(await clip.grab(at2, kw, kh)), inside = due(o.keep, i ? when[i - 1] : -1 / 0, at2, (a, b) => when.filter((t) => t >= a && t < b).length).map((k) => within2(k, area)), leaf = await maker.finish(painter.paint(source, { keep: inside, figure: finder.find(source) }), i);
       made.push(leaf), sources.push(whole), o.onLeaf?.(leaf.page, source, i), await breath();
     }
-    let own = (o.best ?? []).filter((n2) => Number.isInteger(n2) && n2 >= 1 && n2 <= made.length).slice(0, 8), best = own.length ? [...own].sort((a, b) => a - b) : highlights(made.map((l) => thumb(l.page))).map((i) => i + 1), all = [await maker.cover(title, made[(own[0] ?? best[Math.floor(best.length / 2)]) - 1].page), ...made, await maker.ending()];
+    let own = (o.best ?? []).filter((n2) => Number.isInteger(n2) && n2 >= 1 && n2 <= made.length).slice(0, 8), best = own.length ? [...own].sort((a, b) => a - b) : highlights(made.map((l) => thumb(l.page))).map((i) => i + 1), all = [await maker.cover(title, made[(own[0] ?? best[Math.floor(best.length / 2)]) - 1].page), ...made, await maker.ending(o.ending?.trim() ?? "")];
     return { plan, leaves: all.map((l) => l.page), prints: all.map((l) => l.print), times: [0, ...when.map((t, i) => (i ? t - o.from : 0) + 1), o.seconds + 1], sources, best, seconds: o.seconds, title };
   } finally {
     painter.dispose(), stage.dispose();
