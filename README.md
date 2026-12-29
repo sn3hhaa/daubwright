@@ -1,6 +1,6 @@
 <!-- showcase:banner -->
 <p align="center">
-  <img src="docs/media/banner.webp" alt="On a dark hill at night a small child in a yellow nightdress blows a dandelion. Its seeds stream across the whole sky and become a glowing pink and cream Milky Way." width="100%">
+  <img src="docs/media/banner.jpg" alt="A small girl in a yellow dress stands on a dark hill and blows a dandelion. Its seeds turn into stars and stream across the violet night sky as a glowing pink and cream Milky Way." width="100%">
 </p>
 <!-- /showcase:banner -->
 
@@ -71,7 +71,7 @@ New to it? Start with the [tutorials](docs/tutorials/README.md), or paint withou
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TB
   ASK["Your words"]
   AG["Agent + Skill<br/>writes a program"]
   EN["Paint engine<br/>wash · chalk · line"]
@@ -128,7 +128,7 @@ The installed Skill has no packages to download and paints without a network. On
 ```
 skills/daubwright/   the Skill, all that gets installed: guides, engine, tools, examples
 engine/              the engine's TypeScript source, demos and tests
-gallery/             the gallery page and the picture licence
+gallery/             the programs that painted the pictures on this page
 docs/                tutorials, architecture, README media and project notes
 tests/               checks for the Skill, its tools and this page
 tools/               fills in the pictures on this page

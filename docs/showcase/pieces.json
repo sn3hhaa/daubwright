@@ -2,9 +2,10 @@
   {
     "kind": "banner",
     "title": "One Breath",
-    "alt": "On a dark hill at night a small child in a yellow nightdress blows a dandelion. Its seeds stream across the whole sky and become a glowing pink and cream Milky Way.",
-    "media": "docs/media/banner.webp",
-    "painter": "engine 0.2.0"
+    "alt": "A small girl in a yellow dress stands on a dark hill and blows a dandelion. Its seeds turn into stars and stream across the violet night sky as a glowing pink and cream Milky Way.",
+    "media": "docs/media/banner.jpg",
+    "painter": "engine 0.2.0",
+    "source": "gallery/one-breath"
   },
   {
     "kind": "still",
@@ -12,7 +13,8 @@
     "request": "Make a square painting of a night forest. A small bear cub walks home, and hundreds of fireflies walk beside him in the shape of a big, kind bear.",
     "alt": "In a dark green forest at night, glowing fireflies form the shape of a large gentle bear with closed eyes, walking behind a small brown cub.",
     "media": "docs/media/fireflies-walked-him-home.webp",
-    "painter": "engine 0.2.0"
+    "painter": "engine 0.2.0",
+    "source": "gallery/fireflies-walked-him-home"
   },
   {
     "kind": "still",
@@ -20,7 +22,8 @@
     "request": "Make a square painting of a huge moon caught in the branches of a tree at night. A small child in pyjamas stands on the branch and touches it, and the light ripples.",
     "alt": "A huge butter-yellow moon rests on a dark branch in a plum-coloured night. A small child in pale pyjamas reaches out and touches it, and rings of light spread from the hand.",
     "media": "docs/media/close-enough-to-touch.webp",
-    "painter": "engine 0.2.0"
+    "painter": "engine 0.2.0",
+    "source": "gallery/close-enough-to-touch"
   },
   {
     "kind": "still",
@@ -28,7 +31,8 @@
     "request": "Make a square painting of a waterfall in a warm pink canyon. A small girl stands on a plank and plaits the falling water like hair, with a ribbon at the end.",
     "alt": "Between coral cliffs, a waterfall is braided like hair and tied with a yellow ribbon above a turquoise pool. A small girl in a blue dress stands on a plank, plaiting it.",
     "media": "docs/media/waterfalls-plait.webp",
-    "painter": "engine 0.2.0"
+    "painter": "engine 0.2.0",
+    "source": "gallery/waterfalls-plait"
   },
   {
     "kind": "still",
@@ -36,7 +40,8 @@
     "request": "Make a square painting of a bright morning beach. A small child lifts the edge of the sea like a blanket and finds a baby whale asleep underneath. Turquoise sea, warm sand, one coral swimsuit.",
     "alt": "On a sunny beach a small girl in a coral swimsuit lifts the foamy edge of the turquoise sea like a blanket. Underneath, a little pale blue whale is asleep.",
     "media": "docs/media/under-the-edge-of-the-sea.webp",
-    "painter": "engine 0.2.0"
+    "painter": "engine 0.2.0",
+    "source": "gallery/under-the-edge-of-the-sea"
   },
   {
     "kind": "still",
@@ -44,7 +49,8 @@
     "request": "Make a square painting of a sleeping mountain with a kind face in the snow at pink dusk. A small child wraps a very long yellow scarf round it.",
     "alt": "A big blue mountain with a snowy cap sleeps with a smile under a pink sky. A small child in a green coat and red hat tucks a long yellow striped scarf around it.",
     "media": "docs/media/the-mountain-was-cold.webp",
-    "painter": "engine 0.2.0"
+    "painter": "engine 0.2.0",
+    "source": "gallery/the-mountain-was-cold"
   },
   {
     "kind": "still",
@@ -52,6 +58,7 @@
     "request": "Make a square painting of high mountains on a clear morning. A small shepherd in an orange poncho leads her flock home, and the sheep are little clouds. One of them is still floating.",
     "alt": "Below a tall blue mountain with snow, a small shepherd in an orange poncho and straw hat walks ahead of five sheep that are fluffy white clouds. A sixth is still floating down from the sky.",
     "media": "docs/media/bringing-the-clouds-down.webp",
-    "painter": "engine 0.2.0"
+    "painter": "engine 0.2.0",
+    "source": "gallery/bringing-the-clouds-down"
   }
 ]
