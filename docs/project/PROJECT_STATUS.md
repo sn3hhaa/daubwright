@@ -16,6 +16,6 @@ As of 2026-12-30, Skill 0.2.1. Released: what is on `main` is what `npx skills a
 
 - Results of plain requests can still be a little tidy, with fewer rough chalk marks than the examples. Hands are plain mittens, and a bent arm in a sleeve sometimes needs drawing by hand.
 - Ground close to the camera in 3D looks smooth. Small faces are simple.
-- Only Linux has been tested, with Chrome, and only with Claude agents.
+- Tested mainly on Linux with Chrome, plus one small test on a Windows laptop. Not tested on a Mac, and only Claude agents have been tried.
 
 Next steps are in the [roadmap](../../ROADMAP.md); single tasks are in the [ledger](TASK_LEDGER.md).

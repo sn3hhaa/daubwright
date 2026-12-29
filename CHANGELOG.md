@@ -11,6 +11,7 @@ Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic V
 - `h.arm` and `mitten`: an arm and a simple hand in one outline, resting, holding, pointing or waving.
 - "Start from the light" in the colour guide, a landscape guide for a mountain, a beach, a forest and a night sky, and a section on hands.
 - `capture.mjs --joins`: a sheet of frames every quarter second around each cut of a film, and a warning where nothing moves.
+- Step-by-step "How to use it" instructions and a list of limits in the README.
 
 ### Changed
 
