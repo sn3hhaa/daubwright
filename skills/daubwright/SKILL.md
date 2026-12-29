@@ -17,6 +17,8 @@ Paint with code: opaque uneven gouache, chalk and crayon rubbed over it, one loo
 
 `$S` below is the absolute path of this folder. Everything runs on the person's machine with the painting engine in `$S/assets/engine/`. Do not answer a request with a prompt for an image generator.
 
+**The result is a finished file, saved where the person is working**, not in a temporary folder or only inside the piece's own folder: a PNG for a picture, an MP4 for a clip, animation or film, a PDF or PNGs for a comic or book, unless they name another format. Give it a plain name from the request (`jazz-night-poster.png`) and say its full path. Make the file yourself with the scripts; send the person to one of the ready-made pages only if they want to do it by hand. An HTML page alone is the result only when they ask for a page, a game or a place to explore; then save it as one file with `bundle.mjs`. If MP4 is asked for or implied and FFmpeg is missing, save a GIF, say so, and say how to get the MP4.
+
 ## Someone brings a video or photos of themselves
 
 To turn a film into a hand-painted flipbook, read [references/flipbook.md](references/flipbook.md): `scripts/flipbook.mjs` makes it, or the person opens `assets/flipbook/flipbook.html` and drops the film there. It works offline and is painted by the engine. For a photo booth strip, with or without stickers, read [references/photobooth.md](references/photobooth.md): `scripts/photobooth.mjs` paints their own photos, whole and in order, and adds only what they asked for.
@@ -37,7 +39,11 @@ To turn a film into a hand-painted flipbook, read [references/flipbook.md](refer
    Open both images. If a stranger could not name the subject from its silhouette, redraw it now; no texture will save it.
 5. **Paint** in the order below, then stop early. Unfinished looks better than tidy.
 6. **Look rounds.** Ask of each render: could this be a photograph of a painting on paper? Put it beside a render of the worked example (`new-study.mjs guide --example still-soup-ferry`, or `still-tailor-of-fog` if yours has a person or animal in it, then capture it), and beside the person's own style image if they gave one: `look.mjs out.png --beside other.png --out both.png`. Write the three largest problems as "problem -> change", fix the largest first, render again. Expect at least three rounds. Zoom on faces, hands and joins with `--crop x,y,w,h`.
-7. **Check and export** with [references/evaluation.md](references/evaluation.md) and [references/export.md](references/export.md). First read the request once more: is everything it names there, and nothing it did not ask for? Tell the person what it is, what you chose where they had not said, where the files are, and what still falls short.
+7. **Check and export** with [references/evaluation.md](references/evaluation.md) and [references/export.md](references/export.md). Write the finished file straight to the folder the person is working in, then open it to check it.
+   ```sh
+   node "$S/scripts/capture.mjs" my-piece --out ./jazz-night-poster.png     # a clip or film: --out ./boat-at-sea.mp4
+   ```
+   First read the request once more: is everything it names there, and nothing it did not ask for? Tell the person what it is, what you chose where they had not said, where the files are, and what still falls short.
 
 If you cannot view images, say so in the handover: the numbers do not replace looking.
 

@@ -19,7 +19,7 @@
 </p>
 
 <p align="center">
-  <a href="#install"><b>Install</b></a> &nbsp;·&nbsp;
+  <a href="#how-to-use-it"><b>How to use it</b></a> &nbsp;·&nbsp;
   <a href="#how-it-works"><b>How it works</b></a> &nbsp;·&nbsp;
   <a href="#built-with-capy"><b>How it was made</b></a> &nbsp;·&nbsp;
   <a href="docs/built-with-capy.md"><b>Build your own</b></a> &nbsp;·&nbsp;
@@ -58,18 +58,48 @@ piece and the program behind it, so you can change one leaf and keep everything 
 
 <p align="center"><a href="gallery/README.md"><b>See the gallery: pictures, posters and comics</b></a></p>
 
-## Install
+<a id="install"></a>
 
-```bash
-npx skills add sn3hhaa/daubwright                               # asks which agent you use
-npx skills add sn3hhaa/daubwright -a claude-code --copy -y      # Claude Code, no questions
-```
+## How to use it
 
-Then tell your agent what you want to see. You need [Node.js](https://nodejs.org) 22 or newer and Chrome, Chromium or Edge.
-Saving MP4 files also needs [FFmpeg](https://ffmpeg.org). The painting engine comes with the Skill.
+A Skill is a folder of instructions and tools that your AI agent reads. You add it once, then ask for pictures in plain words.
 
-New to it? Start with the [tutorials](docs/tutorials/README.md), or paint without an agent using the
-[quick start](docs/quick-start.md).
+1. **Check what you need.**
+   - An AI agent that can run commands and look at pictures, such as [Claude Code](https://claude.com/claude-code).
+   - [Node.js](https://nodejs.org) 22 or newer.
+   - Chrome, Chromium or Edge.
+   - [FFmpeg](https://ffmpeg.org), only if you want MP4 videos.
+2. **Make a new folder** and open a terminal in it.
+3. **Add the Skill.** For Claude Code, run:
+
+   ```bash
+   npx skills add sn3hhaa/daubwright -a claude-code --copy -y
+   ```
+
+   For another agent, run this and choose yours from the list:
+
+   ```bash
+   npx skills add sn3hhaa/daubwright
+   ```
+
+   If you are asked to install a package called `skills`, say yes. It is the installer.
+4. **Start your agent in the same folder.** For Claude Code, type `claude`.
+5. **Ask for what you want, in your own words.** For example:
+   - A picture: "Paint a fox asleep on a red armchair, late afternoon light."
+   - A poster: "Paint a poster of a lemon tree with the words SUMMER MARKET, SATURDAY 10 TO 4."
+   - A short clip: "Paint a four-second looping GIF of a paper lantern swinging in the rain."
+6. **Look at what it made and say what to change.** For example: "Make the fox bigger and the wall darker." Do this as often as you like.
+
+**If something goes wrong**
+
+- **The agent doesn't use the Skill:** close it and start it again in the same folder, or say "Use Daubwright" in your request.
+- **No browser found:** install Chrome, Chromium or Edge. If you have one already, tell your agent where it is.
+- **FFmpeg is missing:** install it, or ask for a GIF. Pictures and GIFs work without it.
+
+**Want more?**
+
+- [Tutorials](docs/tutorials/README.md): five small projects to follow step by step.
+- [Quick start](docs/quick-start.md): for people who want to write the paint code themselves, without an agent.
 
 ## How it works
 
@@ -120,13 +150,19 @@ More detail is in the [architecture notes](docs/architecture.md).
 
 The installed Skill has no packages to download and paints without a network. Only finger frames need a one-time download.
 
-## Where it falls short
+## Limits
 
-- Hands and small faces are simple.
-- An agent can still draw too neatly. Asking for "rougher, fewer outlines" helps.
-- Finger frames are tested on computer-made hands only, not yet on a real person's. They need good light and a one-time 17 MB hand-tracking download ([how](skills/daubwright/references/finger-frame.md)).
-- There is no sound, and it isn't made for photoreal, pixel-art or flat vector pictures.
-- So far it has been tested only on Linux, with Chrome and Claude agents.
+- **Small faces and hands are simple.**
+- **It can come out too neat.** Asking for "rougher, fewer outlines" helps.
+- **It takes time.** A picture takes several rounds of painting and fixing. A film takes much longer. Both use your agent's plan or credits.
+- **You won't get the same picture twice.** An agent paints the same request differently each time. Keep the program it gives you if you want to make that picture again.
+- **There is no sound.** Add it in a video editor.
+- **It isn't for photoreal, pixel-art or flat vector pictures.**
+- **Finger frames are tested on computer-made hands only**, not yet on a real person's. They need good light and a one-time 17 MB hand-tracking download ([how](skills/daubwright/references/finger-frame.md)).
+- **It is tested mainly on Linux.** On Windows there has been one small test, on one laptop: installing, starting a piece and saving a picture worked. It has not been tested on a Mac.
+- **Only Claude agents have been tested.** Others may work, but nobody has checked.
+
+The [test report](docs/project/TEST_REPORT.md) has the details.
 
 ## Repository layout
 
