@@ -25,7 +25,7 @@ function emptied(photo: OffscreenCanvas, person: OffscreenCanvas): OffscreenCanv
 }
 
 export async function movePhoto(createStage: (o: StageOptions) => Promise<Stage>, s: Sitting, o: MovingOptions = {}): Promise<Moving> {
-  const { seconds = 9, fps = 12, size = 1280, film = false, life = 1, blink = false, camera = "hand", detail = 0.85, loop = false, seed = "moving" } = o, k = Math.min(2.5, size / Math.max(s.width, s.height)), W = Math.round((s.width * k) / 2) * 2, H = Math.round((s.height * k) / 2) * 2, frames = Math.max(1, Math.round(seconds * fps)), u = Math.min(W, H) / 1000, notes: string[] = [];
+  const { seconds = 9, fps = 12, size = 1280, film = false, life = 1, blink = false, camera = "hand", detail = 0.85, loop = false, seed = "moving" } = o, k = Math.min(1.5, size / Math.max(s.width, s.height)), W = Math.round((s.width * k) / 2) * 2, H = Math.round((s.height * k) / 2) * 2, frames = Math.max(1, Math.round(seconds * fps)), u = Math.min(W, H) / 1000, notes: string[] = [];
   const photo = canvas(W, H); photo.drawImage(s.frames[0]!, 0, 0, W, H); const px = photo.getImageData(0, 0, W, H), seen = find({ people: createPeopleFinder(), any: () => createFinder() }, s.frames[0]!, s.width, s.height, s.marks, null);
   const cover = (c: OffscreenCanvas): Alpha => { const x = canvas(W, H); x.drawImage(c, 0, 0, W, H); const d = x.getImageData(0, 0, W, H).data, alpha = new Uint8Array(W * H); for (let i = 0; i < alpha.length; i++) alpha[i] = d[i * 4 + 3]!; return { width: W, height: H, alpha }; };
   if (!seen.faces.length) notes.push("no face was found, so only what stands out moves. If a face shows, mark it with --face");
