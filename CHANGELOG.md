@@ -4,6 +4,10 @@ Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic V
 
 ## Unreleased
 
+### Added
+
+- How to update the Skill, in the README and the agent tutorial.
+
 ## [0.2.4](https://github.com/sn3hhaa/daubwright/releases/tag/v0.2.4), 2026-12-30
 
 ### Added
