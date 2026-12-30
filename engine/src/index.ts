@@ -1,12 +1,5 @@
-import { attachMotion } from "./motion/attach.ts";
-import { createStageCore } from "./stage.ts";
-import type { Stage, StageOptions } from "./types.ts";
-
-export async function createStage(options: StageOptions): Promise<Stage> {
-  const core = createStageCore(options);
-  return Object.assign(core, attachMotion(core, options)) as unknown as Stage;
-}
-export const version = "0.2.3";
+export { createStage } from "./create.ts";
+export { version } from "./version.ts";
 export { DaubwrightError } from "./errors.ts";
 export { mix, tint, toLab } from "./colour.ts";
 export { clamp, lerp, makeRng, smoothstep } from "./math.ts";
@@ -27,4 +20,7 @@ export { paintCloud, paintLand, paintSky } from "./library/landscape.ts";
 export type { CloudKind, CloudOptions, LandOptions, Ridge, SkyOptions } from "./library/landscape.ts";
 export type { HouseOptions, TreeOptions } from "./library/objects.ts";
 export * from "./motion/index.ts";
+export { film } from "./film/film.ts";
+export { keys, type KeyAt } from "./film/keys.ts";
+export { soak } from "./film/soak.ts";
 export { openVideo, type ReadOptions } from "./video/read.ts";

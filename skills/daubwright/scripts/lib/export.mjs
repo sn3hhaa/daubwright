@@ -1,5 +1,6 @@
 // Turns rendered frames into files: GIF with the bundled gifenc, MP4 with the user's own FFmpeg, PDF with Node alone.
 import { spawn } from "node:child_process";
+import { writeFileSync } from "node:fs";
 import { deflateSync } from "node:zlib";
 import { readPng, resize } from "./png.mjs";
 import { GIFEncoder, applyPalette, quantize } from "../vendor/gifenc.esm.js";
@@ -21,7 +22,7 @@ export function toGif(frames, fps, width) {
   return Buffer.from(encoder.bytes());
 }
 
-/** Runs the FFmpeg the user has installed; none is shipped. @param {string[]} args @param {Iterable<Buffer>} [input] sent to its stdin */
+/** Runs the FFmpeg the user has installed; none is shipped. @param {string[]} args @param {Iterable<Buffer> | AsyncIterable<Buffer>} [input] sent to its stdin */
 export function ffmpeg(args, input = []) {
   return new Promise((resolve, reject) => {
     const p = spawn(process.env.FFMPEG_PATH || "ffmpeg", ["-y", "-loglevel", "error", ...args], { stdio: ["pipe", "ignore", "pipe"] });
@@ -31,15 +32,17 @@ export function ffmpeg(args, input = []) {
     p.on("error", (e) => reject(new Error(e.code === "ENOENT" ? "FFmpeg not found: install it from ffmpeg.org or your package manager, or set FFMPEG_PATH. PNG, JPG, WebP, GIF and PDF work without it." : e.message)));
     const closed = new Promise((r) => p.once("close", r));
     p.on("close", (code) => (code ? reject(new Error("ffmpeg failed: " + err.slice(-800))) : resolve()));
-    (async () => { for (const f of input) if (!p.stdin.write(f)) await Promise.race([new Promise((r) => p.stdin.once("drain", r)), closed]); p.stdin.end(); })();
+    (async () => { try { for await (const f of input) if (!p.stdin.write(f)) await Promise.race([new Promise((r) => p.stdin.once("drain", r)), closed]); p.stdin.end(); } catch (e) { p.kill(); reject(e); } })();
   });
 }
 
 const PLAYS_EVERYWHERE = ["-c:v", "libx264", "-crf", "16", "-preset", "slow", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-movflags", "+faststart"];
 const TO_VIDEO = "scale=out_color_matrix=bt709:out_range=tv,pad=ceil(iw/2)*2:ceil(ih/2)*2:color=0xffecd0,format=yuv420p";
 
-/** @param {Buffer[]} frames PNG files @param {number} fps @param {string} out @param {number} repeat */
-export const toMp4 = (frames, fps, out, repeat = 1) => ffmpeg(["-f", "image2pipe", "-framerate", String(fps), "-c:v", "png", "-i", "-", "-vf", TO_VIDEO, ...PLAYS_EVERYWHERE, out], Array.from({ length: repeat }, () => frames).flat());
+/** @param {Buffer[] | AsyncIterable<Buffer>} frames pictures, which may come one by one as they are made @param {number} fps @param {string} out @param {number} repeat for a list @param {"png" | "mjpeg"} kind */
+export const toMp4 = (frames, fps, out, repeat = 1, kind = "png") => ffmpeg(["-f", "image2pipe", "-framerate", String(fps), "-c:v", kind, "-i", "-", "-vf", TO_VIDEO, ...PLAYS_EVERYWHERE, out], repeat === 1 ? frames : Array.from({ length: repeat }, () => frames).flat());
+/** Puts MP4 files made by toMp4 end to end without encoding again. @param {string[]} files @param {string} list a text file it may write */
+export const appendVideos = (files, list, out) => { writeFileSync(list, files.map((f) => "file '" + f.replace(/\\/g, "/").replace(/'/g, "'\\''") + "'").join("\n")); return ffmpeg(["-f", "concat", "-safe", "0", "-i", list, "-c", "copy", "-movflags", "+faststart", out]); };
 
 /** How one shot gives way to the next, and FFmpeg's name for it. */
 export const JOINS = { fade: "fade", wipe: "wipeleft", slide: "slideleft", dissolve: "dissolve" };

@@ -1,5 +1,5 @@
 import { bad } from "./errors.ts";
-import { clamp, lerp } from "./math.ts";
+import { clamp, lerp, smoothstep } from "./math.ts";
 import type { Color, Hex } from "./types.ts";
 
 export type Triple = [number, number, number];
@@ -45,7 +45,8 @@ export const KIN = 6;
 export function family(color: Color, reach: number): Hex[] {
   return colorList(color).flatMap((hex) => {
     const [L, a, b] = toLab(hex), C = Math.hypot(a, b), H = Math.atan2(b, a), near = (to: number, by: number) => { const d = Math.atan2(Math.sin(to - H), Math.cos(to - H)); return H + Math.sign(d) * Math.min(Math.abs(d), by); };
-    const cool = near(4.4, 0.62 * reach), warm = near(1.1, 0.5 * reach), k = reach * Math.min(1, 0.35 + C * 7);
+    // A yellow or a cream turned that far would be green, so it only leans.
+    const cool = near(4.4, 0.62 * reach * (1 - 0.8 * smoothstep(0.7, 1.2, H) * (1 - smoothstep(2, 2.5, H)))), warm = near(1.1, 0.5 * reach), k = reach * Math.min(1, 0.35 + C * 7);
     const at = (l: number, c: number, h: number): Hex => labToHex([clamp(l), c * Math.cos(h), c * Math.sin(h)]);
     return [at(L * (1 - 0.3 * k), C * (1 - 0.25 * k), cool), at(L - 0.03 * k, C * (1 - 0.12 * k), cool), hex, at(lerp(L, 0.68, 0.3 * k), C * (1 - 0.68 * k), cool), at(L + 0.035 * k, C, warm), at(lerp(L, 0.95, 0.3 * k), C * (1 - 0.25 * k), warm)];
   });

@@ -286,13 +286,15 @@ export interface PageHook {
   readonly fps?: number; readonly frames?: number; readonly joins?: readonly number[];
   readonly canvas: HTMLCanvasElement;
   hold: boolean;
-  render?(frame: number): void;
+  render?(frame: number): void | Promise<void>;
   press?(action: string): void;
   release?(action: string): void;
   /** Hold or lift the pointer at a point of the stage, in design px. */
   point?(x: number, y: number, down: boolean): void;
   advance?(ticks: number): void;
   report?(): unknown;
+  /** A film made with film(): what it needs painted, by file name, and painting it. */
+  film?: { needs(frames: readonly number[] | null): Promise<{ file: string; name: string; after: boolean }[]>; paint(file: string): Promise<string>; keep(files: readonly string[]): void };
 }
 declare global { interface Window { __daubwright?: PageHook } }
 
@@ -301,6 +303,152 @@ declare global { interface Window { __daubwright?: PageHook } }
 // colour
 export function toLab(hex: string): Triple;
 export type Triple = [number, number, number];
+
+// film/film
+export function film<H = undefined, N extends string = string>(options: FilmOptions<H, N>): Promise<Film>;
+export interface FilmOptions<H, N extends string> {
+  readonly width: number;
+  readonly height: number;
+  readonly seconds: number;
+  /** Default 24. */ readonly fps?: number;
+  /** How often a second the story's `t` steps on: figures hold each pose while the camera glides. Default 12; `fps` for no steps. */ readonly poses?: number;
+  /** `hand` from engine/hand.js, or your own function of the stage. What it returns is given to every paint function. */ readonly hand?: (stage: Stage) => H;
+  /** Everything that is drawn. */ readonly cast: Readonly<Record<N, Drawing<H>>>;
+  /** Everything that happens: called for each frame, it puts drawings in the picture from back to front. It may depend on the time alone. */ readonly story: (tell: Tell<N>) => void;
+  /** What is seen at an exact second. Default: the frame as it is. */ readonly camera?: (now: number) => FilmView;
+  /** The camera never looks past the edges of this much of the scene, from (0, 0). */ readonly world?: {
+    readonly w: number;
+    readonly h: number;
+  };
+  /** The seconds at which the camera jumps. A pose never carries over a cut. */ readonly cuts?: readonly number[];
+  /** Behind everything. Default: the paper. */ readonly back?: Hex;
+  /** One sheet of paper over the whole film, so that its tooth keeps still while all else moves. 0 is none. Default 0.7. */ readonly grain?: number;
+  readonly paper?: Hex;
+  readonly seed?: Seed;
+  /** Start again at the end. */ readonly repeat?: boolean;
+}
+export interface Film {
+  readonly frames: number;
+  play(): void;
+  pause(): void;
+  seek(frame: number): Promise<void>;
+}
+export interface Drawing<H> {
+  /** Size of the sheet it is painted on, in px of the film at zoom 1. */ readonly w: number;
+  readonly h: number;
+  /** The point of the sheet that goes where the story puts it, and that it turns about: between the feet, a shoulder, a neck. Default [0, 0]. */ readonly anchor?: TypesXY;
+  /** For `along`: how much of the sheet, to the right of the anchor, is stretched over the line. The rest runs on beyond its end. Default: all but as much as lies left of the anchor. */ readonly reach?: number;
+  /** Paints it, on a sheet of its own that is clear where nothing is painted. `h` is what `hand` made, `params` what the story gave. */
+  paint(surface: Surface, h: H, params: any): void;
+  /** Paint px for each px of the film. Default: what its largest use needs, up to 2. */ readonly detail?: number;
+}
+export interface FilmView {
+  readonly x?: number;
+  readonly y?: number;
+  readonly zoom?: number;
+}
+
+// film/keys
+/** The value at a moment between keys: `keys(t, [[0, 100], [1.2, 400], [1.5, 380, "out"]])`. Before the first key and after the last it stays. Lists blend number by number. */
+export function keys<V extends number | readonly number[]>(t: number, list: readonly KeyAt<V>[]): Widen<V>;
+/** Seconds, value, and how it gets there from the key before: smoothly unless named otherwise. "hold" keeps the old value until then. */
+export type KeyAt<V extends number | readonly number[]> = readonly [seconds: number, value: V, how?: Ease | Exclude<keyof typeof ease, "steps"> | "hold"];
+type Widen<V> = V extends number ? number : readonly number[];
+
+// film/show
+export interface Tell<N extends string> {
+  /** Seconds, stepped to `poses` a second: use it for what is drawn. */ readonly t: number;
+  /** The exact seconds: for the camera and for what glides. */ readonly now: number;
+  readonly frame: number;
+  /** Put a drawing in the picture, over what is there already. `params` are handed to its paint function; each new set of them is another painting. */
+  put(name: N, at?: PutAt, params?: Params): void;
+  /** Everything put inside moves, turns and grows with it. Groups in groups are joints. */
+  group(at: GroupAt, fill: () => void): void;
+  /** Where a point of the group being filled lies in the scene: a hand, a mouth, to put something else there. */
+  where(point: TypesXY): [number, number];
+  /** The long shadows of everything that casts, wherever it is put, laid here. */
+  shadows(options?: ShadowOptions): void;
+  /** Darkness over all that is there already, with soft holes round the lights. */
+  dark(options?: DarkOptions): void;
+}
+export interface PutAt extends At {
+  /** Lay it along a line, as an arm, a neck, a tail or a rope: a shape, or points to pass through. Paint it straight, from its anchor to the right. */ along?: Shape | readonly Point[];
+  /** With `along`: repeat the drawing instead of stretching it. */ repeat?: boolean;
+  /** Bend it: where each point of the drawing goes, in the drawing's own px. `skin(rig, solve(rig, pose), { bones })` bends it by joints. */ bend?: (p: TypesXY) => readonly [number, number];
+  /** Turn into another drawing of the same size as colour soaks through: `at` runs from 0 to 1. */ soak?: SoakOptions & {
+    readonly at: number; /** The other drawing. Default: the same one. */
+    readonly name?: string;
+    readonly params?: Params;
+  };
+}
+export type Params = Readonly<Record<string, unknown>>;
+export interface GroupAt extends At {
+  /** Share of the camera's movement: below 1 far away, 0 fixed to the screen, above 1 nearer than the scene. For a group that is in no other. */ parallax?: number;
+  /** Bend everything in the group as one picture, in the group's own space. */ bend?: (p: TypesXY) => readonly [number, number];
+  /** With `bend`: the part of the group's space it fills, [x, y, w, h]. Default: the frame. */ box?: readonly [number, number, number, number];
+}
+export interface ShadowOptions {
+  lean?: number;
+  fall?: number;
+  color?: Hex;
+  opacity?: number; /** Blur of its edge in px. */
+  soft?: number; /** A drawing to fill it with instead of the colour, repeated. */
+  paint?: string;
+}
+export interface DarkOptions {
+  color?: Hex;
+  opacity?: number; /** Where something gives light: x, y, radius, and 0 to 1 how far it clears the dark. */
+  lights?: readonly (readonly [x: number, y: number, r: number, strength?: number])[];
+}
+export interface At {
+  /** Where its anchor goes, in the space of the group it is in. */ x?: number;
+  y?: number;
+  /** Radians, clockwise. */ rotation?: number;
+  /** One number, or [across, down]; -1 flips. */ scale?: number | readonly [number, number];
+  opacity?: number;
+  /** Brighten what is behind instead of covering it: a beam, a glow, dust in light. */ light?: boolean;
+  blend?: Blend;
+  /** Seen only inside these shapes, given in the space it is put in. */ clip?: Shapes;
+  /** Throws a long shadow where `shadows()` is called, from the ground at its own y, or at the y given here. */ casts?: boolean | number;
+}
+export type Blend = "multiply" | "screen" | "overlay" | "soft-light";
+
+// film/soak
+/**
+ * Painted sheet `a` turns into `b` as if the new colour soaked through wet paint: a thin stain runs ahead, a ragged front follows
+ * the brush, and behind it the paint is wet, then dry. Both are painted once, in the same box, and their strokes never move.
+ * In a film use `put(name, { soak })`.
+ */
+export function soak(stage: Studio, { w, h, a, b, ...o }: SoakOptions & {
+  w: number;
+  h: number;
+  a: (surface: Surface) => void;
+  b: (surface: Surface) => void;
+}): Soak;
+type Studio = {
+  readonly scale: number;
+  layer(options: {
+    w: number;
+    h: number;
+    seed?: Seed;
+  }): Layer;
+};
+export interface SoakOptions {
+  /** Where the colour comes in: a point it spreads from through the painted thing, round corners and along limbs; an angle in radians it runs across at; or a line it runs along. Default: from the left. */
+  readonly from?: TypesXY | number | Shape;
+  /** Width of the strokes that make its edge, [low, high] in px. Default: by the size of the sheet. */
+  readonly brush?: readonly [number, number];
+  /** How far behind the front it is still wet, in px. */
+  readonly wet?: number;
+  /** How ragged the front is: 0 even, 1 as a loaded brush leaves it. Default 1. */
+  readonly ragged?: number;
+  readonly seed?: Seed;
+}
+export interface Soak {
+  /** Put it on a plane with `plane.sprite(soak.layer, at)`. */ readonly layer: Layer;
+  /** 0 shows the first sheet, 1 the second; between them the front has got that share of the way. */ show(share: number): void;
+  /** The same as pixels, to bend with `warp` before showing. The buffer is used again by the next call. */ pixels(share: number): Pixels;
+}
 
 // animals
 export function animal({ x, y, length, pose, build, facing }: AnimalOptions): Animal;
@@ -931,6 +1079,9 @@ export function bounds(shapes: Shape | readonly Shape[]): {
 export function inside(shape: Shape, x: number, y: number): boolean;
 export function resample(shape: Shape, step: number): Shape;
 
+// types
+export type TypesXY = readonly [number, number];
+
 // video/read
 export function openVideo(file: Blob, options?: ReadOptions): Promise<VideoSource>;
 export interface ReadOptions {
@@ -958,7 +1109,7 @@ export interface VideoSource {
  * A horse or a capybara, painted and jointed, for `stage.actor`. Its side view walks, trots and gallops; its front view
  * gallops at the viewer. Make it larger with the actor's scale as it comes near, and paint it at the largest size needed.
  */
-export function beast(stage: Studio, options: BeastOptions): Beast;
+export function beast(stage: BeastStudio, options: BeastOptions): Beast;
 export interface Beast {
   readonly sheet: PoseSheet;
   readonly clips: Readonly<Record<string, Clip>>;
@@ -993,7 +1144,7 @@ export interface BeastOptions {
   };
   readonly seed?: Seed;
 }
-type Studio = {
+type BeastStudio = {
   readonly scale: number;
   layer(options: {
     w: number;
@@ -1734,7 +1885,7 @@ export interface Timeline<T extends Record<string, readonly Key[]>> {
   readonly seconds: number;
   /** Every track at a moment. Depends on nothing else. */
   at(seconds: number): {
-    [K in keyof T]: Widen<T[K][number][1]>;
+    [K in keyof T]: TimelineWiden<T[K][number][1]>;
   };
   /** Marks passed after `from`, up to and including `to`, in order. In a loop, `to` below `from` means the end was crossed. */
   marks(from: number, to: number): string[];
@@ -1748,7 +1899,7 @@ export interface TimelineOptions<T extends Record<string, readonly Key[]>> {
   marks?: Readonly<Record<string, number>>;
 }
 export type Value = number | readonly number[] | string | boolean;
-type Widen<V> = V extends number ? number : V extends readonly number[] ? readonly number[] : V extends boolean ? boolean : V extends string ? V : never;
+type TimelineWiden<V> = V extends number ? number : V extends readonly number[] ? readonly number[] : V extends boolean ? boolean : V extends string ? V : never;
 
 // warp
 /**

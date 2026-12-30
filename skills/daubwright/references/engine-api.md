@@ -10,7 +10,7 @@ Signatures are in [../assets/engine/engine-api.d.ts](../assets/engine/engine-api
 | `hand.js` | works; made of the engine's own marks |
 | `space.js`: walkable 3D places with painted ground, cards, mist, figures, weather, lamps, isometric rooms, camera, film | works; see [space.md](space.md) |
 | the motion calls listed under "More motion calls" below | work |
-| a painted flipbook from the person's video; finger-frame video | **not implemented**; guidance only, in [stories.md](stories.md) |
+| a painted flipbook from the person's video; a finger-frame video | `flipbook.mjs`: [flipbook.md](flipbook.md); [finger-frame.md](finger-frame.md) |
 | sound, multiplayer, level editor, imported 3D models | outside this version |
 
 ## Behaviour
@@ -65,7 +65,9 @@ Exported from `index.js`; signatures are in `engine-api.d.ts`.
 
 | need | call |
 |---|---|
-| keyframes | `timeline({ seconds, tracks: { x: [[0, 10], [1, 40, ease.out]] }, loop, marks })`, then `.at(seconds)`; `ease` |
+| a film, a story with characters | `film({ cast, story, camera })`, `keys(t, [[second, value, how]])`: [stories.md](stories.md) |
+| colour that soaks through a subject | `soak(stage, { w, h, a, b, from })`, then `.show(0 to 1)`: [thick-paint.md](thick-paint.md) |
+| keyframes in a loop | `timeline({ seconds, tracks: { x: [[0, 10], [1, 40, ease.out]] }, loop, marks })`, then `.at(seconds)`; `ease` |
 | motion that closes | `wave`, `wander(seed)`, `travel`, `repeats`, `through` |
 | scrolling ground | `strip(stage, { length, height, overlap }, paint)`: a layer whose ends join |
 | jointed characters | `puppet(stage, { rig, box, anchor, parts, poses, ink, boil, seed })` gives the `sheet` for `stage.actor`; rigs `personRig`, `quadrupedRig`, `birdRig`; `cycle`, `stepPose` |

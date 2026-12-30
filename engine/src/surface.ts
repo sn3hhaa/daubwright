@@ -25,18 +25,18 @@ const KNOWN = {
   dabs: ["size", "squash", "angle", "tooth"],
   oil: ["width", "length", "flow", "cover", "ridge", "load", "dry", "jitter", "vary", "edge", "light", "under", "phase", "travel", "turns"],
 } as const;
-type Kind = keyof typeof KNOWN;
+export type Kind = keyof typeof KNOWN;
 /** Options measured in design px, with defaults for a short side of 1000. */
-const SIZES: Record<Kind, Record<string, number>> = {
+export const SIZES: Record<Kind, Record<string, number>> = {
   wash: { wobble: 2.2, soft: 0 }, stroke: { width: 6, wobble: 1.2 }, contour: { width: 7.4 / 1.4, wobble: 2.4, slip: 2.2, overshoot: 22 }, hatch: { width: 5, overshoot: 4 }, dabs: {}, scumble: {}, oil: { travel: 70, edge: 4 },
 };
 /** Sizes that may be a number or a [low, high] pair, in design px for a short side of 1000. */
-const SPANS: Partial<Record<Kind, readonly [number, number]>> = { dabs: [10, 20], scumble: [150, 420] };
+export const SPANS: Partial<Record<Kind, readonly [number, number]>> = { dabs: [10, 20], scumble: [150, 420] };
 /** The same for oil, which has two. */
-const OIL = { width: [11, 21], length: [56, 140] } as const;
+export const OIL = { width: [11, 21], length: [56, 140] } as const;
 const listOf = (shapes: Shapes): readonly Shape[] => (Array.isArray(shapes) ? shapes : [shapes]) as readonly Shape[];
 
-function checkShapes(kind: string, shapes: Shapes): readonly Shape[] {
+export function checkShapes(kind: string, shapes: Shapes): readonly Shape[] {
   const list = listOf(shapes);
   if (!list.length) bad(kind + ": no shape given");
   for (const s of list) {
@@ -45,7 +45,7 @@ function checkShapes(kind: string, shapes: Shapes): readonly Shape[] {
   }
   return list;
 }
-function checkOptions(kind: Kind, o: MarkOptions): void {
+export function checkOptions(kind: Kind, o: MarkOptions): void {
   if (!o || typeof o !== "object") bad(kind + ": options are required");
   const known: readonly string[] = [...COMMON, ...KNOWN[kind]];
   for (const [k, v] of Object.entries(o)) {
@@ -238,7 +238,8 @@ export class PaintSurface implements Surface {
 }
 
 /** A surface seen through a move, turn, scale or flip, and optionally a cut-out: for placing objects and panels made of many marks. */
-class View implements Surface {
+/** A surface seen moved, turned or scaled. */
+export class View implements Surface {
   private readonly onto: Surface;
   private readonly at: PlaceOptions;
   private readonly k: number;

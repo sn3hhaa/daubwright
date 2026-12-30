@@ -54,9 +54,11 @@ function drawBook(ctx, book, position) {
     ctx.fillStyle = s % 2 ? "#efe4cf" : "#dccfb8", ctx.fillRect(at2.x + d * 0.4, at2.y + d, at2.w + d * 0.6, at2.h);
   }
   let under = leaf(t > 0 ? i + 1 : i), top = t > 0 ? leaf(i) : null;
-  under ? ctx.drawImage(under, at2.x, at2.y, at2.w, at2.h) : (ctx.fillStyle = "#fff6e6", ctx.fillRect(at2.x, at2.y, at2.w, at2.h)), t > 0 && t < 1 && turn(ctx, top, at2, t);
-  let strip = at2.w * 0.035;
-  ctx.fillStyle = "#0d4b8c", ctx.fillRect(at2.x - strip * 0.55, at2.y - 1, strip, at2.h + left + 2), ctx.fillStyle = "rgba(255,255,255,.16)", ctx.fillRect(at2.x - strip * 0.35, at2.y - 1, strip * 0.18, at2.h + left + 2), ctx.restore();
+  under ? ctx.drawImage(under, at2.x, at2.y, at2.w, at2.h) : (ctx.fillStyle = "#fff6e6", ctx.fillRect(at2.x, at2.y, at2.w, at2.h));
+  let strip = at2.w * 0.035, passed = t > 0.5, tape = () => {
+    ctx.fillStyle = book.tape ?? "#7a3b2e", ctx.fillRect(at2.x - strip * 0.55, at2.y - 1, strip, at2.h + left + 2), ctx.fillStyle = "rgba(255,255,255,.16)", ctx.fillRect(at2.x - strip * 0.35, at2.y - 1, strip * 0.18, at2.h + left + 2);
+  };
+  passed && tape(), t > 0 && t < 1 && turn(ctx, top, at2, t), passed || tape(), ctx.restore();
 }
 var STRIPS = 44;
 function turn(ctx, picture, at2, t) {

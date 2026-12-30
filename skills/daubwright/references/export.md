@@ -20,6 +20,7 @@ node "$S/scripts/serve.mjs" piece                                         # try 
 | JPG or WebP under a size | `--out piece.jpg --max-kb 200`. The best quality that fits, then a smaller picture if it must. 1 KB is 1000 bytes |
 | PDF | `capture.mjs page1 page2 page3 --out book.pdf --title "Name" --alt "page 1" --alt "page 2"`. One picture to a page, no loss. Text in it cannot be selected |
 | a game as video | `--play "right:90,use:5" --fps 30 --out play.mp4` |
+| a film made with `film()` | `--rough` flat, in seconds; `--sheet-every 0.25` the whole of it as pages of 24 frames; `--part 3,5` a stretch of it; `--jobs 2` fewer browsers at once if memory is short; `--scale 0.5` a draft. Its paint is kept in the study's `paint/` folder and used again until a drawing changes |
 | a check of every cut | `capture.mjs film --joins joins.png`: a quarter second apart, a row for each cut |
 | several shots in one film | `film.mjs shot1 shot2 shot3 --join cut,fade:0.5 --out film.mp4`. Same size and frame rate for all |
 | comic pages | `capture.mjs book --out page.png --out book.pdf --page-mm 170 --title "Name"`: numbered PNGs and one PDF, lossless; `--scale 2` for print |

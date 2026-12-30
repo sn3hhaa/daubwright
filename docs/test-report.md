@@ -31,9 +31,11 @@ Machine: Ubuntu 24.04, x86-64, 2 processors, no graphics card. Chrome, FFmpeg 6.
 
 These were run on 2026-12-29 with version 0.2.0; the files that installing depends on have not changed since.
 
-## Windows, a first small test
+## Windows, two small tests
 
-2026-12-29, one Windows laptop with Node.js 26. Installing the Skill, starting a new piece and saving a picture all worked. Nothing else was tried there: no GIF, MP4, game, 3D piece or automated tests.
+2026-12-29, one Windows laptop with Node.js 26. Installing the Skill, starting a new piece and saving a picture all worked. Nothing else was tried in that test: no GIF, MP4, game, 3D piece or automated tests.
+
+2026-12-30, one Windows 11 PC with Node.js 26.13. The commands in tutorials 1 to 4 were run in Git Bash and worked, except `serve.mjs`, which was not run. In PowerShell, only setting `$S` and running `look.mjs --help` with it was tried.
 
 ## Documents
 
@@ -51,7 +53,9 @@ What the third round found wrong, and what was done: grey-olive stains on pale p
 
 After that round the outline was changed again: it is now a darker shade of the thing's own colour unless a program gives one. This was checked on a brown bear, the brown hedgehog, a pale figure and a black cat and a white figure at night. No fresh agent has worked with it yet, nor with the rule to make what was asked and nothing extra.
 
-The film guidance and the film starter are new in 0.2.1. The starter's cut was checked with `--joins`; no fresh agent has made a film with them yet.
+The film guidance and the film starter are new in 0.2.1. The starter's cut was checked with `--joins`; no fresh agent had made a film with them then.
+
+**0.2.4, a film by a fresh agent.** One agent with a clean copy of the Skill got "Make me a 20 second film about a heron and a snail who both want to cross the same puddle". It used `film()` and wrote no player, and was done in about 15 minutes: 20 seconds at 1920 x 1080, six shots, each cut checked with `--joins`. Weak: both animals turn round too suddenly, one cut is carried by a look alone, and the heron walks stiffly. It judged the film from still frames.
 
 ## Known weak spots
 

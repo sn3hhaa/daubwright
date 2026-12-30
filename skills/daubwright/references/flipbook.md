@@ -52,4 +52,4 @@ Print at 100%, keep the sheets in order, cut the whole pile along the lines, sta
 
 If the browser cannot read a film (often HEVC from a phone, AVI or MKV), the script converts it with the person's FFmpeg; the page explains what to do instead.
 
-For your own scenes, `assets/engine/repaint.js` paints one frame into a layer, inside a mask if you give one, and `assets/engine/flipbook.js` has the turning book and the print sheets for any pictures.
+For your own scenes, `assets/engine/repaint.js` paints one frame into a layer, inside a mask if you give one, and `assets/engine/flipbook.js` has the turning book and the print sheets for any pictures; `tape` in `createFlipbook` and `drawBook` is the colour of its binding.
