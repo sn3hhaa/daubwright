@@ -30,7 +30,7 @@ const HELP = `photo-clip: one photo, painted: as a still, as a clip that gently 
   --loop           end where it began
   --fps <n>        default 12
   --size <px>      longer side. Default 1280
-  --detail <n>     with --realistic: 0 loose to 1 fine. Default 0.85
+  --detail <n>     eyes, mouth and glasses: 0 loose to 1 fine. Default 0.85
   --face <x,y,size>  a face it missed: the middle, and the height, as shares of the photo
   --frame <n>      which frame a .png shows. Default: the middle; the last with --reveal
   --sheet <file>   eight moments in one PNG, to judge before saving the clip

@@ -8,7 +8,7 @@ Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic V
 
 ### Added
 
-- `photo-clip.mjs` paints a photo in gouache, pastel, pencil, coloured pencil, watercolour or a mix, on light or dark paper, besides oil (`--look`, `--paper`), and makes finished pictures (`--still`). The photo becomes a Daubwright picture: plain areas, washes, loose strokes, simply drawn eyes, mouth and glasses. `--realistic` stays close to the photo.
+- `photo-clip.mjs` paints a photo in gouache, pastel, pencil, coloured pencil, watercolour or a mix, on light or dark paper, besides oil (`--look`, `--paper`), and makes finished pictures (`--still`). The photo becomes a Daubwright picture: plain areas, washes, loose strokes, finer strokes only on eyes, mouth and glasses. `--realistic` stays close to the photo.
 - Guide to drawing on a photo that stays real. Whatever else is made from a photo is painted, unless the person asks to keep it real.
 - `photo-clip.mjs --reveal`: the real photo turns into its painting, stroke by stroke, faces first. Lines traced from the photo (`--outline`), chalk dust, accent strokes and a closing glow, each only when asked for.
 - `film()`: a whole film from a cast of drawings and a story that says what is where at each moment. Each drawing is painted once and kept until it changes. Joints, bending, long shadows, darkness and lamps, near and far, camera, cuts and paper grain are part of it. `keys()` gives values between moments.
