@@ -65,19 +65,19 @@ piece and the program behind it, so you can change one leaf and keep everything 
 A Skill is a folder of instructions and tools that your AI agent reads. You add it once, then ask for pictures in plain words.
 
 1. **Check what you need.**
-   - An AI agent on your computer that can run commands and look at pictures. [Claude Code](https://claude.com/claude-code) is one example.
+   - Your AI agent (one that can run commands and look at pictures).
    - [Node.js](https://nodejs.org) 22 or newer.
-   - Chrome, Chromium or Edge.
-   - [FFmpeg](https://ffmpeg.org), only if you want MP4 videos.
+   - Chrome, Edge or Chromium: the Skill paints inside it, out of sight. Most computers already have one.
+   - [FFmpeg](https://ffmpeg.org), only for MP4 videos.
 2. **Make a new folder** and open a terminal in it.
-3. **Add the Skill.** Run:
+3. **Add the Skill.** It asks which agent you use; pick yours.
 
    ```bash
    npx skills add sn3hhaa/daubwright
    ```
 
-   It asks which agent you use. Pick yours. If you are asked to install a package called `skills`, say yes. It is the installer.
-4. **Start your agent in the same folder.** For example, type `claude` for Claude Code.
+   If it asks to install a package called `skills`, say yes. That is the installer.
+4. **Start your agent in the same folder.**
 5. **Ask for what you want, in your own words.** For example:
    - A picture: "Paint a fox asleep on a red armchair, late afternoon light."
    - A poster: "Paint a poster of a lemon tree with the words SUMMER MARKET, SATURDAY 10 TO 4."
@@ -141,7 +141,7 @@ More detail is in [How the engine works](docs/how-the-engine-works.md).
 | Rendering | Headless Chrome, Chromium or Edge, driven by Node.js |
 | GIF and MP4 | gifenc (included), FFmpeg (yours) |
 | Tests | Node's test runner, Playwright |
-| Built with | Claude agents in [Capy](https://capy.ai) |
+| Built with | AI agents in [Capy](https://capy.ai) |
 
 The installed Skill has no packages to download and paints without a network. Only finger frames need a one-time download.
 
