@@ -11,6 +11,11 @@ npx skills add sn3hhaa/daubwright
 
 Choose your agent when asked, then start it in this folder. The [README](../../README.md#how-to-use-it) has the same steps in more detail. The agent must be able to run commands, and Chrome, Chromium or Edge must be on the machine. It should also be able to view images: looking at its own picture is most of the method.
 
+## Update it
+
+- In the folder where you installed it, run `npx skills update daubwright`, then start a new chat.
+- If you use the ZIP, download [daubwright.zip](https://github.com/sn3hhaa/daubwright/releases/latest/download/daubwright.zip) again and replace the old one.
+
 ## Before you ask
 
 - Start a new chat after adding the Skill. An old one may not see it.
