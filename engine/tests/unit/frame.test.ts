@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { apply, cameraMove, chain, spread, thumb, undo } from "../../src/frame/camera.ts";
+import { toLab } from "../../src/colour.ts";
 import { bloomTimes, findOpening, followEach, followHands, handSize, handsToDraw } from "../../src/frame/geometry.ts";
 import { cutHands, shapeHands } from "../../src/frame/matte.ts";
 import { mixSkin } from "../../src/frame/painted-hands.ts";
@@ -96,6 +97,15 @@ test("a painted hand never blinks and always faces the same way", () => {
 test("painted skin stays warm and keeps light and dark people apart", () => {
   const [a] = frame() as [Hand, Hand], of = (c: [number, number, number]) => { const data = new Uint8ClampedArray(W * H * 4); for (let i = 0; i < W * H; i++) data.set([...c, 255], i * 4); const n = parseInt(mixSkin([{ picture: { width: W, height: H, data }, hand: a }]).body[0]!.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255] as const; };
   const pale = of([226, 190, 170]), deep = of([84, 56, 42]); for (const [r, , b] of [pale, deep, of([120, 130, 160])]) assert.ok(r > b + 20, r + "," + b); assert.ok(pale[0] + pale[1] > deep[0] + deep[1] + 100);
+});
+
+test("a painted hand's outline is a darker shade of its own colour, on every skin", () => {
+  const a = half(230, 110, 1), hue = (c: string) => { const [, x, y] = toLab(c); return (Math.atan2(y, x) * 180) / Math.PI; };
+  for (const c of [[245, 215, 198], [226, 190, 170], [198, 146, 110], [150, 102, 74], [110, 72, 52], [84, 56, 42], [48, 32, 26], [120, 130, 160]]) {
+    const data = new Uint8ClampedArray(W * H * 4); for (let i = 0; i < W * H; i++) data.set([...c, 255], i * 4);
+    const { body, line, sleeveLine } = mixSkin([{ picture: { width: W, height: H, data }, hand: a }]), skin = body[0]!, turn = Math.abs(hue(line) - hue(skin)), [r, , b] = [1, 3, 5].map((i) => parseInt(line.slice(i, i + 2), 16)) as [number, number, number];
+    assert.ok(toLab(line)[0] < toLab(skin)[0] - 0.14, skin + " " + line); assert.ok(Math.min(turn, 360 - turn) < 25, skin + " turned to " + line); assert.ok(r > b + 15, line + " is not warm"); assert.equal(sleeveLine, line);
+  }
 });
 
 test("a skyline is found over hills, and not where there is none", () => {
