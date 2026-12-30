@@ -4,19 +4,14 @@ You need Node.js 22 or newer, Chrome, Chromium or Edge, and FFmpeg. From the top
 
 ```sh
 node skills/daubwright/scripts/new-study.mjs ../paws --kind film
-cp gallery/films/paws/*.js gallery/films/paws/*.html ../paws/
-node gallery/films/paws/paint.mjs ../paws
-node gallery/films/paws/run.mjs ../paws film.html ../paws/film.mp4 --frames 720
+cp gallery/films/paws/*.js gallery/films/paws/index.html ../paws/
+node skills/daubwright/scripts/capture.mjs ../paws --out ../paws/film.mp4 --timeout 1800
 ```
 
-The first two lines make a folder with the engine and the film's files. `paint.mjs` paints the film's 232 drawings and keeps them in `paint/`. `run.mjs` puts them together into the film.
-
-To see the story quickly without the paint, use `rough.html` instead of `film.html` and skip `paint.mjs`.
+To see the story quickly without the paint, add `--rough`.
 
 | file | |
 |---|---|
-| `story.js` | what is where in every frame |
+| `story.js` | what is where at each moment, and the camera |
 | `art.js` | every drawing |
-| `paint.js`, `paint.html`, `paint.mjs` | painting the drawings |
-| `view.js`, `film.html`, `run.mjs` | putting the film together |
-| `flat.js`, `rough.html` | the quick version, in flat colour |
+| `main.js`, `index.html` | putting the film together |
