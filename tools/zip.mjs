@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Builds daubwright.zip: the skill folder alone, with daubwright/ at the top. The same files always give the same bytes.
+// Builds daubwright.zip: the skill folder alone, with daubwright/ at the top. Leaves out hand-tracking.js, which each person fetches. The same files always give the same bytes.
 //   node tools/zip.mjs [out.zip]      default: out/daubwright.zip
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -8,7 +8,7 @@ import { crc32, deflateRawSync } from "node:zlib";
 import { validate } from "../tests/validate-skill.mjs";
 
 const SKILL = path.join(path.dirname(path.dirname(fileURLToPath(import.meta.url))), "skills/daubwright"), out = path.resolve(process.argv[2] ?? "out/daubwright.zip"), LIMIT = 30e6;
-const walk = (dir) => readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1)).flatMap((d) => (d.name === ".DS_Store" ? [] : d.isDirectory() ? walk(path.join(dir, d.name)) : [path.join(dir, d.name)]));
+const walk = (dir) => readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1)).flatMap((d) => ([".DS_Store", "hand-tracking.js"].includes(d.name) ? [] : d.isDirectory() ? walk(path.join(dir, d.name)) : [path.join(dir, d.name)]));
 const files = walk(SKILL).map((f) => ({ name: "daubwright/" + path.relative(SKILL, f).split(path.sep).join("/"), data: readFileSync(f) })), size = files.reduce((n, f) => n + f.data.length, 0);
 
 const head = readFileSync(path.join(SKILL, "SKILL.md"), "utf8").split(/^---$/m)[1] ?? "", field = (k) => head.match(new RegExp("^" + k + ": *(.*)$", "m"))?.[1] ?? "";
