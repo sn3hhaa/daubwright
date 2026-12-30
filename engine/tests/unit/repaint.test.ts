@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { flipAt } from "../../src/flipbook/book.ts";
+import { shown } from "../../src/flipbook/export.ts";
 import { planLeaf } from "../../src/flipbook/leaf.ts";
 import { layOut, printSheets } from "../../src/flipbook/print.ts";
 import { figure } from "../../src/repaint/figure.ts";
@@ -68,4 +69,10 @@ test("a figure is told from its ground, with a finder's mask and without", () =>
   const w = 180, h = 150, f = picture(w, h, (x, y) => (Math.hypot(x - 95, y - 75) < 30 ? [240, 235, 215] : [90 + (x % 7), 120 + (y % 5), 40])), p = look(f, w, h, null).picture, use = new Float32Array(w * h).fill(1), pots = mixColours(p, use, 12, null);
   const seen = Float32Array.from({ length: w * h }, (_, i) => (Math.hypot((i % w) - 95, Math.floor(i / w) - 75) < 28 ? 0.9 : 0.05));
   for (const told of [seen, null]) { const m = figure(p, use, pots, 12, null, told, null, []); let miss = 0; for (let i = 0; i < m.length; i++) if (m[i]! > 0.5 !== Math.hypot((i % w) - 95, Math.floor(i / w) - 75) < 30) miss++; assert.ok(miss < 260, "wrong pixels: " + miss); }
+});
+
+test("a moving flipbook ends on its last picture, and on the last page only when it has words", () => {
+  const leaves = ["cover", "one", "two", "last"] as unknown as OffscreenCanvas[], times = [0, 1, 1.5, 2];
+  assert.deepEqual(shown({ leaves, times, ending: "" }), { leaves: leaves.slice(0, 3), times: [0, 1, 1.5], ending: "" });
+  assert.deepEqual(shown({ leaves, times, ending: "Bye" }), { leaves, times, ending: "Bye" }); assert.equal(leaves.length, 4);
 });

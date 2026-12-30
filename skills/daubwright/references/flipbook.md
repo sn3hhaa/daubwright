@@ -18,7 +18,7 @@ node "$S/scripts/flipbook.mjs" phone.mp4 --film phone-painted.mp4 --drawings 12
 
 It shows 12 paintings a second (8 is quicker to make, and choppier). Paint `--seconds 2` first and look.
 
-Follow *Make what was asked* in [SKILL.md](../SKILL.md): the whole of what happens in their film, in its order, with no title, story or effect of your own. The cover shows a picture from the film and no words unless you pass `--title`; the last page is bare unless you pass `--ending`.
+Follow *Make what was asked* in [SKILL.md](../SKILL.md): the whole of what happens in their film, in its order, with no title, story or effect of your own. The cover shows a picture from the film and no words unless you pass `--title`; the last page is bare unless you pass `--ending`. That bare page is only for the printed book: the MP4 and GIF end by holding the last picture for about a second.
 
 ## Do it well
 

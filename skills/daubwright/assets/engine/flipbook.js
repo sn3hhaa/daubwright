@@ -840,11 +840,11 @@ async function toGif({ width, height, frames, draw, onProgress, signal }, hold) 
     let d = await read2(Math.floor(s * frames / shots)), step = Math.max(1, Math.floor(d.length / 4 / 3e4));
     for (let i = 0; i < d.length; i += 4 * step) sample2.push(d[i], d[i + 1], d[i + 2], 255);
   }
-  let palette = H(Uint8Array.from(sample2), 255), SAME = palette.length, encoder = ct(), shown = null;
+  let palette = H(Uint8Array.from(sample2), 255), SAME = palette.length, encoder = ct(), shown2 = null;
   for (let i = 0; i < frames; i++) {
     signal?.throwIfAborted();
-    let now = nt(await read2(i), palette), was = shown, put = was ? now.map((v, k) => v === was[k] ? SAME : v) : now;
-    encoder.writeFrame(put, width, height, { palette: i ? void 0 : [...palette, [0, 0, 0]], transparent: i > 0, transparentIndex: SAME, dispose: 1, delay: hold(i) * 10, repeat: 0 }), shown = now, onProgress?.((i + 1) / frames), await new Promise((r) => setTimeout(r));
+    let now = nt(await read2(i), palette), was = shown2, put = was ? now.map((v, k) => v === was[k] ? SAME : v) : now;
+    encoder.writeFrame(put, width, height, { palette: i ? void 0 : [...palette, [0, 0, 0]], transparent: i > 0, transparentIndex: SAME, dispose: 1, delay: hold(i) * 10, repeat: 0 }), shown2 = now, onProgress?.((i + 1) / frames), await new Promise((r) => setTimeout(r));
   }
   return encoder.finish(), new Blob([encoder.bytes()], { type: "image/gif" });
 }
@@ -1917,12 +1917,12 @@ function createRepainter(stage, options) {
     let c = cover(frame.width, frame.height, w / h);
     for (let [n2, f] of faces.entries()) {
       if (!f.points) continue;
-      let q2 = f.points.map(([x, y]) => [(x * frame.width - c.x) / c.w * w, (y * frame.height - c.y) / c.h * h]), S2 = f.size * frame.height / c.h * h, some = (ids) => ids.map((i2) => q2[i2]), big = (pts) => pts.map(([x, y]) => [x * k, y * k]), seen = (pts) => !skin || pts.reduce((s, [x, y]) => s + (x < 0 || y < 0 || x >= w || y >= h ? 0 : skin[at2(x, y)]), 0) / pts.length > 0.6, large = smoothstep(90, 330, S2 * k / du), wide = Math.max(3 * du, S2 * k * lerp(0.013, 75e-4, large)), gap = (a, b) => Math.hypot(q2[a][0] - q2[b][0], q2[a][1] - q2[b][1]), thick = [], thin = [], small = S2 * k / du < SMALL, shown = ([x, y]) => x >= 0 && y >= 0 && x < w && y < h && (!skin || skin[at2(x, y)] > 0.5), draw = (to, ids) => {
-        let pts = some(ids).filter(shown);
+      let q2 = f.points.map(([x, y]) => [(x * frame.width - c.x) / c.w * w, (y * frame.height - c.y) / c.h * h]), S2 = f.size * frame.height / c.h * h, some = (ids) => ids.map((i2) => q2[i2]), big = (pts) => pts.map(([x, y]) => [x * k, y * k]), seen = (pts) => !skin || pts.reduce((s, [x, y]) => s + (x < 0 || y < 0 || x >= w || y >= h ? 0 : skin[at2(x, y)]), 0) / pts.length > 0.6, large = smoothstep(90, 330, S2 * k / du), wide = Math.max(3 * du, S2 * k * lerp(0.013, 75e-4, large)), gap = (a, b) => Math.hypot(q2[a][0] - q2[b][0], q2[a][1] - q2[b][1]), thick = [], thin = [], small = S2 * k / du < SMALL, shown2 = ([x, y]) => x >= 0 && y >= 0 && x < w && y < h && (!skin || skin[at2(x, y)] > 0.5), draw = (to, ids) => {
+        let pts = some(ids).filter(shown2);
         pts.length > 2 && pts.length >= ids.length * 0.5 && to.push(curve(big(pts)));
       };
       if (small) {
-        let lips = some([...LIPS]).filter(shown), brow = Math.max(2.6 * du, S2 * k * 0.035), brows = [];
+        let lips = some([...LIPS]).filter(shown2), brow = Math.max(2.6 * du, S2 * k * 0.035), brows = [];
         if (lips.length > 9) {
           let [x, y] = lips.reduce(([a, b], [c2, d]) => [a + c2 / lips.length, b + d / lips.length], [0, 0]), i2 = at2(x, y);
           layer.wash(curve(big(lips), { closed: !0 }), { color: toHex(p.L[i2] * 0.85, p.a[i2] + 0.045, p.b[i2] + 0.01), patches: 0, pooling: 0, variation: 0.2, rough: 0.2, wobble: 0.3 * du, opacity: 0.8, seed: "lips" + n2 });
@@ -1945,7 +1945,7 @@ function createRepainter(stage, options) {
       }
       if (draw(thin, NOSE), gap(13, 14) > S2 * 0.045) {
         let lips = some([...LIP, ...[...CHOPS].reverse().slice(1, -1)]);
-        some([61, 291, 0, 17]).filter(shown).length > 2 && thin.push(curve(big(lips), { closed: !0 }));
+        some([61, 291, 0, 17]).filter(shown2).length > 2 && thin.push(curve(big(lips), { closed: !0 }));
       } else draw(thick, LIP);
       let i = at2(...q2[159]), deep = toHex(0.24, p.a[i], p.b[i]), ink2 = line === "own" ? deep : mix(line, deep, 0.35 + 0.45 * large), firm = lerp(0.95, 0.7, large);
       thick.length && layer.contour(thick, { color: ink2, width: wide * 1.4, opacity: firm, slip: 0, wobble: 0.3 * wide, overshoot: 0, breaks: 0, vary: 0.9, seed: "lid" + n2 }), thin.length && layer.contour(thin, { color: ink2, width: wide, opacity: firm * 0.8, slip: 0, wobble: 0.3 * wide, overshoot: 0, breaks: 0.03, seed: "face" + n2 });
@@ -2123,7 +2123,7 @@ function highlights(pictures, count = 8) {
 // engine/src/flipbook/make.ts
 var fitPages = (seconds) => 8 * Math.max(2, Math.min(8, Math.round((seconds * 10 + 2) / 8))) - 2, breath = () => new Promise((r) => setTimeout(r)), due = (keep, after, to, pages) => (keep ?? []).filter((k) => k.at > after && k.at <= to).map((k) => ({ ...k, frames: k.seconds === void 0 ? void 0 : Math.max(1, pages(to, k.at + k.seconds)) }));
 async function makeLeaves(createStage, clip, o) {
-  let plan = planLeaf(o.size, o.bound ?? (clip.width < clip.height * 0.9 ? "top" : "left")), { w, h } = plan.art, ratio = w / h, title = o.title?.trim() ?? "", small = 160 / Math.max(clip.width, clip.height), sw = Math.max(24, Math.round(clip.width * small)), sh = Math.max(24, Math.round(clip.height * small)), looks = [], count = Math.max(o.pages, Math.min(300, Math.ceil(o.seconds * 10)));
+  let plan = planLeaf(o.size, o.bound ?? (clip.width < clip.height * 0.9 ? "top" : "left")), { w, h } = plan.art, ratio = w / h, title = o.title?.trim() ?? "", ending = o.ending?.trim() ?? "", small = 160 / Math.max(clip.width, clip.height), sw = Math.max(24, Math.round(clip.width * small)), sh = Math.max(24, Math.round(clip.height * small)), looks = [], count = Math.max(o.pages, Math.min(300, Math.ceil(o.seconds * 10)));
   for (let i = 0; i < count; i++) {
     o.signal?.throwIfAborted();
     let at2 = o.from + (i + 0.5) * o.seconds / count;
@@ -2136,8 +2136,8 @@ async function makeLeaves(createStage, clip, o) {
       let area = areaAt(story, at2, ratio, o.aims), source = await clip.grab(at2, w, h, area), whole = canvasOf(await clip.grab(at2, kw, kh)), inside = due(o.keep, i ? when[i - 1] : -1 / 0, at2, (a, b) => when.filter((t) => t >= a && t < b).length).map((k) => within2(k, area)), leaf = await maker.finish(painter.paint(source, { keep: inside, figure: finder.find(source) }), i);
       made.push(leaf), sources.push(whole), o.onLeaf?.(leaf.page, source, i), await breath();
     }
-    let own = (o.best ?? []).filter((n2) => Number.isInteger(n2) && n2 >= 1 && n2 <= made.length).slice(0, 8), best = own.length ? [...own].sort((a, b) => a - b) : highlights(made.map((l) => thumb(l.page))).map((i) => i + 1), all = [await maker.cover(title, made[(own[0] ?? best[Math.floor(best.length / 2)]) - 1].page), ...made, await maker.ending(o.ending?.trim() ?? "")];
-    return { plan, leaves: all.map((l) => l.page), prints: all.map((l) => l.print), times: [0, ...when.map((t, i) => (i ? t - o.from : 0) + 1), o.seconds + 1], sources, best, seconds: o.seconds, title };
+    let own = (o.best ?? []).filter((n2) => Number.isInteger(n2) && n2 >= 1 && n2 <= made.length).slice(0, 8), best = own.length ? [...own].sort((a, b) => a - b) : highlights(made.map((l) => thumb(l.page))).map((i) => i + 1), all = [await maker.cover(title, made[(own[0] ?? best[Math.floor(best.length / 2)]) - 1].page), ...made, await maker.ending(ending)];
+    return { plan, leaves: all.map((l) => l.page), prints: all.map((l) => l.print), times: [0, ...when.map((t, i) => (i ? t - o.from : 0) + 1), o.seconds + 1], sources, best, seconds: o.seconds, title, ending };
   } finally {
     painter.dispose(), stage.dispose();
   }
@@ -2154,12 +2154,12 @@ function thumb(c) {
 async function makeFilm(createStage, clip, o) {
   let rate = o.drawings ?? 12, fps = 24, hold = fps / rate;
   if (!Number.isInteger(hold)) throw new RangeError("makeFilm: drawings must divide 24");
-  let k = (o.size ?? 1280) / Math.max(clip.width, clip.height), even = (v) => Math.max(2, 2 * Math.round(v * k / 2)), width = even(clip.width), height = even(clip.height), frames = Math.max(hold, Math.round(o.seconds * fps)), of = Math.ceil(frames / hold), stage = await createStage({ width, height, seed: o.seed ?? "film", paper: "#fff3df" }), plane = stage.plane("film", { depth: 1 }), painter = createRepainter(stage, { width, height, colours: o.colours, line: o.line, detail: o.detail, seed: o.seed, light: o.light }), finder = createFinder(), shown = !1, last = -1 / 0;
+  let k = (o.size ?? 1280) / Math.max(clip.width, clip.height), even = (v) => Math.max(2, 2 * Math.round(v * k / 2)), width = even(clip.width), height = even(clip.height), frames = Math.max(hold, Math.round(o.seconds * fps)), of = Math.ceil(frames / hold), stage = await createStage({ width, height, seed: o.seed ?? "film", paper: "#fff3df" }), plane = stage.plane("film", { depth: 1 }), painter = createRepainter(stage, { width, height, colours: o.colours, line: o.line, detail: o.detail, seed: o.seed, light: o.light }), finder = createFinder(), shown2 = !1, last = -1 / 0;
   try {
     let { file, codec } = await toMp4({ width, height, fps, frames, signal: o.signal, async draw(ctx, i) {
       if (i % hold) return;
       let d = i / hold, at2 = o.from + i / fps + 0.02, source = await clip.grab(at2, width, height), layer = painter.paint(source, { keep: due(o.keep, last, at2, (a, b) => Math.ceil((b - a) * rate)), figure: finder.find(source) });
-      last = at2, shown || (plane.sprite(layer), shown = !0), stage.render(), ctx.drawImage(stage.canvas, 0, 0), o.onDrawing?.(ctx.canvas, source, d, of), await breath();
+      last = at2, shown2 || (plane.sprite(layer), shown2 = !0), stage.render(), ctx.drawImage(stage.canvas, 0, 0), o.onDrawing?.(ctx.canvas, source, d, of), await breath();
     } });
     return { file, codec, drawings: of };
   } finally {
@@ -2173,19 +2173,20 @@ function bookSize({ plan }, long) {
   let top = plan.bound === "top", w = plan.width / (top ? 0.86 : 0.84), h = plan.height / (top ? 0.84 : 0.86), k = long / Math.max(w, h), even = (v) => 2 * Math.round(v * k / 2);
   return [even(w), even(h)];
 }
-function bookFilm(l, { speed = 1, ...o } = {}) {
-  let [width, height] = bookSize(l, 1280), book = view(l), fps = 30, seconds = l.times.at(-1) / speed + END;
+var shown = (l) => l.ending ? l : { ...l, leaves: l.leaves.slice(0, -1), times: l.times.slice(0, -1) };
+function bookFilm(made, { speed = 1, ...o } = {}) {
+  let l = shown(made), [width, height] = bookSize(l, 1280), book = view(l), fps = 30, seconds = l.times.at(-1) / speed + END;
   return toMp4({ width, height, fps, frames: Math.round(seconds * fps), draw: (ctx, i) => drawBook(ctx, book, flipOn(i / fps * speed, l.times)), ...o });
 }
-function bookPair(l, { speed = 1, ...o } = {}) {
-  let film = l.sources[0], wide = film.width > film.height, [bw, bh] = bookSize(l, 1080), book = { ...view(l), ground: null }, pad = new OffscreenCanvas(bw, bh), ink = pad.getContext("2d"), gap = 28, rest = l.plan.bound === "top" ? { w: bw * 0.86 } : restingPlace(bw, bh, l.plan.width, l.plan.height), fw = wide ? rest.w * 0.8 : bh * 0.94 * film.width / film.height, fh = fw * film.height / film.width, even = (v) => 2 * Math.round(v / 2), width = even(wide ? bw : fw + bw + gap), height = even(wide ? fh + bh + gap : bh), fps = 30, seconds = l.times.at(-1) / speed + END;
+function bookPair(made, { speed = 1, ...o } = {}) {
+  let l = shown(made), film = l.sources[0], wide = film.width > film.height, [bw, bh] = bookSize(l, 1080), book = { ...view(l), ground: null }, pad = new OffscreenCanvas(bw, bh), ink = pad.getContext("2d"), gap = 28, rest = l.plan.bound === "top" ? { w: bw * 0.86 } : restingPlace(bw, bh, l.plan.width, l.plan.height), fw = wide ? rest.w * 0.8 : bh * 0.94 * film.width / film.height, fh = fw * film.height / film.width, even = (v) => 2 * Math.round(v / 2), width = even(wide ? bw : fw + bw + gap), height = even(wide ? fh + bh + gap : bh), fps = 30, seconds = l.times.at(-1) / speed + END;
   return toMp4({ width, height, fps, frames: Math.round(seconds * fps), draw(ctx, i) {
     let p = flipOn(i / fps * speed, l.times);
     drawBook(ink, book, p), ctx.fillStyle = GROUND2, ctx.fillRect(0, 0, width, height), ctx.drawImage(l.sources[Math.min(l.sources.length - 1, Math.max(0, Math.round(p) - 1))], wide ? (width - fw) / 2 : gap, wide ? gap : (height - fh) / 2, fw, fh), ctx.drawImage(pad, wide ? 0 : fw + gap, wide ? fh + gap : 0);
   }, ...o });
 }
-function bookGif(l, { speed = 1, ...o } = {}) {
-  let [width, height] = bookSize(l, 480), book = view(l), n2 = book.count, spots = [];
+function bookGif(made, { speed = 1, ...o } = {}) {
+  let l = shown(made), [width, height] = bookSize(l, 480), book = view(l), n2 = book.count, spots = [];
   for (let i = 0; i < n2; i++)
     spots.push({ p: i, at: l.times[i] }), i < n2 - 1 && spots.push({ p: i + 0.55, at: l.times[i + 1] - Math.min(0.12, (l.times[i + 1] - l.times[i]) / 2) });
   let tick = (i) => Math.round((i < spots.length ? spots[i].at : l.times.at(-1) + END) * 100 / speed);
