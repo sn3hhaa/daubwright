@@ -184,7 +184,7 @@ The [test report](docs/test-report.md) has the details.
 ```
 skills/daubwright/   the Skill, all that gets installed: guides, engine, tools, examples
 engine/              the engine's TypeScript source and its tests
-gallery/             pictures, posters, comics, films and clips, each with its program
+gallery/             pictures, posters, comics, a storybook, films and clips, each with its program
 docs/                tutorials, guides, the test report and this page's banner
 tests/               checks for the Skill, its tools and this page
 tools/               the list of pictures on this page, and small scripts for maintainers
