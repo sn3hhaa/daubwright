@@ -2,7 +2,7 @@
 
 A quick start for people who want to write the paint code themselves, without an agent. To ask an agent for pictures instead, follow [How to use it](../README.md#how-to-use-it).
 
-You need Node.js 22 or newer and Chrome, Chromium or Edge. There is nothing to `npm install`. The commands are written for a Linux or Mac style terminal; on Windows, Git Bash is the closest match, though it has not been tested. The [test report](test-report.md) says what was run where.
+You need Node.js 22 or newer and Chrome, Chromium or Edge. There is nothing to `npm install`. The commands are written for a Linux or Mac style terminal; on Windows, Git Bash is the closest match. On 2026-12-30, on one Windows 11 PC with Node.js 26.13, the commands in [tutorials](tutorials/README.md) 1 to 4 were run in Git Bash and worked, except `serve.mjs`, which was not run. In PowerShell, only setting `$S` and running `look.mjs --help` with it was tried. The [test report](test-report.md) says what was run where.
 
 ## 1. Paint something
 
@@ -14,6 +14,12 @@ cd daubwright
 S=skills/daubwright/scripts
 node $S/new-study.mjs ../my-piece --kind still
 node $S/capture.mjs ../my-piece --out ../my-piece/out/1.png
+```
+
+In Windows PowerShell, set `S` like this instead:
+
+```powershell
+$S = "skills/daubwright/scripts"
 ```
 
 `../my-piece` now holds `main.js` (the painting), `engine/` (its own copy of the painter), `BRIEF.md` (a place to plan) and your first picture: a white teapot.
