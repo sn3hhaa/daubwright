@@ -82,7 +82,7 @@ function leaving(width, height, scale, seed, angle) {
   }
   return map;
 }
-var MARKS = ["wash", "scumble", "contour", "stroke", "hatch", "dabs", "paste"];
+var MARKS = ["wash", "scumble", "contour", "stroke", "hatch", "dabs", "oil", "paste"];
 function only(surface, wanted) {
   let self = new Proxy(surface, { get(target, key) {
     if (MARKS.includes(key) && !wanted(key)) return () => self;
@@ -107,14 +107,14 @@ function thinned({ width, height, data }, order2, amount) {
 
 // engine/src/motion/boil.ts
 var TAU2 = Math.PI * 2;
-function redraw(shape, variant, { amount = 1, seed = "line", span = 90 } = {}) {
+function redraw(shape, variant, { amount = 1, seed = "line", span: span2 = 90 } = {}) {
   if (!variant || !amount) return shape;
   let { pts, closed } = shape, along = [0];
   for (let i = 1; i < pts.length + (closed ? 1 : 0); i++) {
     let a = pts[i - 1], b = pts[i % pts.length];
     along.push(along[i - 1] + Math.hypot(b[0] - a[0], b[1] - a[1]));
   }
-  let total = along.at(-1) || 1, next = makeRng(seed + "/redraw/" + variant), turns = Math.max(1, Math.round(total / span)), parts = [0, 1].map(() => [0, 1, 2].map((k2) => ({ turns: Math.max(1, turns - k2), shift: next(), size: 0.4 + next() * 0.6 }))), push = (axis, t) => {
+  let total = along.at(-1) || 1, next = makeRng(seed + "/redraw/" + variant), turns = Math.max(1, Math.round(total / span2)), parts = [0, 1].map(() => [0, 1, 2].map((k2) => ({ turns: Math.max(1, turns - k2), shift: next(), size: 0.4 + next() * 0.6 }))), push = (axis, t) => {
     let p = parts[axis];
     return p.reduce((s, q) => s + Math.sin((t * q.turns + q.shift) * TAU2) * q.size, 0) / p.reduce((s, q) => s + q.size, 0);
   }, k = amount / Math.SQRT2;
@@ -534,7 +534,7 @@ function shaky(layer, variant, amount, marks = { count: 0 }) {
   return surface;
 }
 function cast(core) {
-  let actors = /* @__PURE__ */ new Set(), sheets = /* @__PURE__ */ new WeakMap(), calm = typeof matchMedia == "function" ? matchMedia("(prefers-reduced-motion: reduce)") : null, amount = Math.min(core.width, core.height) * 13e-4, now = 0, run = null, painted = 0, order2 = 0, paint = (sheet) => {
+  let actors = /* @__PURE__ */ new Set(), sheets = /* @__PURE__ */ new WeakMap(), calm = typeof matchMedia == "function" ? matchMedia("(prefers-reduced-motion: reduce)") : null, amount = Math.min(core.width, core.height) * 13e-4, now = 0, run2 = null, painted = 0, order2 = 0, paint = (sheet) => {
     let done = sheets.get(sheet);
     if (done) return done;
     let boil = sheet.boil ?? 1, seed = "sheet" + painted++;
@@ -567,7 +567,7 @@ function cast(core) {
         clipLength(clips[name], name);
         for (let pose of clips[name].poses) pose in sheet.poses || fail("bad-argument", 'actor: clip "' + name + '" names an unknown pose "' + pose + '". Poses: ' + Object.keys(sheet.poses).join(", "));
       }
-      let layers = paint(sheet), states = sheet.boil ?? 1, slot = order2++, first = layers[clips[names[0]].poses[0]], under = first.paint.length ? plane.sprite(first.paint[0], { anchor: sheet.anchor }) : null, sprite = plane.sprite(first.lines[0], { x: at[0], y: at[1], anchor: sheet.anchor }), cuts = null, hidden = null, clip = names[0], since = now, plan2 = null, variant = () => states < 2 || calm?.matches ? 0 : run ? (plan2?.of !== run && (plan2 = { of: run, list: boilPlan(run.frames, { states, fps: run.fps, offset: slot }) }), plan2.list[now]) : boilAt(now, { states, offset: slot * 5 }), self = {
+      let layers = paint(sheet), states = sheet.boil ?? 1, slot = order2++, first = layers[clips[names[0]].poses[0]], under = first.paint.length ? plane.sprite(first.paint[0], { anchor: sheet.anchor }) : null, sprite = plane.sprite(first.lines[0], { x: at[0], y: at[1], anchor: sheet.anchor }), cuts = null, hidden = null, clip = names[0], since = now, plan2 = null, variant = () => states < 2 || calm?.matches ? 0 : run2 ? (plan2?.of !== run2 && (plan2 = { of: run2, list: boilPlan(run2.frames, { states, fps: run2.fps, offset: slot }) }), plan2.list[now]) : boilAt(now, { states, offset: slot * 5 }), self = {
         x: at[0],
         y: at[1],
         rotation: 0,
@@ -581,7 +581,7 @@ function cast(core) {
           return clip;
         },
         play(name, { restart = !1 } = {}) {
-          return clips[name] || fail("bad-argument", 'actor: no clip "' + name + '". Clips: ' + names.join(", ")), run && !run.once && assertCloses(name, clips[name], run.frames), (name !== clip || restart) && (clip = name, since = now), self;
+          return clips[name] || fail("bad-argument", 'actor: no clip "' + name + '". Clips: ' + names.join(", ")), run2 && !run2.once && assertCloses(name, clips[name], run2.frames), (name !== clip || restart) && (clip = name, since = now), self;
         },
         remove() {
           sprite.remove(), under?.remove(), actors.delete(entry);
@@ -614,7 +614,7 @@ function cast(core) {
       return actors.add(entry), entry.show(), self;
     },
     use(next) {
-      if (run = next, next && !next.once) for (let a of actors) a.check(next.frames);
+      if (run2 = next, next && !next.once) for (let a of actors) a.check(next.frames);
     },
     at(tick) {
       now = tick;
@@ -1443,9 +1443,9 @@ function hatchPaths(shapes, { o, seed, du }) {
     for (let y = b.y + spacing * rng(); y < b.y + b.h; y += spacing * (1 + (rng() - 0.5) * jitter * 1.6)) {
       let hits = crossings(turned, y);
       for (let i = 0; i + 1 < hits.length; i += 2) {
-        let span = hits[i + 1] - hits[i];
-        if (span < width * 0.6) continue;
-        let x0 = hits[i] + (rng() - 0.6) * overshoot * 2 + span * fade * rng() * 0.45, x1 = hits[i + 1] - (rng() - 0.6) * overshoot * 2 - span * fade * rng() * 0.65;
+        let span2 = hits[i + 1] - hits[i];
+        if (span2 < width * 0.6) continue;
+        let x0 = hits[i] + (rng() - 0.6) * overshoot * 2 + span2 * fade * rng() * 0.45, x1 = hits[i + 1] - (rng() - 0.6) * overshoot * 2 - span2 * fade * rng() * 0.65;
         if (x1 - x0 < width) continue;
         let steps = Math.max(5, Math.ceil((x1 - x0) / (6 * du))), sag = (x1 - x0) * bend2 * (rng() * 1.5 - 0.35), tilt = (rng() - 0.5) * spacing * jitter * 2.6, shake = lineNoise(seed + "h" + paths.length + ":" + i), pts = [];
         for (let k = 0; k <= steps; k++) {
@@ -1662,22 +1662,159 @@ function ribbonMesh(paths, scale, unit, origin, seed) {
   return { vertices, indices: new Uint32Array(indices) };
 }
 
+// engine/src/oil.ts
+var BODY = 0.8, MOST = 9e3, span = (v) => typeof v == "number" ? [v * 0.7, v * 1.3] : v, areaOf = (s) => Math.abs(s.pts.reduce((a, p, i) => {
+  let q = s.pts[(i + 1) % s.pts.length];
+  return a + p[0] * q[1] - q[0] * p[1];
+}, 0)) / 2;
+function run(x, y, flow, step, half) {
+  let go = (sign) => {
+    let out2 = [];
+    for (let i = 0, px = x, py = y; i < half; i++) {
+      let a = flow(px, py), b = flow(px + Math.cos(a) * step * sign / 2, py + Math.sin(a) * step * sign / 2);
+      Number.isFinite(b) || bad("oil: flow must return an angle in radians"), out2.push([px += Math.cos(b) * step * sign, py += Math.sin(b) * step * sign]);
+    }
+    return out2;
+  };
+  return [...go(-1).reverse(), [x, y], ...go(1)];
+}
+function oilStrokes(shapes, { o, seed, du }) {
+  let rng = makeRng(seed + "oil"), mood = lineNoise(seed + "mood"), [w0, w1] = span(o.width), [l0, l1] = span(o.length), given = o.flow ?? 0, flow = typeof given == "function" ? given : () => given, cover = o.cover ?? 1, jitter = o.jitter ?? 0.18, vary = o.vary ?? 0.5, moving = o.phase !== void 0, travel2 = moving ? o.travel : 0, turns = o.turns ?? 2, load = o.load ?? 0.85, out2 = [];
+  moving && !Number.isInteger(turns) && bad("oil: turns must be a whole number or the loop will not close, got " + turns);
+  let list = typeof o.color == "function" ? null : Array.isArray(o.color) ? o.color : [o.color], labs = /* @__PURE__ */ new Map(), lab = (hex) => {
+    let v = labs.get(hex);
+    return v || labs.set(hex, v = toLab(hex)), v;
+  }, add = (line, home, at, long, width, hue, r) => {
+    let u = moving ? ((o.phase * turns + at) % 1 + 1) % 1 : 0.5, env = moving ? smoothstep(0, 0.2, u) * (1 - smoothstep(0.76, 1, u)) : 1, own = r(), tone = r(), warm = r(), one = r(), full2 = r();
+    if (env < 0.03) return;
+    let mid = (u - 0.5) * travel2, l = long * Math.sqrt(env), pts = line(mid - l / 2, mid + l / 2), n = pts.length - 1;
+    if (n < 2) return;
+    let c = pts[n >> 1], seen = list ? null : o.color(c[0], c[1]), some = list ?? (Array.isArray(seen) ? seen : [seen]), field = (home[0] + home[1] * 0.35) / (190 * du), pick = list ? clamp(0.5 + 0.62 * mood(field + 3 * mood(home[1] / (230 * du) + 50)) + (hue - 0.5) * 0.62) : hue, [L, a, b2] = lab(some[Math.min(some.length - 1, Math.floor(pick * some.length))]), k = 1 + (one - 0.5) * 0.3 * vary, turn = (warm - 0.5) * 0.3 * vary, q = Math.cos(turn), s = Math.sin(turn);
+    out2.push({ pts, width: pts.map((_, i) => {
+      let t = i / n;
+      return width * Math.sqrt(env) * (0.86 + 0.14 * smoothstep(0, 0.2, t)) * (1 - 0.34 * smoothstep(0.55, 1, t));
+    }), rgb: labToRgb([clamp(L + (tone - 0.5) * 0.15 * vary), (a * q - b2 * s) * k, (a * s + b2 * q) * k]), seed: own, load: clamp(load * lerp(0.72, 1.12, full2), 0, 1) });
+  };
+  for (let [n, shape] of shapes.entries()) {
+    if (shape.closed) continue;
+    let step = 5 * du, pts = resample(shape, step).pts, long = pts.length * step, pieces = Math.max(1, Math.round(long / ((l0 + l1) * 0.42))), ends = pts.length - 1;
+    for (let i = 0; i < pieces; i++) {
+      let id = makeRng(seed + n + "/" + i), each = long / pieces * (pieces > 1 ? id.range(1.05, 1.45) : 1), middle2 = (i + 0.5) / pieces * long + (pieces > 1 ? id.range(-0.12, 0.12) * each : 0), off = id.range(-0.14, 0.14) * w1;
+      add((from, to) => {
+        let m = Math.max(4, Math.min(40, Math.ceil((to - from) / step))), piece = [];
+        for (let j = 0; j <= m; j++) {
+          let f = (middle2 + lerp(from, to, j / m)) / step;
+          if (f < 0 || f > ends) continue;
+          let k = Math.min(ends - 1, Math.floor(f)), a = pts[k], b2 = pts[k + 1];
+          piece.push([lerp(a[0], b2[0], f - k), lerp(a[1], b2[1], f - k) + off]);
+        }
+        return piece;
+      }, pts[Math.min(ends, Math.floor(middle2 / step))], id(), each, id.range(w0, w1), id(), id);
+    }
+  }
+  let closed = shapes.filter((s) => s.closed);
+  if (!closed.length) return out2;
+  let b = bounds2(closed), wide = (w0 + w1) / 2, mean = (l0 + l1) / 2, cell = Math.sqrt(wide * mean / (2.1 * Math.max(0.05, cover))), full = closed.reduce((s, q) => s + areaOf(q), 0) / (cell * cell);
+  full > MOST && bad("oil: that is " + Math.round(full) + " strokes; the most is " + MOST + ". Give a larger width or length, a lower cover, or paint a smaller shape");
+  let starts = [], cols = Math.ceil(b.w / cell), rows = Math.ceil(b.h / cell), near = wide * 0.45;
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+    let px = b.x + (x + rng()) * cell, py = b.y + (y + rng()) * cell;
+    closed.some((s) => inside(s, px, py) || inside(s, px + near, py) || inside(s, px - near, py) || inside(s, px, py + near) || inside(s, px, py - near)) && starts.push([px, py, y * cols + x]);
+  }
+  for (let i = starts.length - 1; i > 0; i--) {
+    let j = Math.floor(rng() * (i + 1));
+    [starts[i], starts[j]] = [starts[j], starts[i]];
+  }
+  for (let [x, y, id] of starts) {
+    let r = makeRng(seed + "s" + id), long = r.range(l0, l1), width = r.range(w0, w1), lean = r.range(-jitter, jitter), reach2 = long / 2 + travel2 / 2, half = Math.max(3, Math.min(26, Math.ceil(reach2 / Math.max(5 * du, long / 14)))), step = reach2 / half, path = null;
+    add((from, to) => {
+      path ??= run(x, y, lean ? (u, v) => flow(u, v) + lean : flow, step, half);
+      let m = Math.max(4, Math.min(16, Math.ceil((to - from) / (6 * du))));
+      return Array.from({ length: m + 1 }, (_, j) => {
+        let f = clamp(lerp(from, to, j / m) / step + half, 0, half * 2), k = Math.min(half * 2 - 1, Math.floor(f)), a = path[k], c = path[k + 1];
+        return [lerp(a[0], c[0], f - k), lerp(a[1], c[1], f - k)];
+      });
+    }, [x, y], r(), long, width, r(), r);
+  }
+  return out2;
+}
+function oilCoat(b, o, seed) {
+  let spots = Array.from({ length: 9 }, (_, i) => [b.x + b.w * (i % 3 + 1) / 4, b.y + b.h * (Math.floor(i / 3) + 1) / 4]), given = typeof o.color == "function" ? spots.flatMap(([x, y]) => {
+    let c = o.color(x, y);
+    return Array.isArray(c) ? c : [c];
+  }) : Array.isArray(o.color) ? o.color : [o.color], mean = given.map(toLab).reduce((s, c) => [s[0] + c[0] / given.length, s[1] + c[1] / given.length, s[2] + c[2] / given.length], [0, 0, 0]), side = Math.max(b.w, b.h) * 2;
+  return [{ pts: Array.from({ length: 9 }, (_, i) => [b.cx + (i / 8 - 0.5) * side * 2.4, b.cy]), width: new Array(9).fill(side), rgb: labToRgb([mean[0] * 0.92, mean[1], mean[2]]), seed: makeRng(seed + "coat")(), load: 0.5 }];
+}
+function oilMesh(strokes, scale, unit, origin) {
+  let count = strokes.reduce((n, s) => n + s.pts.length, 0), vertices = new Float32Array(count * 2 * 11), indices = new Uint32Array(Math.max(0, count - strokes.length) * 6), k = scale / unit, v = 0, o = 0;
+  for (let { pts, width, rgb, seed, load } of strokes) {
+    let n = pts.length, along = 0, total = 0;
+    for (let i = 1; i < n; i++) total += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    for (let i = 0; i < n; i++) {
+      i && (along += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+      let a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l, half = Math.max(0.6, width[i] * scale / 2 / BODY), x = pts[i][0] * scale + origin[0], y = pts[i][1] * scale + origin[1];
+      for (let side = -1; side < 2; side += 2) {
+        let q = (v + i * 2 + (side > 0 ? 1 : 0)) * 11;
+        vertices[q] = x + nx * half * side, vertices[q + 1] = y + ny * half * side, vertices[q + 2] = along * k, vertices[q + 3] = total * k, vertices[q + 4] = side, vertices[q + 5] = half / unit, vertices[q + 6] = rgb[0], vertices[q + 7] = rgb[1], vertices[q + 8] = rgb[2], vertices[q + 9] = seed, vertices[q + 10] = load;
+      }
+      if (i) {
+        let q = v + i * 2;
+        indices[o++] = q - 2, indices[o++] = q - 1, indices[o++] = q, indices[o++] = q, indices[o++] = q - 1, indices[o++] = q + 1;
+      }
+    }
+    v += n * 2;
+  }
+  return { vertices, indices };
+}
+function currents({ base = 0, swirls = [], along = [], wave: wave2 = 0.35, size = 420, seed = "currents" } = {}) {
+  let r = makeRng("currents/" + seed), waves = Array.from({ length: 4 }, (_, i) => {
+    let a = r() * TAU, k = TAU / size * (0.6 + i * 0.45);
+    return { x: Math.cos(a) * k, y: Math.sin(a) * k, at: r() * TAU, size: 1 / (1 + i * 0.6) };
+  }), most = waves.reduce((s, w) => s + w.size, 0), lines = along.map(({ line, reach: reach2, pull = 1.6 }) => {
+    let p = resample(line, Math.max(8, reach2 / 6)).pts;
+    return p.length < 2 && bad("currents: a line needs two points"), { reach: reach2, pull, parts: p.slice(1).map((b, i) => {
+      let a = p[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (b[0] - a[0]) / l, (b[1] - a[1]) / l];
+    }) };
+  });
+  for (let s of swirls) s.r > 0 || bad("currents: every swirl needs a radius r above 0");
+  return (x, y) => {
+    let a = (typeof base == "function" ? base(x, y) : base) + (wave2 ? wave2 * waves.reduce((s, w) => s + Math.sin(x * w.x + y * w.y + w.at) * w.size, 0) / most : 0), u = Math.cos(a), v = Math.sin(a);
+    for (let { x: cx, y: cy, r: r2, turn = 1, draw: draw2 = 0.12, pull = 3 } of swirls) {
+      let dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy) || 1e-6, w = pull * Math.exp(-((d / r2) ** 2) * 1.6);
+      u += w * (-dy / d * turn - dx / d * draw2), v += w * (dx / d * turn - dy / d * draw2);
+    }
+    for (let { parts, reach: reach2, pull } of lines) {
+      let near = 1 / 0, p = 1, q = 0;
+      for (let [px, py, cu, cv] of parts) {
+        let d = (x - px) ** 2 + (y - py) ** 2;
+        d < near && (near = d, p = cu, q = cv);
+      }
+      let w = pull * Math.exp(-near / (reach2 * reach2));
+      u += w * p, v += w * q;
+    }
+    return Math.atan2(v, u);
+  };
+}
+
 // engine/src/surface.ts
-var COMMON = ["color", "opacity", "seed", "within", "without"], KNOWN = {
+var PLAIN = pigmentRamp("#ffffff"), COMMON = ["color", "opacity", "seed", "within", "without"], KNOWN = {
   wash: ["variation", "mottle", "patches", "pooling", "blooms", "wobble", "rough", "soft", "dry", "crumble", "angle", "mode", "wet", "flow", "family"],
   scumble: ["count", "size", "angle", "spread", "softness", "dry", "glaze", "crayon", "focus"],
   stroke: ["width", "pressure", "tooth", "smudge", "taper", "wobble", "from", "to"],
   contour: ["width", "vary", "halo", "pressure", "tooth", "taper", "wobble", "slip", "breaks", "overshoot", "passes", "from", "to"],
   hatch: ["width", "spacing", "angle", "pressure", "tooth", "overshoot", "jitter", "bend", "fade", "flow", "scribble", "smudge"],
-  dabs: ["size", "squash", "angle", "tooth"]
+  dabs: ["size", "squash", "angle", "tooth"],
+  oil: ["width", "length", "flow", "cover", "ridge", "load", "dry", "jitter", "vary", "edge", "light", "under", "phase", "travel", "turns"]
 }, SIZES = {
   wash: { wobble: 2.2, soft: 0 },
   stroke: { width: 6, wobble: 1.2 },
   contour: { width: 7.4 / 1.4, wobble: 2.4, slip: 2.2, overshoot: 22 },
   hatch: { width: 5, overshoot: 4 },
   dabs: {},
-  scumble: {}
-}, SPANS = { dabs: [10, 20], scumble: [150, 420] }, listOf = (shapes) => Array.isArray(shapes) ? shapes : [shapes];
+  scumble: {},
+  oil: { travel: 70, edge: 4 }
+}, SPANS = { dabs: [10, 20], scumble: [150, 420] }, OIL = { width: [11, 21], length: [56, 140] }, listOf = (shapes) => Array.isArray(shapes) ? shapes : [shapes];
 function checkShapes(kind, shapes) {
   let list = listOf(shapes);
   list.length || bad(kind + ": no shape given");
@@ -1692,9 +1829,9 @@ function checkOptions(kind, o) {
   let known2 = [...COMMON, ...KNOWN[kind]];
   for (let [k, v] of Object.entries(o)) {
     if (!known2.includes(k)) throw new DaubwrightError("unknown-option", kind + ': unknown option "' + k + '". Options: ' + known2.join(", "));
-    typeof v == "number" && !Number.isFinite(v) && k !== "seed" && bad(kind + ": " + k + " is not a finite number"), v !== void 0 && typeof v != "number" && !["color", "seed", "within", "without", "mode", "flow", "focus", "size", "halo", ...kind === "scumble" ? ["angle"] : []].includes(k) && bad(kind + ": " + k + " must be a number");
+    typeof v == "number" && !Number.isFinite(v) && k !== "seed" && bad(kind + ": " + k + " is not a finite number"), v !== void 0 && typeof v != "number" && !["color", "under", "seed", "within", "without", "mode", "flow", "focus", "size", "halo", ...kind === "oil" ? ["width", "length"] : [], ...kind === "scumble" ? ["angle"] : []].includes(k) && bad(kind + ": " + k + " must be a number");
   }
-  o.color || bad(kind + ": color is required");
+  if (o.color || bad(kind + ": color is required"), kind === "oil" && typeof o.color == "function") return;
   let colors = colorList(o.color);
   colors.length || bad(kind + ": color is an empty list"), colors.forEach(hexToRgb), "halo" in o && o.halo && hexToRgb(o.halo);
 }
@@ -1757,13 +1894,19 @@ var clipsOf = (o) => {
   dabs(points, o) {
     return this.mark("dabs", points, o);
   }
+  oil(shapes, o) {
+    return this.mark("oil", shapes, o);
+  }
   mark(kind, shapes, given) {
     this.paperOf.check(), checkOptions(kind, given), kind !== "dabs" ? checkShapes(kind, shapes) : (!Array.isArray(shapes) || shapes.some((p) => !Number.isFinite(p?.[0]) || !Number.isFinite(p?.[1]))) && bad("dabs: expected a list of [x, y] points");
     let du = this.paperOf.du, o = { ...given };
     for (let k in SIZES[kind]) o[k] ??= SIZES[kind][k] * du;
-    this.paperOf.flow && o.angle === void 0 && !o.flow && (kind === "wash" || kind === "hatch" ? o.flow = this.paperOf.flow : kind === "scumble" && (o.angle = this.paperOf.flow)), (kind === "hatch" || kind === "stroke") && (o.smudge ??= 0.25 * smoothstep(14, 40, o.width / du)), kind === "hatch" && (o.spacing ??= o.width * (1.3 - 0.35 * smoothstep(7, 18, o.width / du)), o.spacing > 0 || bad("hatch: spacing must be above 0"));
-    let span = SPANS[kind];
-    span && (o.size ??= [span[0] * du, span[1] * du]), kind === "wash" && !["gouache", "glaze", "light", void 0].includes(o.mode) && bad('wash: mode is "gouache", "glaze" or "light"'), clipsOf(o);
+    if (this.paperOf.flow && o.angle === void 0 && !o.flow && (kind === "wash" || kind === "hatch" || kind === "oil" ? o.flow = this.paperOf.flow : kind === "scumble" && (o.angle = this.paperOf.flow)), (kind === "hatch" || kind === "stroke") && (o.smudge ??= 0.25 * smoothstep(14, 40, o.width / du)), kind === "hatch" && (o.spacing ??= o.width * (1.3 - 0.35 * smoothstep(7, 18, o.width / du)), o.spacing > 0 || bad("hatch: spacing must be above 0")), kind === "oil") for (let k of ["width", "length"])
+      o[k] ??= OIL[k].map((v) => v * du), (typeof o[k] == "number" ? [o[k]] : o[k]).some((v) => !(v > 0)) && bad("oil: " + k + " must be above 0");
+    let span2 = SPANS[kind];
+    span2 && (o.size ??= [span2[0] * du, span2[1] * du]), kind === "wash" && !["gouache", "glaze", "light", void 0].includes(o.mode) && bad('wash: mode is "gouache", "glaze" or "light"'), clipsOf(o);
+    let page = globalThis;
+    page.__daubwrightMarks = (page.__daubwrightMarks ?? 0) + 1;
     let seed = this.paperOf.seed + "/" + (o.seed !== void 0 ? "=" + o.seed + "/" + kind : this.space + "#" + this.count++);
     return this.marks.push({ kind, shapes, o, seed }), this.draw(kind, shapes, o, seed), this;
   }
@@ -1771,6 +1914,7 @@ var clipsOf = (o) => {
     let du = this.paperOf.du, settled = { o, seed, du }, list = shapes;
     if (kind === "wash") this.drawWash(listOf(shapes), o, seed);
     else if (kind === "stroke") this.drawSticks(strokePaths(listOf(shapes), settled), o, o.tooth ?? 0.7, seed);
+    else if (kind === "oil") this.drawOil(listOf(shapes), settled);
     else if (kind === "scumble") {
       let within = o.within ?? shapes, { patches: patches2, rubs } = scumblePatches(listOf(shapes), settled), clip = { within, ...o.without ? { without: o.without } : {} };
       patches2.forEach((p, i) => this.drawWash([p.shape], { ...p.o, ...clip }, seed + ":" + i)), rubs.forEach((r, i) => this.drawSticks(hatchPaths([r.shape], { o: r.o, seed: seed + ":rub" + i, du }), { color: r.o.color, ...clip }, r.o.tooth, seed + ":rub" + i));
@@ -1851,6 +1995,24 @@ var clipsOf = (o) => {
     let { from = 0, to = 1 } = o, shown = from > 0 || to < 1 ? part(paths, clamp(from), clamp(to)) : paths;
     shown.every((q) => q.pts.length < 2) || p.painter.ribbons(this.target, { ...this.job(box, o, seed, 0.95, pigmentRamp(colorList(o.color).length > 1 ? o.color : [tint(colorList(o.color)[0], { l: -0.035, h: -5 }), colorList(o.color)[0], tint(colorList(o.color)[0], { l: 0.03, h: 5 })])), ...ribbonMesh(shown, p.scale, p.unit, this.origin, seed), kind: "stick", grain: clamp(tooth), smudge: clamp(o.smudge ?? 0), mask: null, rough: 0 });
   }
+  drawOil(shapes, { o, seed, du }) {
+    let p = this.paperOf, filled = shapes.filter((s) => s.closed), lines = shapes.filter((s) => !s.closed), a = o.light ?? -2.2, ridge = Math.max(0, o.ridge ?? 0.8), lay = (strokes, where, keep, high, dry) => {
+      let box = strokes.length ? this.boxOf(where, 6 * du) : null;
+      box && p.painter.ribbons(this.target, { ...this.job(box, keep, seed, 1, PLAIN), ...oilMesh(strokes, p.scale, p.unit, this.origin), kind: "oil", grain: clamp(dry), smudge: 0, mask: null, rough: 0, ridge: high, lamp: [Math.cos(a), Math.sin(a)] });
+    };
+    if (filled.length) {
+      let b = bounds2(filled), keep = { ...o, within: { all: [filled.map((s, i) => wander2(s, o.edge ?? 0, seed + ":e" + i, du)), ...o.within ? "all" in o.within ? o.within.all : [o.within] : []] } };
+      if (o.under ?? (o.cover ?? 1) >= 0.8) {
+        let big = (v, k) => typeof v == "number" ? v * k : [v[0] * k, v[1] * k], quiet = { ...o, width: big(o.width, 2.3), length: big(o.length, 1.8), cover: 1.5, vary: (o.vary ?? 0.5) * 0.7, phase: void 0 };
+        lay([...oilCoat(b, o, seed), ...oilStrokes(filled, { o: quiet, seed: seed + "under", du })], b, keep, ridge * 0.6, 0.05);
+      }
+      lay(oilStrokes(filled, { o, seed, du }), b, keep, ridge, o.dry ?? 0.18);
+    }
+    if (lines.length) {
+      let strokes = oilStrokes(lines, { o, seed, du });
+      strokes.length && lay(strokes, bounds2(strokes.map((s) => ({ pts: s.pts, closed: !1 }))), o, ridge, o.dry ?? 0.18);
+    }
+  }
   free() {
     this.marks = [], this.paperOf.painter.free(this.target);
   }
@@ -1871,30 +2033,48 @@ var clipsOf = (o) => {
   }
   /** A direction field given in the view's coordinates, as seen by the surface behind it. */
   bent(field) {
+    let at = this.at, turn = at.rotate ?? 0, sx = at.sx ?? at.scale ?? 1, sy = at.sy ?? at.scale ?? 1, back2 = this.back();
+    return (x, y) => {
+      let a = field(...back2(x, y));
+      return Math.atan2(Math.sin(a) * sy, Math.cos(a) * sx) + turn;
+    };
+  }
+  /** Where a point of the surface behind lies in the view's coordinates. */
+  back() {
     let at = this.at, turn = at.rotate ?? 0, sx = at.sx ?? at.scale ?? 1, sy = at.sy ?? at.scale ?? 1, c = Math.cos(-turn), s = Math.sin(-turn), ox = at.ox ?? 0, oy = at.oy ?? 0;
     return (x, y) => {
-      let dx = x - ox - (at.x ?? 0), dy = y - oy - (at.y ?? 0), a = field((dx * c - dy * s) / sx + ox, (dx * s + dy * c) / sy + oy);
-      return Math.atan2(Math.sin(a) * sy, Math.cos(a) * sx) + turn;
+      let dx = x - ox - (at.x ?? 0), dy = y - oy - (at.y ?? 0);
+      return [(dx * c - dy * s) / sx + ox, (dx * s + dy * c) / sy + oy];
     };
   }
   set(kind, o) {
     checkOptions(kind, o);
     let { k, du, at } = this, out2 = { ...o }, turn = at.rotate ?? 0, sx = at.sx ?? at.scale ?? 1, sy = at.sy ?? at.scale ?? 1, mirrored = sx * sy < 0;
     for (let name in SIZES[kind]) out2[name] = (o[name] ?? SIZES[kind][name] * du) * k;
-    kind === "hatch" && o.spacing !== void 0 && (out2.spacing = o.spacing * k);
-    let span = SPANS[kind];
-    if (span) {
-      let s = o.size ?? [span[0] * du, span[1] * du];
+    if (kind === "hatch" && o.spacing !== void 0 && (out2.spacing = o.spacing * k), kind === "oil") {
+      for (let name of ["width", "length"]) {
+        let s = o[name] ?? OIL[name].map((v) => v * du);
+        out2[name] = typeof s == "number" ? s * k : s.map((v) => v * k);
+      }
+      let f = o.flow ?? 0;
+      if (out2.flow = this.bent(typeof f == "function" ? f : () => f), typeof o.color == "function") {
+        let back2 = this.back();
+        out2.color = (x, y) => o.color(...back2(x, y));
+      }
+    }
+    let span2 = SPANS[kind];
+    if (span2) {
+      let s = o.size ?? [span2[0] * du, span2[1] * du];
       out2.size = typeof s == "number" ? s * k : [s[0] * k, s[1] * k];
     }
     if (typeof o.angle == "function") {
       let f = this.bent(o.angle);
       out2.angle = f;
-    } else if (o.angle !== void 0 || kind !== "dabs" && (turn || mirrored)) {
+    } else if (o.angle !== void 0 || kind !== "dabs" && kind !== "oil" && (turn || mirrored)) {
       let a = o.angle ?? (kind === "hatch" ? -0.9 : kind === "scumble" ? -0.1 : 0.12);
       out2.angle = (mirrored ? -a : a) + turn, (kind === "stroke" || kind === "contour") && delete out2.angle;
     }
-    o.flow && (out2.flow = this.bent(o.flow)), o.focus && (out2.focus = place2({ pts: o.focus.map((p) => [p[0], p[1]]), closed: !1 }, at).pts);
+    o.flow && kind !== "oil" && (out2.flow = this.bent(o.flow)), o.focus && (out2.focus = place2({ pts: o.focus.map((p) => [p[0], p[1]]), closed: !1 }, at).pts);
     let within = this.frame ? [[...this.frame]] : [];
     if (o.within)
       if ("all" in o.within) for (let s of o.within.all) within.push(this.move(s));
@@ -1919,6 +2099,9 @@ var clipsOf = (o) => {
   }
   dabs(points, o) {
     return this.onto.dabs(points.length ? this.move({ pts: points.length > 1 ? points : [points[0], points[0]], closed: !1 })[0].pts.slice(0, points.length) : [], this.set("dabs", o)), this;
+  }
+  oil(shapes, o) {
+    return this.onto.oil(this.move(shapes), this.set("oil", o)), this;
   }
   view(options) {
     return new _View(this, options, this.du);
@@ -2152,7 +2335,12 @@ var ks = (v) => {
     t.dirty = !0;
   }
   ribbons(target, job) {
-    let t = target, { box, origin, unit, grain, smudge, vertices: V, indices: I } = job, F = 11, px = t.px, stick = job.kind === "stick", clip = job.clip && readAlpha(job.clip, box), mask = job.mask && readAlpha(job.mask.canvas, box), dryness = smoothstep(0.1, 0.7, grain), under = stick && grain > 0.45 ? new Float32Array(box.w * box.h * 4) : null;
+    let t = target, { box, origin, unit, grain, smudge, vertices: V, indices: I } = job, px = t.px, stick = job.kind === "stick";
+    if (job.kind === "oil") {
+      this.oil(t, job);
+      return;
+    }
+    let clip = job.clip && readAlpha(job.clip, box), mask = job.mask && readAlpha(job.mask.canvas, box), dryness = smoothstep(0.1, 0.7, grain), under = stick && grain > 0.45 ? new Float32Array(box.w * box.h * 4) : null;
     if (under) for (let y = 0; y < box.h; y++) under.set(px.subarray(((box.y + y) * t.w + box.x) * 4, ((box.y + y) * t.w + box.x + box.w) * 4), y * box.w * 4);
     let paint = (x, y, s, len, v, hw, press, vTone, vShade, sa, sb) => {
       let gx = x + 0.5, gy = y + 0.5, qx = (gx - origin[0]) / unit, qy = (gy - origin[1]) / unit, a, tone, shade, pick = 0;
@@ -2162,8 +2350,8 @@ var ks = (v) => {
         let broad = smoothstep(5, 13, hw), c = job.tooth * 0.42 / TILE, h = clamp(0.5 + (lerp(this.toothAt(job, qx * (0.86 + 0.26 * k), qy * (0.86 + 0.26 * k)), T(qy * c + 0.37, qx * c + 0.37, TOOTH), 0.16 * k) - 0.5) * (1 + 0.4 * k)), streak = T(s * 0.012 + sa, v * hw * 17e-4 + sb, BRISTLE) - 0.5, slow = T(s * 35e-4 + sb, v * hw * 12e-4 + sa, GRIT), tiny = Math.max(0, 0.5 - 0.6 * unit), edge = clamp(((1 - d) * hw - (1 - h) * (0.8 + 1.2 * k) * Math.min(1, hw * 0.4)) * unit * (0.5 + tiny) + 0.3 + 0.45 * tiny), p = press * (1 - 0.42 * d * d * k) + ((slow - 0.5) * 0.34 + (T(qx * 45e-4 + 0.13, qy * 45e-4 + 0.13, CLOUD) - 0.5) * 0.42) * k * (1 + 0.9 * broad), soft2 = 0.36 + 0.16 * broad, flecks = smoothstep(1 - p - soft2, 1 - p + soft2, h + streak * 0.2 * k) * lerp(1, smoothstep(0.12, 0.5, p), k), clog = smoothstep(0.66, 0.92, p), milk = smoothstep(0.5, 0.78, T(qy * 62e-4 + sa * 0.2 + 0.4, qx * 62e-4 + sb * 0.2 + 0.4, CLOUD)) * 0.42 * press * (1 - d * d), film = Math.max(Math.max(p, 0) * (0.66 - 0.16 * broad) * (1 - d * d) * lerp(1, 0.8 + 0.5 * smoothstep(0.75, 0.3, p), k), milk), solid = clamp(press * 1.1) * (0.84 + 0.16 * smoothstep(0, 0.5, h)), rubbed = 0.9 * Math.min(1, press * 1.25) * smoothstep(0, 0.7, 1 - d) * (0.5 + 0.5 * smoothstep(0.1, 0.9, h + streak * 0.5));
         a = lerp(lerp(solid, 1 - (1 - Math.max(flecks * lerp(0.9, 0.62, broad) * (0.62 + 0.38 * smoothstep(0.2, 0.7, T(qx * 0.019 + 0.6, qy * 0.019 + 0.6, GRIT))), clog * (0.97 - 0.08 * broad))) * (1 - film), k) * edge, rubbed, smudge) * job.opacity, tone = vTone + (T(qx * 6e-3, qy * 6e-3, CLOUD) - 0.5) * 0.9, shade = vShade * (1 - 0.7 * k) + (h - 0.5) * lerp(0.3, 0.12, k) + (slow - 0.5) * lerp(0.5, 0.1, k), pick = 0.34 * k * (1 - flecks) * (0.4 + 1.2 * slow);
       } else {
-        let tooth = this.toothAt(job, qx, qy), hair = T(s * 14e-4 + sa, v * hw * 15e-4 + sb, BRISTLE), clump = T(s * 7e-4 + sb, v * hw * 24e-4 + 0.5 + sa, CLOUD), blur = 0.09 * (sa * 7.13 % 1), side = Math.abs(v) + (clump - 0.5) * 0.34 + (hair - 0.5) * 0.1, end = Math.min(s, len - s) / Math.max(hw, 1), run = s / Math.max(len, 1), lack = grain * (0.3 + 0.55 * clump + 0.5 * run);
-        if (a = (1 - smoothstep(0.8 - blur, 0.8 + Math.max(0.05, 1.2 / (hw * unit)) + blur * 0.4, side)) * smoothstep(0, 0.26, end - hair * 0.2 - clump * 0.24 - 0.5 * v * v) * smoothstep(lack - 0.14, lack + 0.14, hair * 0.62 + tooth * 0.34 + 0.06) * press * (1 - 0.45 * run * run) * job.opacity, a <= 3e-3) return;
+        let tooth = this.toothAt(job, qx, qy), hair = T(s * 14e-4 + sa, v * hw * 15e-4 + sb, BRISTLE), clump = T(s * 7e-4 + sb, v * hw * 24e-4 + 0.5 + sa, CLOUD), blur = 0.09 * (sa * 7.13 % 1), side = Math.abs(v) + (clump - 0.5) * 0.34 + (hair - 0.5) * 0.1, end = Math.min(s, len - s) / Math.max(hw, 1), run2 = s / Math.max(len, 1), lack = grain * (0.3 + 0.55 * clump + 0.5 * run2);
+        if (a = (1 - smoothstep(0.8 - blur, 0.8 + Math.max(0.05, 1.2 / (hw * unit)) + blur * 0.4, side)) * smoothstep(0, 0.26, end - hair * 0.2 - clump * 0.24 - 0.5 * v * v) * smoothstep(lack - 0.14, lack + 0.14, hair * 0.62 + tooth * 0.34 + 0.06) * press * (1 - 0.45 * run2 * run2) * job.opacity, a <= 3e-3) return;
         mask && (a *= this.masked(mask, job, job.rough, gx, gy, qx, qy)), tone = vTone + (clump - 0.5) * 0.18 + (hair - 0.5) * 0.05, shade = vShade + (hair - 0.5) * 0.08 - smoothstep(0.56, 0.76, side) * (1 - smoothstep(0.5, 0.9, grain)) * (1 - smoothstep(0, 0.2, blur)) * 0.24 + (tooth - 0.5) * 0.09;
       }
       if (clip && (a *= alphaAt(clip, gx, gy)), a <= 3e-3) return;
@@ -2178,22 +2366,46 @@ var ks = (v) => {
       let o = (y * t.w + x) * 4, keep = 1 - a;
       px[o] = px[o] * keep + col[0] * a, px[o + 1] = px[o + 1] * keep + col[1] * a, px[o + 2] = px[o + 2] * keep + col[2] * a, px[o + 3] = px[o + 3] * keep + a;
     };
+    this.triangles(box, V, I, (x, y, at, a) => paint(x, y, at(2), at(3), at(4), at(5), at(6), at(7), at(8), V[a + 9], V[a + 10])), t.dirty = !0;
+  }
+  oil(t, job) {
+    let { box, unit, grain, vertices: V, indices: I, ridge = 0, lamp = [0, 0] } = job, px = t.px, clip = job.clip && readAlpha(job.clip, box), height = (s, y, len, hw, p, q) => {
+      let hair = T(s * 1e-3 + p, y * 21e-4 + q, BRISTLE), side = Math.abs(y) / hw, e = (len - s) / hw, lip = smoothstep(0.4, 0.72, side) * (1 - smoothstep(0.72, 0.86, side)), heap = (1 - smoothstep(0.15, 0.85, e)) * smoothstep(-0.05, 0.2, e);
+      return (hair * 0.62 + lip * 0.42 + heap * 0.4 + (1 - side * side) * 0.34) * (1 - smoothstep(0.7, 0.9, side));
+    };
+    this.triangles(box, V, I, (x, y, at, a, tx, ty) => {
+      let s = at(2), len = at(3), v = at(4), hw = at(5), seed = V[a + 9], load = V[a + 10], Y = v * hw, p = seed * 7.31 % 1, q = seed * 13.7 % 1, l = Math.max(Math.hypot(tx, ty), 1e-5), ux = tx / l, uy = ty / l, hair = T(s * 1e-3 + p, Y * 21e-4 + q, BRISTLE), clump = T(s * 16e-4 + q + 0.4, Y * 11e-4 + p + 0.4, CLOUD), run2 = s / Math.max(len, 1), aa = Math.max(0.05, 0.8 / (hw * unit)), side = Math.abs(v) / 0.8 + (clump - 0.5) * 0.34 + (hair - 0.5) * 0.1, k = 1 - smoothstep(1 - aa, 1 + aa, side);
+      k *= smoothstep(0, 0.16, s / hw - 0.1 - 0.35 * v * v - (hair - 0.5) * 0.12) * smoothstep(0, 0.2, (len - s) / hw - hair * 0.34 - 0.4 * v * v);
+      let lack = grain * (0.12 + 0.95 * run2 * run2 + 0.35 * (clump - 0.5));
+      k *= smoothstep(lack - 0.12, lack + 0.1, hair * 0.86 + 0.12 * load);
+      let d = Math.max(0.7, 1 / unit), h0 = height(s, Y, len, hw, p, q), up = ridge * load * Math.min(hw, 16) * 0.34 / d, ds = (height(s + d, Y, len, hw, p, q) - h0) * up, dy = (height(s, Y + d, len, hw, p, q) - h0) * up, sx = ux * ds - uy * dy, sy = uy * ds + ux * dy, lit = -(sx * lamp[0] + sy * lamp[1]) / Math.sqrt(1 + sx * sx + sy * sy), away = Math.max(0, -(-uy * lamp[0] + ux * lamp[1]) * Math.sign(v)), shade = 0.42 * Math.min(1, ridge) * load * away * (1 - smoothstep(0.96, 1.24, Math.abs(v) / 0.8)) * smoothstep(0.1, 0.6, s / hw) * smoothstep(0.1, 0.6, (len - s) / hw), seen = job.opacity * (clip ? alphaAt(clip, x + 0.5, y + 0.5) : 1), al = clamp(k) * seen, all = al + shade * seen * (1 - al);
+      if (all <= 3e-3) return;
+      let o = (y * t.w + x) * 4;
+      for (let c = 0; c < 3; c++) {
+        let base = at(6 + c), own = clamp(base + base * ((hair - 0.5) * 0.2 + (clump - 0.5) * 0.1) + [0.03, 4e-3, -0.034][c] * (clump - 0.5));
+        px[o + c] = px[o + c] * (1 - all) + (lit < 0 ? own * (1 + lit * 0.62) : lerp(own, [1, 0.985, 0.95][c], lit * 0.3 + 0.42 * lit ** 5)) * al;
+      }
+      px[o + 3] = px[o + 3] * (1 - all) + all;
+    }), t.dirty = !0;
+  }
+  /** Every pixel of every triangle, once: `at` reads a value there, a is the first corner, and the last two say which way the stroke runs. */
+  triangles(box, V, I, paint) {
+    let F = 11;
     for (let i = 0; i < I.length; i += 3) {
       let a = I[i] * F, b = I[i + 1] * F, c = I[i + 2] * F, ax = V[a], ay = V[a + 1], area2 = (V[b] - ax) * (V[c + 1] - ay) - (V[c] - ax) * (V[b + 1] - ay);
       if (!area2) continue;
       if (area2 < 0) {
-        let q = b;
-        b = c, c = q, area2 = -area2;
+        let q2 = b;
+        b = c, c = q2, area2 = -area2;
       }
-      let bx = V[b], by = V[b + 1], cx = V[c], cy = V[c + 1], x0 = Math.max(box.x, Math.floor(Math.min(ax, bx, cx))), x1 = Math.min(box.x + box.w - 1, Math.ceil(Math.max(ax, bx, cx))), y0 = Math.max(box.y, Math.floor(Math.min(ay, by, cy))), y1 = Math.min(box.y + box.h - 1, Math.ceil(Math.max(ay, by, cy))), owns = (px0, py0, px1, py1) => py0 === py1 ? px1 > px0 : py1 < py0, ab = owns(ax, ay, bx, by), bc = owns(bx, by, cx, cy), ca = owns(cx, cy, ax, ay);
+      let bx = V[b], by = V[b + 1], cx = V[c], cy = V[c + 1], x0 = Math.max(box.x, Math.floor(Math.min(ax, bx, cx))), x1 = Math.min(box.x + box.w - 1, Math.ceil(Math.max(ax, bx, cx))), y0 = Math.max(box.y, Math.floor(Math.min(ay, by, cy))), y1 = Math.min(box.y + box.h - 1, Math.ceil(Math.max(ay, by, cy))), owns = (px0, py0, px1, py1) => py0 === py1 ? px1 > px0 : py1 < py0, p = V[b + 2] - V[a + 2], q = V[c + 2] - V[a + 2], tx = (p * (cy - ay) - q * (by - ay)) / area2, ty = (q * (bx - ax) - p * (cx - ax)) / area2, ab = owns(ax, ay, bx, by), bc = owns(bx, by, cx, cy), ca = owns(cx, cy, ax, ay);
       for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
         let gx = x + 0.5, gy = y + 0.5, wc = (bx - ax) * (gy - ay) - (gx - ax) * (by - ay), wa = (cx - bx) * (gy - by) - (gx - bx) * (cy - by), wb = (ax - cx) * (gy - cy) - (gx - cx) * (ay - cy);
         if (wa < 0 || wb < 0 || wc < 0 || wc === 0 && !ab || wa === 0 && !bc || wb === 0 && !ca) continue;
-        let ka = wa / area2, kb = wb / area2, kc = wc / area2, at = (n) => V[a + n] * ka + V[b + n] * kb + V[c + n] * kc;
-        paint(x, y, at(2), at(3), at(4), at(5), at(6), at(7), at(8), V[a + 9], V[a + 10]);
+        let ka = wa / area2, kb = wb / area2, kc = wc / area2;
+        paint(x, y, (n) => V[a + n] * ka + V[b + n] * kb + V[c + n] * kc, a, tx, ty);
       }
     }
-    t.dirty = !0;
   }
   paste(target, data) {
     let t = target, px = t.px;
@@ -2374,6 +2586,32 @@ void main(){
   if (a<=.003) discard;
   float rim = smoothstep(.56,.76,side)*(1.-smoothstep(.5,.9,uGrain))*(1.-smoothstep(0.,.2,blur));
   outColor = vec4(pigment(vPaint.y+(clump-.5)*.18+(hair-.5)*.05, vPaint.z+(hair-.5)*.08-rim*.24+(paper.r-.5)*.09)*a, a);
+}`, OIL_FS = HEAD + CLIP + `
+in vec4 vRun; in vec3 vPaint; in vec2 vSeed;
+uniform float uOpacity, uGrain, uRidge; uniform vec2 uLamp;
+vec2 place(){ return vec2(fract(vSeed.x*7.31), fract(vSeed.x*13.7)); }
+float height(float s, float y, float len, float hw){
+  float hair = T(vec2(s*.0010, y*.0021)+place()).a, side = abs(y)/hw, e = (len-s)/hw;
+  float lip = smoothstep(.40,.72,side)*(1.-smoothstep(.72,.86,side)), heap = (1.-smoothstep(.15,.85,e))*smoothstep(-.05,.2,e);
+  return (hair*.62+lip*.42+heap*.40+(1.-side*side)*.34)*(1.-smoothstep(.70,.90,side));
+}
+void main(){
+  float s=vRun.x, len=vRun.y, v=vRun.z, hw=vRun.w, load=vSeed.y, y=v*hw; vec2 g=gl_FragCoord.xy;
+  vec2 t = vec2(dFdx(s), dFdy(s)); t /= max(length(t), 1e-5); vec2 n = vec2(-t.y, t.x);
+  float hair = T(vec2(s*.0010, y*.0021)+place()).a, clump = T(vec2(s*.0016, y*.0011)+place().yx+.4).g, run = s/max(len,1.);
+  float aa = max(.05, .8/(hw*uUnit)), side = abs(v)/.8+(clump-.5)*.34+(hair-.5)*.10;
+  float a = 1.-smoothstep(1.-aa, 1.+aa, side);
+  a *= smoothstep(0.,.16, s/hw-.10-.35*v*v-(hair-.5)*.12)*smoothstep(0.,.20, (len-s)/hw-hair*.34-.4*v*v);
+  float lack = uGrain*(.12+.95*run*run+.35*(clump-.5)); a *= smoothstep(lack-.12, lack+.10, hair*.86+.12*load);
+  float d = max(.7, 1./uUnit), h0 = height(s,y,len,hw), up = uRidge*load*min(hw,16.)*.34;
+  vec2 slope = (t*(height(s+d,y,len,hw)-h0)+n*(height(s,y+d,len,hw)-h0))*up/d;
+  float lit = dot(-slope, uLamp)/sqrt(1.+dot(slope,slope));
+  vec3 col = clamp(vPaint+vPaint*((hair-.5)*.20+(clump-.5)*.10)+vec3(.030,.004,-.034)*(clump-.5), 0., 1.);
+  col = lit < 0. ? col*(1.+lit*.62) : mix(col, vec3(1.,.985,.95), lit*.30+.42*pow(lit,5.));
+  float out1 = abs(v)/.8, away = max(0., -dot(n*sign(v), uLamp)), shade = .42*min(1.,uRidge)*load*away*(1.-smoothstep(.96,1.24,out1))*smoothstep(.1,.6,s/hw)*smoothstep(.1,.6,(len-s)/hw);
+  float k = uOpacity*clipAt(g); a = clamp(a,0.,1.)*k; float all = a+shade*k*(1.-a);
+  if (all <= .003) discard;
+  outColor = vec4(col*a, all);
 }`, SHOW_VS = `#version 300 es
 uniform mat3 uMatrix; uniform vec2 uSize, uView; out vec2 vUv;
 void main(){ vec2 c = vec2(gl_VertexID&1, gl_VertexID>>1); vUv=c; vec3 p = uMatrix*vec3(c*uSize,1.); gl_Position = vec4(p.x/uView.x*2.-1., 1.-p.y/uView.y*2., 0., 1.); }`, SHOW_FS = `#version 300 es
@@ -2422,7 +2660,7 @@ var Unit = { Tile: 0, Ramp: 1, Mask: 2, Field: 3, Clip: 4, Under: 5 }, units = {
       for (let [u, i] of Object.entries(units)) gl.uniform1i(at(u), i);
       this.programs[name] = { program, at };
     };
-    build("paper", QUAD_VS, PAPER_FS), build("wash", QUAD_VS, WASH_FS), build("stick", RIBBON_VS, STICK_FS), build("bristle", RIBBON_VS, BRISTLE_FS), build("copy", QUAD_VS, COPY_FS), build("show", SHOW_VS, SHOW_FS), this.quad = gl.createVertexArray(), this.vao = gl.createVertexArray(), gl.bindVertexArray(this.vao), this.buffers = [gl.createBuffer(), gl.createBuffer()], gl.bindBuffer(gl.ARRAY_BUFFER, this.buffers[0]), gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.buffers[1]), [[2, 0], [4, 2], [3, 6], [2, 9]].forEach(([n, o], i) => {
+    build("paper", QUAD_VS, PAPER_FS), build("wash", QUAD_VS, WASH_FS), build("stick", RIBBON_VS, STICK_FS), build("bristle", RIBBON_VS, BRISTLE_FS), build("oil", RIBBON_VS, OIL_FS), build("copy", QUAD_VS, COPY_FS), build("show", SHOW_VS, SHOW_FS), this.quad = gl.createVertexArray(), this.vao = gl.createVertexArray(), gl.bindVertexArray(this.vao), this.buffers = [gl.createBuffer(), gl.createBuffer()], gl.bindBuffer(gl.ARRAY_BUFFER, this.buffers[0]), gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.buffers[1]), [[2, 0], [4, 2], [3, 6], [2, 9]].forEach(([n, o], i) => {
       gl.enableVertexAttribArray(i), gl.vertexAttribPointer(i, n, gl.FLOAT, !1, 44, o * 4);
     }), gl.bindVertexArray(null), gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1), gl.disable(gl.DITHER), this.upload("tile", Unit.Tile, gl.REPEAT, () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, TILE, TILE, 0, gl.RGBA, gl.FLOAT, tiles()));
   }
@@ -2494,7 +2732,7 @@ var Unit = { Tile: 0, Ramp: 1, Mask: 2, Field: 3, Clip: 4, Under: 5 }, units = {
     let gl = this.gl, pick = job.kind === "stick" && job.grain > 0.45;
     pick && this.copyUnder(target, job.box);
     let p = this.begin(job.kind, target);
-    this.common(p, job, job.offsets), this.masks(p, job.box, job.mask, job.clip, job.rough), gl.uniform1f(p.at("uOpacity"), job.opacity), gl.uniform1f(p.at("uGrain"), job.grain), gl.uniform1f(p.at("uSmudge"), job.smudge), job.kind === "stick" && (gl.uniform1f(p.at("uPick"), pick ? 1 : 0), gl.uniform4f(p.at("uBox"), job.box.x, job.box.y, job.box.w, job.box.h)), job.kind === "bristle" && gl.uniform1f(p.at("uHasMask"), job.mask ? 1 : 0), gl.enable(gl.BLEND), gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA), gl.enable(gl.SCISSOR_TEST), gl.scissor(job.box.x, job.box.y, job.box.w, job.box.h), gl.bindVertexArray(this.vao), gl.bindBuffer(gl.ARRAY_BUFFER, this.buffers[0]), gl.bufferData(gl.ARRAY_BUFFER, job.vertices, gl.STREAM_DRAW), gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, job.indices, gl.STREAM_DRAW), gl.drawElements(gl.TRIANGLES, job.indices.length, gl.UNSIGNED_INT, 0), gl.bindVertexArray(null), gl.disable(gl.SCISSOR_TEST);
+    this.common(p, job, job.offsets), this.masks(p, job.box, job.mask, job.clip, job.rough), gl.uniform1f(p.at("uOpacity"), job.opacity), gl.uniform1f(p.at("uGrain"), job.grain), gl.uniform1f(p.at("uSmudge"), job.smudge), job.kind === "stick" && (gl.uniform1f(p.at("uPick"), pick ? 1 : 0), gl.uniform4f(p.at("uBox"), job.box.x, job.box.y, job.box.w, job.box.h)), job.kind === "oil" && (gl.uniform1f(p.at("uRidge"), job.ridge ?? 0), gl.uniform2f(p.at("uLamp"), ...job.lamp ?? [0, 0])), job.kind === "bristle" && gl.uniform1f(p.at("uHasMask"), job.mask ? 1 : 0), gl.enable(gl.BLEND), gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA), gl.enable(gl.SCISSOR_TEST), gl.scissor(job.box.x, job.box.y, job.box.w, job.box.h), gl.bindVertexArray(this.vao), gl.bindBuffer(gl.ARRAY_BUFFER, this.buffers[0]), gl.bufferData(gl.ARRAY_BUFFER, job.vertices, gl.STREAM_DRAW), gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, job.indices, gl.STREAM_DRAW), gl.drawElements(gl.TRIANGLES, job.indices.length, gl.UNSIGNED_INT, 0), gl.bindVertexArray(null), gl.disable(gl.SCISSOR_TEST);
   }
   paste(target, data) {
     let gl = this.gl, p = this.begin("copy", target), flat = new Uint8Array(data.length);
@@ -2707,7 +2945,7 @@ function createStageCore(options) {
       typeof window < "u" && window.__daubwright && (window.__daubwright = { ...window.__daubwright, ready: !1, error: String(error) });
     }
   };
-  for (let name of ["wash", "scumble", "stroke", "contour", "hatch", "dabs", "clear"]) Object.assign(stage, { [name](...args) {
+  for (let name of ["wash", "scumble", "stroke", "contour", "hatch", "dabs", "oil", "clear"]) Object.assign(stage, { [name](...args) {
     return check(), ground[name](...args), this;
   } });
   return Object.assign(stage, { view: (o) => ground.view(o) }), stage;
@@ -2924,8 +3162,8 @@ function quadruped({ x, y, height, build = "dog", stance = "stand", facing = 1, 
 }
 function bird({ x, y, height, facing = 1, lean = 45, wing = "folded", leg = 0.16, neck = 0.08, beak = 0.1, tail = 0.38, plump = 1, look: look2 = 0, lift = 0 }) {
   [x, y, height].every(Number.isFinite) || bad("bird: x, y and height are required numbers"), ["folded", "up", "down"].includes(wing) || bad("bird: wing is folded, up or down");
-  let F = facing < 0 ? -1 : 1, H = height, size = H * (1 - leg - neck) * 0.72, a = rad3(lean), ax = [Math.sin(a) * F, -Math.cos(a)], back2 = [-Math.cos(a) * F, -Math.sin(a)], c = [x + ax[0] * size * 0.1, y - lift - leg * H - size * 0.36], on = (u, v) => [c[0] + ax[0] * u * size + back2[0] * v * size, c[1] + ax[1] * u * size + back2[1] * v * size], fat = 0.3 * plump, body = blob([on(0.5, 0), on(0.3, fat * 0.8), on(-0.1, fat * 0.92), on(-0.5, fat * 0.42), on(-0.56, 0), on(-0.34, -fat * 0.7), on(0.05, -fat * 1.12), on(0.36, -fat * 0.8)]), r = size * 0.23, base = on(0.42, fat * 0.15), hx = base[0] + ax[0] * neck * H * 0.4 + F * r * 0.25, hy = base[1] - neck * H - r * 0.55, turn = rad3(look2), h = (u, v) => [hx + (Math.cos(turn) * u * F + Math.sin(turn) * v * F) * r, hy + (Math.sin(turn) * u - Math.cos(turn) * v) * r], bk = beak * H / r, root = on(0.22, fat * 0.35), span = size * 1.15, feather = wing === "folded" ? blob([on(0.3, fat * 0.35), on(0.1, fat * 0.72), on(-0.35, fat * 0.7), [...on(-0.78, fat * 0.34), 1], on(-0.3, -fat * 0.1), on(0.08, -fat * 0.28)]) : (() => {
-    let d = wing === "up" ? -1 : 1, p = (u, v) => [root[0] - F * u * span, root[1] + d * v * span];
+  let F = facing < 0 ? -1 : 1, H = height, size = H * (1 - leg - neck) * 0.72, a = rad3(lean), ax = [Math.sin(a) * F, -Math.cos(a)], back2 = [-Math.cos(a) * F, -Math.sin(a)], c = [x + ax[0] * size * 0.1, y - lift - leg * H - size * 0.36], on = (u, v) => [c[0] + ax[0] * u * size + back2[0] * v * size, c[1] + ax[1] * u * size + back2[1] * v * size], fat = 0.3 * plump, body = blob([on(0.5, 0), on(0.3, fat * 0.8), on(-0.1, fat * 0.92), on(-0.5, fat * 0.42), on(-0.56, 0), on(-0.34, -fat * 0.7), on(0.05, -fat * 1.12), on(0.36, -fat * 0.8)]), r = size * 0.23, base = on(0.42, fat * 0.15), hx = base[0] + ax[0] * neck * H * 0.4 + F * r * 0.25, hy = base[1] - neck * H - r * 0.55, turn = rad3(look2), h = (u, v) => [hx + (Math.cos(turn) * u * F + Math.sin(turn) * v * F) * r, hy + (Math.sin(turn) * u - Math.cos(turn) * v) * r], bk = beak * H / r, root = on(0.22, fat * 0.35), span2 = size * 1.15, feather = wing === "folded" ? blob([on(0.3, fat * 0.35), on(0.1, fat * 0.72), on(-0.35, fat * 0.7), [...on(-0.78, fat * 0.34), 1], on(-0.3, -fat * 0.1), on(0.08, -fat * 0.28)]) : (() => {
+    let d = wing === "up" ? -1 : 1, p = (u, v) => [root[0] - F * u * span2, root[1] + d * v * span2];
     return blob([[...p(-0.12, 0), 1], p(-0.1, 0.45), p(0.12, 0.88), [...p(0.42, 1.12), 1], p(0.46, 0.76), p(0.52, 0.42), [...p(0.42, 0.04), 1]]);
   })(), hip = on(-0.08, -fat * 0.75), legs = [-0.06, 0.08].map((o) => {
     let top = [hip[0] + o * size * F, hip[1]], foot = [x + F * o * size * 1.5, y - lift], knee = [(top[0] + foot[0]) / 2 - F * leg * H * 0.16, (top[1] + foot[1]) / 2];
@@ -3368,8 +3606,8 @@ function timeline({ seconds, tracks, loop = !1, marks = {} }) {
     let n = keys.length, first = keys[0], last = keys[n - 1];
     if (t < first[0] || t >= last[0]) {
       if (!loop || n === 1) return t < first[0] ? first[1] : last[1];
-      let span = first[0] + seconds - last[0], gone = t >= last[0] ? t - last[0] : t + seconds - last[0];
-      return blend2(last[1], first[1], (first[2] ?? ease.linear)(gone / span), name);
+      let span2 = first[0] + seconds - last[0], gone = t >= last[0] ? t - last[0] : t + seconds - last[0];
+      return blend2(last[1], first[1], (first[2] ?? ease.linear)(gone / span2), name);
     }
     let i = 1;
     for (; keys[i][0] <= t; ) i++;
@@ -4012,8 +4250,8 @@ var oval = (cx, cy, rx, ry, square, gap) => {
     for (let i = 0; i < 96; i++) pts.push(on(i / 96 * Math.PI * 2));
     return { pts, closed: !0 };
   }
-  let from = gap.at + gap.width, span = Math.PI * 2 - gap.width * 2;
-  for (let i = 0; i <= 96; i++) pts.push(on(from + i / 96 * span));
+  let from = gap.at + gap.width, span2 = Math.PI * 2 - gap.width * 2;
+  for (let i = 0; i <= 96; i++) pts.push(on(from + i / 96 * span2));
   let [ex, ey] = pts.at(-1), [sx, sy] = pts[0], [tx, ty] = gap.tip, mx = (ex + sx) / 2, my = (ey + sy) / 2, bow = 0.12, curve2 = (ax, ay, bx, by, side) => {
     for (let i = 1; i < 8; i++) {
       let t = i / 8, k = Math.sin(t * Math.PI) * bow * side;
@@ -4504,7 +4742,7 @@ async function createStage(options) {
   let core = createStageCore(options);
   return Object.assign(core, attachMotion(core, options));
 }
-var version = "0.2.2";
+var version = "0.2.3";
 export {
   DaubwrightError,
   MAX_STEPS,
@@ -4530,6 +4768,7 @@ export {
   contains,
   controls,
   createStage,
+  currents,
   curve,
   cutter,
   cycle,

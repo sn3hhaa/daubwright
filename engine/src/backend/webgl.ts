@@ -1,7 +1,7 @@
 import { DaubwrightError } from "../errors.ts";
 import { RAMP, SHADES } from "../colour.ts";
 import { TILE, tiles } from "../tiles.ts";
-import { BRISTLE_FS, COPY_FS, PAPER_FS, QUAD_VS, RIBBON_VS, SHOW_FS, SHOW_VS, STICK_FS, WASH_FS } from "./shaders.ts";
+import { BRISTLE_FS, COPY_FS, OIL_FS, PAPER_FS, QUAD_VS, RIBBON_VS, SHOW_FS, SHOW_VS, STICK_FS, WASH_FS } from "./shaders.ts";
 import { MAX_BLOOMS, RIBBON_FLOATS } from "./types.ts";
 import type { Box, Draw, MarkJob, Mask, Painter, RibbonJob, Target, WashJob } from "./types.ts";
 import type { Rect } from "../types.ts";
@@ -55,7 +55,7 @@ export class WebGLPainter implements Painter {
       for (const [u, i] of Object.entries(units)) gl.uniform1i(at(u), i);
       this.programs[name] = { program, at };
     };
-    build("paper", QUAD_VS, PAPER_FS); build("wash", QUAD_VS, WASH_FS); build("stick", RIBBON_VS, STICK_FS); build("bristle", RIBBON_VS, BRISTLE_FS);
+    build("paper", QUAD_VS, PAPER_FS); build("wash", QUAD_VS, WASH_FS); build("stick", RIBBON_VS, STICK_FS); build("bristle", RIBBON_VS, BRISTLE_FS); build("oil", RIBBON_VS, OIL_FS);
     build("copy", QUAD_VS, COPY_FS); build("show", SHOW_VS, SHOW_FS);
     this.quad = gl.createVertexArray(); this.vao = gl.createVertexArray();
     gl.bindVertexArray(this.vao);
@@ -164,6 +164,7 @@ export class WebGLPainter implements Painter {
     this.common(p, job, job.offsets); this.masks(p, job.box, job.mask, job.clip, job.rough);
     gl.uniform1f(p.at("uOpacity"), job.opacity); gl.uniform1f(p.at("uGrain"), job.grain); gl.uniform1f(p.at("uSmudge"), job.smudge);
     if (job.kind === "stick") { gl.uniform1f(p.at("uPick"), pick ? 1 : 0); gl.uniform4f(p.at("uBox"), job.box.x, job.box.y, job.box.w, job.box.h); }
+    if (job.kind === "oil") { gl.uniform1f(p.at("uRidge"), job.ridge ?? 0); gl.uniform2f(p.at("uLamp"), ...(job.lamp ?? [0, 0]) as [number, number]); }
     if (job.kind === "bristle") { gl.uniform1f(p.at("uHasMask"), job.mask ? 1 : 0); }
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.enable(gl.SCISSOR_TEST); gl.scissor(job.box.x, job.box.y, job.box.w, job.box.h);

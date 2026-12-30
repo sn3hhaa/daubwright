@@ -82,12 +82,13 @@ A Skill is a folder of instructions and tools that your AI agent reads. You add 
 5. **Ask for what you want, in your own words.** For example:
    - A picture: "Paint a fox asleep on a red armchair, late afternoon light."
    - A poster: "Paint a poster of a lemon tree with the words SUMMER MARKET, SATURDAY 10 TO 4."
+   - From a photo: "Make this photo of my garden move, as a painting."
    - A short clip: "Paint a four-second looping GIF of a paper lantern swinging in the rain."
 6. **Look at what it made and say what to change.** For example: "Make the fox bigger and the wall darker." Do this as often as you like.
 
 **If something goes wrong**
 
-- **The agent doesn't use the Skill:** close it and start it again in the same folder, or say "Use Daubwright" in your request.
+- **The agent doesn't use the Skill:** close it and start it again in the same folder. You never have to name the Skill: any request for something to look at should open it.
 - **No browser found:** install Chrome, Chromium or Edge. If you have one already, tell your agent where it is.
 - **FFmpeg is missing:** install it, or ask for a GIF. Pictures and GIFs work without it.
 
@@ -122,12 +123,13 @@ flowchart LR
 |---|---|
 | Guides | [`SKILL.md`](skills/daubwright/SKILL.md) sets the order of work. The [`references`](skills/daubwright/references) cover composition, colour, characters, stories and more. |
 | The hand | [`hand.js`](skills/daubwright/assets/engine/hand.js) is the house look: a few big washes, loose broken lines, calm open space. You can ask for another look. |
+| Thick paint | [`oil.ts`](engine/src/oil.ts) lays ridged strokes that follow a flow, with light on the ridges, still or moving. |
 | Marks | [`marks.ts`](engine/src/marks.ts) turns each stroke into drawing, with wobble, line weight and brush touches. |
 | Paint | [`shaders.ts`](engine/src/backend/shaders.ts) holds the paint itself as GLSL. [`cpu.ts`](engine/src/backend/cpu.ts) does the same sums without a graphics card. |
 | Paper and grain | [`tiles.ts`](engine/src/tiles.ts) builds the paper tooth, edge grit and brush bristles from fixed seeds, so the same program paints the same picture again on your computer. |
 | Movement | [`motion`](engine/src/motion) has the rigs, walks, cameras and cuts. It moves finished paintings, so the paint doesn't flicker. |
 | 3D | [`space`](engine/src/space) builds places you can walk into, made of paint. |
-| Your own video and photos | [`repaint`](engine/src/repaint) paints your video again from its shapes, frame by frame. The [flipbook](skills/daubwright/assets/flipbook) and [photobooth](skills/daubwright/assets/photobooth) pages open with a double click, and your files stay on your computer. |
+| Your own video and photos | [`repaint`](engine/src/repaint) paints your video again from its shapes, frame by frame. [`photo-clip.mjs`](skills/daubwright/scripts/photo-clip.mjs) turns one photo into a painted clip that gently moves. The [flipbook](skills/daubwright/assets/flipbook) and [photobooth](skills/daubwright/assets/photobooth) pages open with a double click, and your files stay on your computer. |
 | Checking and saving | [`look.mjs`](skills/daubwright/scripts/look.mjs) helps the agent judge a picture. [`capture.mjs`](skills/daubwright/scripts/capture.mjs) saves the files. |
 
 More detail is in [How the engine works](docs/how-the-engine-works.md).
@@ -153,7 +155,8 @@ The installed Skill has no packages to download and paints without a network. On
 - **It takes time.** A picture takes several rounds of painting and fixing. A film takes much longer. Both use your agent's plan or credits.
 - **You won't get the same picture twice.** An agent paints the same request differently each time. Keep the program it gives you if you want to make that picture again.
 - **There is no sound.** Add it in a video editor.
-- **It isn't for photoreal, pixel-art or flat vector pictures.**
+- **Everything looks painted or drawn.** You can ask for any style and it will be made with the same engine, but a photoreal picture will look like a careful painting, not a photograph.
+- **A photo that moves, moves gently.** Breath, hair, a small tilt of the head, a held camera. It cannot turn a head to the side or make someone walk.
 - **Finger frames are tested on computer-made hands only**, not yet on a real person's. They need good light and a one-time 17 MB hand-tracking download ([how](skills/daubwright/references/finger-frame.md)).
 - **It is tested mainly on Linux.** On Windows there has been one small test, on one laptop: installing, starting a piece and saving a picture worked. It has not been tested on a Mac.
 

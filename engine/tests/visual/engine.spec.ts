@@ -35,6 +35,16 @@ test("the same calls give the same bytes, and another seed does not", async ({ p
   }
 });
 
+test("thick paint: both painters agree, nothing stays bare, and a moving flow closes without flicker", async ({ page }) => {
+  const r = await run<{ mean: number[]; bare: number; join: number; step: number; far: number }>(page, `
+    const flow = d.currents({ swirls: [{ x: 200, y: 150, r: 110 }], wave: 0.3 }), color = ["#1b2b63", "#27509c", "#8fc4d6"];
+    const at = async (phase, backend) => { const s = await d.createStage({ ${size}, backend }); if (s.backend !== backend) throw new Error("got " + s.backend); s.oil(d.rect(-20, -20, 440, 340), { color, flow, phase, travel: 40, turns: 1 }); return pixels(s); };
+    const a = await at(0, "webgl2"), mean = (p, q) => apart(p, q).mean.reduce((x, y) => x + y) / 3; let bare = 0; for (let i = 0; i < a.length; i += 4) if (a[i] > a[i + 2] + 10) bare++;
+    return { mean: apart(a, await at(0, "cpu")).mean, bare: bare / (a.length / 4), join: mean(await at(119 / 120, "webgl2"), a), step: mean(a, await at(1 / 120, "webgl2")), far: mean(a, await at(0.5, "webgl2")) };`);
+  for (const channel of r.mean) expect(channel).toBeLessThan(2);
+  expect(r.bare).toBeLessThan(0.01); expect(r.step).toBeGreaterThan(0); expect(r.join).toBeLessThan(r.step * 1.5); expect(r.step).toBeLessThan(r.far * 0.5);
+});
+
 test("both painters paint the same picture", async ({ page }) => {
   const r = await run<{ mean: number[] }>(page, `const m = async (backend) => { const s = sampler(await d.createStage({ ${size}, backend })); if (s.backend !== backend) throw new Error("got " + s.backend); return pixels(s); }; return apart(await m("webgl2"), await m("cpu"));`);
   for (const channel of r.mean) expect(channel).toBeLessThan(2);

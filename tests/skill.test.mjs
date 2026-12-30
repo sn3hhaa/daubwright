@@ -76,6 +76,13 @@ test("errors reach the terminal", () => {
   assert.match(node("capture.mjs", path.join(tmp, "a still"), "--out", path.join(tmp, "x.gif")).stderr, /need a loop/);
 });
 
+test("a page that will never be ready fails soon and says what to do, and a slow one is waited for", () => {
+  const go = (name, body) => node("capture.mjs", page(name, body), "--out", path.join(tmp, name + ".png")), start = "const s = await F.createStage({ width: 100, height: 100, seed: 't' }); s.wash(F.ellipse(50, 50, 20), { color: '#803020' });";
+  const other = go("no engine", "document.body.append(document.createElement('canvas'));"); assert.equal(other.status, 1); assert.match(other.stderr, /nothing was painted with the engine/);
+  const stuck = go("no end", start); assert.equal(stuck.status, 1); assert.match(stuck.stderr, /never said it was ready/);
+  ok(go("slow", start + " for (const end = performance.now() + 15000; performance.now() < end;); s.render();"));
+});
+
 test("a random picture fails --twice", () => {
   const r = node("capture.mjs", page("random", "const s = await F.createStage({ width: 100, height: 100, seed: 't' }); s.wash(F.ellipse(50, 50, 10 + Math.random() * 30), { color: '#803020' }); s.render();"), "--out", path.join(tmp, "r.png"), "--twice");
   assert.equal(r.status, 1); assert.match(r.stderr, /not deterministic/);

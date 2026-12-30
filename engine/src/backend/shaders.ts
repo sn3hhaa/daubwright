@@ -150,6 +150,35 @@ void main(){
   outColor = vec4(pigment(vPaint.y+(clump-.5)*.18+(hair-.5)*.05, vPaint.z+(hair-.5)*.08-rim*.24+(paper.r-.5)*.09)*a, a);
 }`;
 
+/** Thick paint. Its height comes from the bristles, the bead a brush pushes to its sides and the heap where it lifts; light rakes across that. */
+export const OIL_FS = HEAD + CLIP + `
+in vec4 vRun; in vec3 vPaint; in vec2 vSeed;
+uniform float uOpacity, uGrain, uRidge; uniform vec2 uLamp;
+vec2 place(){ return vec2(fract(vSeed.x*7.31), fract(vSeed.x*13.7)); }
+float height(float s, float y, float len, float hw){
+  float hair = T(vec2(s*.0010, y*.0021)+place()).a, side = abs(y)/hw, e = (len-s)/hw;
+  float lip = smoothstep(.40,.72,side)*(1.-smoothstep(.72,.86,side)), heap = (1.-smoothstep(.15,.85,e))*smoothstep(-.05,.2,e);
+  return (hair*.62+lip*.42+heap*.40+(1.-side*side)*.34)*(1.-smoothstep(.70,.90,side));
+}
+void main(){
+  float s=vRun.x, len=vRun.y, v=vRun.z, hw=vRun.w, load=vSeed.y, y=v*hw; vec2 g=gl_FragCoord.xy;
+  vec2 t = vec2(dFdx(s), dFdy(s)); t /= max(length(t), 1e-5); vec2 n = vec2(-t.y, t.x);
+  float hair = T(vec2(s*.0010, y*.0021)+place()).a, clump = T(vec2(s*.0016, y*.0011)+place().yx+.4).g, run = s/max(len,1.);
+  float aa = max(.05, .8/(hw*uUnit)), side = abs(v)/.8+(clump-.5)*.34+(hair-.5)*.10;
+  float a = 1.-smoothstep(1.-aa, 1.+aa, side);
+  a *= smoothstep(0.,.16, s/hw-.10-.35*v*v-(hair-.5)*.12)*smoothstep(0.,.20, (len-s)/hw-hair*.34-.4*v*v);
+  float lack = uGrain*(.12+.95*run*run+.35*(clump-.5)); a *= smoothstep(lack-.12, lack+.10, hair*.86+.12*load);
+  float d = max(.7, 1./uUnit), h0 = height(s,y,len,hw), up = uRidge*load*min(hw,16.)*.34;
+  vec2 slope = (t*(height(s+d,y,len,hw)-h0)+n*(height(s,y+d,len,hw)-h0))*up/d;
+  float lit = dot(-slope, uLamp)/sqrt(1.+dot(slope,slope));
+  vec3 col = clamp(vPaint+vPaint*((hair-.5)*.20+(clump-.5)*.10)+vec3(.030,.004,-.034)*(clump-.5), 0., 1.);
+  col = lit < 0. ? col*(1.+lit*.62) : mix(col, vec3(1.,.985,.95), lit*.30+.42*pow(lit,5.));
+  float out1 = abs(v)/.8, away = max(0., -dot(n*sign(v), uLamp)), shade = .42*min(1.,uRidge)*load*away*(1.-smoothstep(.96,1.24,out1))*smoothstep(.1,.6,s/hw)*smoothstep(.1,.6,(len-s)/hw);
+  float k = uOpacity*clipAt(g); a = clamp(a,0.,1.)*k; float all = a+shade*k*(1.-a);
+  if (all <= .003) discard;
+  outColor = vec4(col*a, all);
+}`;
+
 export const SHOW_VS = `#version 300 es
 uniform mat3 uMatrix; uniform vec2 uSize, uView; out vec2 vUv;
 void main(){ vec2 c = vec2(gl_VertexID&1, gl_VertexID>>1); vUv=c; vec3 p = uMatrix*vec3(c*uSize,1.); gl_Position = vec4(p.x/uView.x*2.-1., 1.-p.y/uView.y*2., 0., 1.); }`;

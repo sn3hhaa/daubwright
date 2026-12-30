@@ -2,16 +2,19 @@ import { colorList, family, hexToRgb, pigmentRamp, tint } from "./colour.ts";
 import { DaubwrightError, bad } from "./errors.ts";
 import { clamp, makeRng, smoothstep } from "./math.ts";
 import { contourPaths, dabShapes, hatchPaths, limbPaths, part, ribbonMesh, scumblePatches, strokePaths, wander, washTouches } from "./marks.ts";
+import { oilCoat, oilMesh, oilStrokes } from "./oil.ts";
 import { rasterClip, rasterMask } from "./raster.ts";
 import { bounds, place } from "./shapes.ts";
 import type { Path, Settled } from "./marks.ts";
+import type { OilStroke } from "./oil.ts";
 import type { ClipList } from "./raster.ts";
 import type { Box, Mask, MarkJob, Painter, Target } from "./backend/types.ts";
-import type { ContourOptions, DabOptions, HatchOptions, MarkOptions, PlaceOptions, Rect, ScumbleOptions, Shape, Shapes, StrokeOptions, Surface, ViewOptions, WashOptions } from "./types.ts";
+import type { ContourOptions, DabOptions, HatchOptions, MarkOptions, OilOptions, PlaceOptions, Rect, ScumbleOptions, Shape, Shapes, StrokeOptions, Surface, ViewOptions, WashOptions } from "./types.ts";
 
 /** What every surface of a stage shares: one painter, one paper, one scale. */
 export interface Paper { painter: Painter; seed: string; scale: number; /** Design px per thousandth of the short side. */ du: number; unit: number; tooth: number; /** The way the whole picture moves, from the stage options. */ flow?: ((x: number, y: number) => number) | undefined; check(): void }
 
+const PLAIN = pigmentRamp("#ffffff");
 const COMMON = ["color", "opacity", "seed", "within", "without"];
 const KNOWN = {
   wash: ["variation", "mottle", "patches", "pooling", "blooms", "wobble", "rough", "soft", "dry", "crumble", "angle", "mode", "wet", "flow", "family"],
@@ -20,14 +23,17 @@ const KNOWN = {
   contour: ["width", "vary", "halo", "pressure", "tooth", "taper", "wobble", "slip", "breaks", "overshoot", "passes", "from", "to"],
   hatch: ["width", "spacing", "angle", "pressure", "tooth", "overshoot", "jitter", "bend", "fade", "flow", "scribble", "smudge"],
   dabs: ["size", "squash", "angle", "tooth"],
+  oil: ["width", "length", "flow", "cover", "ridge", "load", "dry", "jitter", "vary", "edge", "light", "under", "phase", "travel", "turns"],
 } as const;
 type Kind = keyof typeof KNOWN;
 /** Options measured in design px, with defaults for a short side of 1000. */
 const SIZES: Record<Kind, Record<string, number>> = {
-  wash: { wobble: 2.2, soft: 0 }, stroke: { width: 6, wobble: 1.2 }, contour: { width: 7.4 / 1.4, wobble: 2.4, slip: 2.2, overshoot: 22 }, hatch: { width: 5, overshoot: 4 }, dabs: {}, scumble: {},
+  wash: { wobble: 2.2, soft: 0 }, stroke: { width: 6, wobble: 1.2 }, contour: { width: 7.4 / 1.4, wobble: 2.4, slip: 2.2, overshoot: 22 }, hatch: { width: 5, overshoot: 4 }, dabs: {}, scumble: {}, oil: { travel: 70, edge: 4 },
 };
 /** Sizes that may be a number or a [low, high] pair, in design px for a short side of 1000. */
 const SPANS: Partial<Record<Kind, readonly [number, number]>> = { dabs: [10, 20], scumble: [150, 420] };
+/** The same for oil, which has two. */
+const OIL = { width: [11, 21], length: [56, 140] } as const;
 const listOf = (shapes: Shapes): readonly Shape[] => (Array.isArray(shapes) ? shapes : [shapes]) as readonly Shape[];
 
 function checkShapes(kind: string, shapes: Shapes): readonly Shape[] {
@@ -45,9 +51,10 @@ function checkOptions(kind: Kind, o: MarkOptions): void {
   for (const [k, v] of Object.entries(o)) {
     if (!known.includes(k)) throw new DaubwrightError("unknown-option", kind + ': unknown option "' + k + '". Options: ' + known.join(", "));
     if (typeof v === "number" && !Number.isFinite(v) && k !== "seed") bad(kind + ": " + k + " is not a finite number");
-    if (v !== undefined && typeof v !== "number" && !["color", "seed", "within", "without", "mode", "flow", "focus", "size", "halo", ...(kind === "scumble" ? ["angle"] : [])].includes(k)) bad(kind + ": " + k + " must be a number");
+    if (v !== undefined && typeof v !== "number" && !["color", "under", "seed", "within", "without", "mode", "flow", "focus", "size", "halo", ...(kind === "oil" ? ["width", "length"] : []), ...(kind === "scumble" ? ["angle"] : [])].includes(k)) bad(kind + ": " + k + " must be a number");
   }
   if (!o.color) bad(kind + ": color is required");
+  if (kind === "oil" && typeof o.color === "function") return;
   const colors = colorList(o.color);
   if (!colors.length) bad(kind + ": color is an empty list");
   colors.forEach(hexToRgb);
@@ -102,20 +109,25 @@ export class PaintSurface implements Surface {
   hatch(shapes: Shapes, o: HatchOptions): this { return this.mark("hatch", shapes, o); }
   dabs(points: ReadonlyArray<readonly [number, number]>, o: DabOptions): this { return this.mark("dabs", points, o); }
 
-  private mark(kind: Kind, shapes: unknown, given: MarkOptions): this {
+  oil(shapes: Shapes, o: OilOptions): this { return this.mark("oil", shapes, o); }
+
+  private mark(kind: Kind, shapes: unknown, given: MarkOptions | OilOptions): this {
     this.paperOf.check();
-    checkOptions(kind, given);
+    checkOptions(kind, given as MarkOptions);
     if (kind !== "dabs") checkShapes(kind, shapes as Shapes);
     else if (!Array.isArray(shapes) || shapes.some((p) => !Number.isFinite(p?.[0]) || !Number.isFinite(p?.[1]))) bad("dabs: expected a list of [x, y] points");
     const du = this.paperOf.du, o: any = { ...given };
     for (const k in SIZES[kind]) o[k] ??= SIZES[kind][k]! * du;
-    if (this.paperOf.flow && o.angle === undefined && !o.flow) { if (kind === "wash" || kind === "hatch") o.flow = this.paperOf.flow; else if (kind === "scumble") o.angle = this.paperOf.flow; }
+    if (this.paperOf.flow && o.angle === undefined && !o.flow) { if (kind === "wash" || kind === "hatch" || kind === "oil") o.flow = this.paperOf.flow; else if (kind === "scumble") o.angle = this.paperOf.flow; }
     if (kind === "hatch" || kind === "stroke") o.smudge ??= 0.25 * smoothstep(14, 40, o.width / du);
     if (kind === "hatch") { o.spacing ??= o.width * (1.3 - 0.35 * smoothstep(7, 18, o.width / du)); if (!(o.spacing > 0)) bad("hatch: spacing must be above 0"); }
+    if (kind === "oil") for (const k of ["width", "length"] as const) { o[k] ??= OIL[k].map((v) => v * du); if ((typeof o[k] === "number" ? [o[k]] : o[k]).some((v: number) => !(v > 0))) bad("oil: " + k + " must be above 0"); }
     const span = SPANS[kind];
     if (span) o.size ??= [span[0] * du, span[1] * du];
     if (kind === "wash" && !["gouache", "glaze", "light", undefined].includes(o.mode)) bad('wash: mode is "gouache", "glaze" or "light"');
     clipsOf(o);
+    // Scripts read this to tell a page that is still painting from one that is stuck.
+    const page = globalThis as { __daubwrightMarks?: number }; page.__daubwrightMarks = (page.__daubwrightMarks ?? 0) + 1;
     const seed = this.paperOf.seed + "/" + (o.seed !== undefined ? "=" + o.seed + "/" + kind : this.space + "#" + this.count++);
     this.marks.push({ kind, shapes, o, seed });
     this.draw(kind, shapes, o, seed);
@@ -126,6 +138,7 @@ export class PaintSurface implements Surface {
     const du = this.paperOf.du, settled: Settled<any> = { o, seed, du }, list = shapes as readonly Shape[];
     if (kind === "wash") this.drawWash(listOf(shapes as Shapes), o, seed);
     else if (kind === "stroke") this.drawSticks(strokePaths(listOf(shapes as Shapes), settled), o, o.tooth ?? 0.7, seed);
+    else if (kind === "oil") this.drawOil(listOf(shapes as Shapes), settled);
     else if (kind === "scumble") {
       const within = o.within ?? shapes;
       const { patches, rubs } = scumblePatches(listOf(shapes as Shapes), settled), clip = { within, ...(o.without ? { without: o.without } : {}) };
@@ -203,6 +216,24 @@ export class PaintSurface implements Surface {
     if (shown.every((q) => q.pts.length < 2)) return;
     p.painter.ribbons(this.target, { ...this.job(box, o, seed, 0.95, pigmentRamp(colorList(o.color).length > 1 ? o.color : [tint(colorList(o.color)[0]!, { l: -0.035, h: -5 }), colorList(o.color)[0]!, tint(colorList(o.color)[0]!, { l: 0.03, h: 5 })])), ...ribbonMesh(shown, p.scale, p.unit, this.origin, seed), kind: "stick", grain: clamp(tooth), smudge: clamp((o as StrokeOptions).smudge ?? 0), mask: null, rough: 0 });
   }
+  private drawOil(shapes: readonly Shape[], { o, seed, du }: Settled<OilOptions>): void {
+    const p = this.paperOf, filled = shapes.filter((s) => s.closed), lines = shapes.filter((s) => !s.closed), a = o.light ?? -2.2, ridge = Math.max(0, o.ridge ?? 0.8);
+    const lay = (strokes: OilStroke[], where: Rect, keep: OilOptions, high: number, dry: number) => {
+      const box = strokes.length ? this.boxOf(where, 6 * du) : null; if (!box) return;
+      p.painter.ribbons(this.target, { ...this.job(box, keep as MarkOptions, seed, 1, PLAIN), ...oilMesh(strokes, p.scale, p.unit, this.origin), kind: "oil", grain: clamp(dry), smudge: 0, mask: null, rough: 0, ridge: high, lamp: [Math.cos(a), Math.sin(a)] });
+    };
+    if (filled.length) {
+      // Strokes may lap over the edge by a hair, so that it never looks cut out.
+      const b = bounds(filled), keep: OilOptions = { ...o, within: { all: [filled.map((s, i) => wander(s, o.edge ?? 0, seed + ":e" + i, du)), ...(o.within ? ("all" in o.within ? o.within.all : [o.within]) : [])] } };
+      if (o.under ?? (o.cover ?? 1) >= 0.8) {
+        // What shows between the strokes is paint too: one brushed coat, then broad strokes that lie still while those above them move.
+        const big = (v: number | readonly [number, number], k: number) => (typeof v === "number" ? v * k : [v[0] * k, v[1] * k] as const), quiet = { ...o, width: big(o.width!, 2.3), length: big(o.length!, 1.8), cover: 1.5, vary: (o.vary ?? 0.5) * 0.7, phase: undefined };
+        lay([...oilCoat(b, o, seed), ...oilStrokes(filled, { o: quiet, seed: seed + "under", du })], b, keep, ridge * 0.6, 0.05);
+      }
+      lay(oilStrokes(filled, { o, seed, du }), b, keep, ridge, o.dry ?? 0.18);
+    }
+    if (lines.length) { const strokes = oilStrokes(lines, { o, seed, du }); if (strokes.length) lay(strokes, bounds(strokes.map((s) => ({ pts: s.pts, closed: false }))), o, ridge, o.dry ?? 0.18); }
+  }
   free(): void { this.marks = []; this.paperOf.painter.free(this.target); }
 }
 
@@ -227,19 +258,25 @@ class View implements Surface {
   private move(shapes: Shapes): Shape[] { return place(checkShapes("view", shapes), this.at); }
   /** A direction field given in the view's coordinates, as seen by the surface behind it. */
   private bent(field: (x: number, y: number) => number): (x: number, y: number) => number {
+    const at = this.at, turn = at.rotate ?? 0, sx = at.sx ?? at.scale ?? 1, sy = at.sy ?? at.scale ?? 1, back = this.back();
+    return (x, y) => { const a = field(...back(x, y)); return Math.atan2(Math.sin(a) * sy, Math.cos(a) * sx) + turn; };
+  }
+  /** Where a point of the surface behind lies in the view's coordinates. */
+  private back(): (x: number, y: number) => [number, number] {
     const at = this.at, turn = at.rotate ?? 0, sx = at.sx ?? at.scale ?? 1, sy = at.sy ?? at.scale ?? 1, c = Math.cos(-turn), s = Math.sin(-turn), ox = at.ox ?? 0, oy = at.oy ?? 0;
-    return (x, y) => { const dx = x - ox - (at.x ?? 0), dy = y - oy - (at.y ?? 0), a = field((dx * c - dy * s) / sx + ox, (dx * s + dy * c) / sy + oy); return Math.atan2(Math.sin(a) * sy, Math.cos(a) * sx) + turn; };
+    return (x, y) => { const dx = x - ox - (at.x ?? 0), dy = y - oy - (at.y ?? 0); return [(dx * c - dy * s) / sx + ox, (dx * s + dy * c) / sy + oy]; };
   }
   private set(kind: Kind, o: any): any {
     checkOptions(kind, o);
     const { k, du, at } = this, out: any = { ...o }, turn = at.rotate ?? 0, sx = at.sx ?? at.scale ?? 1, sy = at.sy ?? at.scale ?? 1, mirrored = sx * sy < 0;
     for (const name in SIZES[kind]) out[name] = (o[name] ?? SIZES[kind][name]! * du) * k;
     if (kind === "hatch" && o.spacing !== undefined) out.spacing = o.spacing * k;
+    if (kind === "oil") { for (const name of ["width", "length"] as const) { const s = o[name] ?? OIL[name].map((v) => v * du); out[name] = typeof s === "number" ? s * k : s.map((v: number) => v * k); } const f = o.flow ?? 0; out.flow = this.bent(typeof f === "function" ? f : () => f); if (typeof o.color === "function") { const back = this.back(); out.color = (x: number, y: number) => o.color(...back(x, y)); } }
     const span = SPANS[kind];
     if (span) { const s = o.size ?? [span[0] * du, span[1] * du]; out.size = typeof s === "number" ? s * k : [s[0] * k, s[1] * k]; }
     if (typeof o.angle === "function") { const f = this.bent(o.angle); out.angle = f; }
-    else if (o.angle !== undefined || (kind !== "dabs" && (turn || mirrored))) { const a = o.angle ?? (kind === "hatch" ? -0.9 : kind === "scumble" ? -0.1 : 0.12); out.angle = (mirrored ? -a : a) + turn; if (kind === "stroke" || kind === "contour") delete out.angle; }
-    if (o.flow) out.flow = this.bent(o.flow);
+    else if (o.angle !== undefined || (kind !== "dabs" && kind !== "oil" && (turn || mirrored))) { const a = o.angle ?? (kind === "hatch" ? -0.9 : kind === "scumble" ? -0.1 : 0.12); out.angle = (mirrored ? -a : a) + turn; if (kind === "stroke" || kind === "contour") delete out.angle; }
+    if (o.flow && kind !== "oil") out.flow = this.bent(o.flow);
     if (o.focus) out.focus = place({ pts: o.focus.map((p: readonly number[]) => [p[0]!, p[1]!] as const), closed: false }, at).pts;
     const within: Shape[][] = this.frame ? [[...this.frame]] : [];
     if (o.within) { if ("all" in o.within) for (const s of o.within.all) within.push(this.move(s)); else within.push(this.move(o.within)); }
@@ -254,6 +291,7 @@ class View implements Surface {
   contour(shapes: Shapes, o: ContourOptions): this { this.onto.contour(this.move(shapes), this.set("contour", o)); return this; }
   hatch(shapes: Shapes, o: HatchOptions): this { this.onto.hatch(this.move(shapes), this.set("hatch", o)); return this; }
   dabs(points: ReadonlyArray<readonly [number, number]>, o: DabOptions): this { this.onto.dabs(points.length ? this.move({ pts: points.length > 1 ? points : [points[0]!, points[0]!], closed: false })[0]!.pts.slice(0, points.length) : [], this.set("dabs", o)); return this; }
+  oil(shapes: Shapes, o: OilOptions): this { this.onto.oil(this.move(shapes), this.set("oil", o)); return this; }
   view(options: ViewOptions): Surface { return new View(this, options, this.du); }
   clear(): this { return bad("view: clear the surface itself, not a view of it"); }
 }

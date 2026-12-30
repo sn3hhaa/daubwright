@@ -6,11 +6,12 @@ export async function createStage(options: StageOptions): Promise<Stage> {
   const core = createStageCore(options);
   return Object.assign(core, attachMotion(core, options)) as unknown as Stage;
 }
-export const version = "0.2.2";
+export const version = "0.2.3";
 export { DaubwrightError } from "./errors.ts";
 export { mix, tint, toLab } from "./colour.ts";
 export { clamp, lerp, makeRng, smoothstep } from "./math.ts";
 export { arc, blob, bounds, camera, curve, drift, ellipse, face, follow, inside, limb, place, poly, rect, resample, ring, scatter, svg, union } from "./shapes.ts";
+export { currents, type CurrentOptions } from "./oil.ts";
 export { palettes, skins } from "./palettes.ts";
 export { figure, head } from "./people.ts";
 export { animal, animalBuilds, animalPoses, mixPose, paintAnimal } from "./library/animals.ts";

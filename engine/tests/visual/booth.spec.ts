@@ -47,3 +47,13 @@ test("stickers keep off faces, a design of your own is painted, and nothing is w
   });
   expect(got.bare.h).toBe(60 * 2 + 810); expect(got.bare.blue).toBe(0); expect(got.own.blue).toBeGreaterThan(0.005); expect(got.notes.join()).toContain("moved off a face");
 });
+
+test("one photo becomes a moving clip that is painted once and closes", async ({ page }) => {
+  test.setTimeout(240_000); await page.goto(PAGE); await page.locator("#file").setInputFiles(made("clip.png", "200", "-frames:v", "1")); await expect(page.locator("#about")).toHaveText("One photo.");
+  const got = await page.evaluate(async () => {
+    const b = (window as any).booth, info = await b.move({ seconds: 2, size: 480, loop: true, blink: true, marks: [{ x: 0.5, y: 0.5, size: 0.4 }] });
+    const look = async (i: number) => { const im = await createImageBitmap(new Blob([Uint8Array.from(atob(await b.frame(i)), (c) => c.charCodeAt(0))])), x = new OffscreenCanvas(im.width, im.height).getContext("2d")!; x.drawImage(im, 0, 0); return x.getImageData(0, 0, im.width, im.height).data; }, apart = (p: Uint8ClampedArray, q: Uint8ClampedArray) => { let n = 0; for (let i = 0; i < p.length; i++) n += Math.abs(p[i]! - q[i]!); return n / p.length; };
+    const [a, next, half, last, again] = [await look(0), await look(1), await look(12), await look(23), await look(0)]; await b.move({ seconds: 1, size: 480, camera: "still", life: 0, keep: "photo" }); const real = await look(0); await b.move({ seconds: 1, size: 480, camera: "still", life: 0 }); const all = await look(0); return { painted: apart(real, all), info, same: apart(a, again), step: apart(a, next), half: apart(a, half), join: apart(last, a) };
+  });
+  expect(got.info).toMatchObject({ width: 480, height: 360, frames: 24, fps: 12 }); expect(got.info.notes.join()).toContain("stay open"); expect(got.same).toBeLessThan(0.01); expect(got.half).toBeGreaterThan(0.2); expect(got.join).toBeLessThan(Math.max(got.half, got.step * 2)); expect(got.painted).toBeGreaterThan(0.5);
+});

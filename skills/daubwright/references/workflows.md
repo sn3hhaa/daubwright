@@ -20,7 +20,7 @@ With a plain request from someone who does not code, do everything yourself, sho
 
 ## From a photo
 
-Look at it, then draw it anew. Do not paste, trace automatically or filter it.
+To keep the photo as it is, painted, use `photobooth.mjs` ([photobooth.md](photobooth.md)), one photo or several; to make one photo move, `photo-clip.mjs` ([photo-clip.md](photo-clip.md)). For anything else, such as another pose, a cuter or simpler version or a new place, look at it and draw it anew with the engine; do not paste or filter it. If the person wants the real photo kept, leave it untouched and paint round it: a border, a ground, words.
 
 1. `look.mjs photo.png --colors 8` for colour, and `--out` for the squint: note the three or four value shapes.
 2. Write down the proportions that make it this person or place: ratios and angles, in fractions of the frame.
@@ -35,11 +35,15 @@ The sketch owns the composition and the character of the line. Read off the main
 
 ## From a painting or a style image
 
-Take the behaviour, not the picture: palette by role, value plan, edge types, how lines meet paint, mark sizes as a share of the frame. Write these into `BRIEF.md` under Style, replacing the default. Use someone else's work as a guide only with the right to do so; do not copy its composition or imitate a living artist by name. Describe the qualities instead.
+Take the behaviour, not the picture: palette by role, value plan, edge types, how lines meet paint, mark sizes as a share of the frame. Write these into `BRIEF.md` under Style, replacing the default. Copy the manner, not the composition of a known picture. If the artist is living, describe the qualities instead of the name.
 
 ## From a screenshot of their game or site
 
 Match before inventing: size, viewpoint, outline weight, contrast, palette. Deliver at their pixel size, with transparent sprites through `layer.toCanvas()`.
+
+## For a website, a game or another project
+
+Read the project first: what it is about, its colours and type, where its images are, the size and shape of the place the picture goes. Paint at twice that size for sharp screens, leave calm paint where text will lie, and save as WebP or JPG with `--max-kb`. Put the file where the project keeps its images, name it as they are named, add it to the page with `alt` text, and look at the page itself. Change nothing else.
 
 ## A series
 

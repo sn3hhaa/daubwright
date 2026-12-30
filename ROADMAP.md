@@ -15,6 +15,6 @@ Working: stills, comics and books, loops, films, browser scenes and games, real 
 
 ## Not planned for version 1
 
-Sound, multiplayer, a level editor, imported 3D models, and photoreal, pixel-art or flat vector styles.
+Sound, multiplayer, a level editor, imported 3D models, and pictures that pass for photographs.
 
 To suggest something, open an issue that says what you want to make.

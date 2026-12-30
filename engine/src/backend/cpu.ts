@@ -151,7 +151,8 @@ export class CPUPainter implements Painter {
   }
 
   ribbons(target: Target, job: RibbonJob): void {
-    const t = target as CPUTarget, { box, origin, unit, grain, smudge, vertices: V, indices: I } = job, F = RIBBON_FLOATS, px = t.px, stick = job.kind === "stick";
+    const t = target as CPUTarget, { box, origin, unit, grain, smudge, vertices: V, indices: I } = job, px = t.px, stick = job.kind === "stick";
+    if (job.kind === "oil") { this.oil(t, job); return; }
     const clip = job.clip && readAlpha(job.clip, box), mask = job.mask && readAlpha(job.mask.canvas, box), dryness = smoothstep(0.1, 0.7, grain);
     const under = stick && grain > 0.45 ? new Float32Array(box.w * box.h * 4) : null;
     if (under) for (let y = 0; y < box.h; y++) under.set(px.subarray(((box.y + y) * t.w + box.x) * 4, ((box.y + y) * t.w + box.x + box.w) * 4), y * box.w * 4);
@@ -188,6 +189,34 @@ export class CPUPainter implements Painter {
       const o = (y * t.w + x) * 4, keep = 1 - a;
       px[o] = px[o]! * keep + col[0]! * a; px[o + 1] = px[o + 1]! * keep + col[1]! * a; px[o + 2] = px[o + 2]! * keep + col[2]! * a; px[o + 3] = px[o + 3]! * keep + a;
     };
+    this.triangles(box, V, I, (x, y, at, a) => paint(x, y, at(2), at(3), at(4), at(5), at(6), at(7), at(8), V[a + 9]!, V[a + 10]!));
+    t.dirty = true;
+  }
+
+  private oil(t: CPUTarget, job: RibbonJob): void {
+    const { box, unit, grain, vertices: V, indices: I, ridge = 0, lamp = [0, 0] } = job, px = t.px, clip = job.clip && readAlpha(job.clip, box);
+    const height = (s: number, y: number, len: number, hw: number, p: number, q: number) => {
+      const hair = T(s * 0.001 + p, y * 0.0021 + q, BRISTLE), side = Math.abs(y) / hw, e = (len - s) / hw, lip = smoothstep(0.4, 0.72, side) * (1 - smoothstep(0.72, 0.86, side)), heap = (1 - smoothstep(0.15, 0.85, e)) * smoothstep(-0.05, 0.2, e);
+      return (hair * 0.62 + lip * 0.42 + heap * 0.4 + (1 - side * side) * 0.34) * (1 - smoothstep(0.7, 0.9, side));
+    };
+    this.triangles(box, V, I, (x, y, at, a, tx, ty) => {
+      const s = at(2), len = at(3), v = at(4), hw = at(5), seed = V[a + 9]!, load = V[a + 10]!, Y = v * hw, p = (seed * 7.31) % 1, q = (seed * 13.7) % 1, l = Math.max(Math.hypot(tx, ty), 1e-5), ux = tx / l, uy = ty / l;
+      const hair = T(s * 0.001 + p, Y * 0.0021 + q, BRISTLE), clump = T(s * 0.0016 + q + 0.4, Y * 0.0011 + p + 0.4, CLOUD), run = s / Math.max(len, 1), aa = Math.max(0.05, 0.8 / (hw * unit)), side = Math.abs(v) / 0.8 + (clump - 0.5) * 0.34 + (hair - 0.5) * 0.1;
+      let k = 1 - smoothstep(1 - aa, 1 + aa, side); k *= smoothstep(0, 0.16, s / hw - 0.1 - 0.35 * v * v - (hair - 0.5) * 0.12) * smoothstep(0, 0.2, (len - s) / hw - hair * 0.34 - 0.4 * v * v);
+      const lack = grain * (0.12 + 0.95 * run * run + 0.35 * (clump - 0.5)); k *= smoothstep(lack - 0.12, lack + 0.1, hair * 0.86 + 0.12 * load);
+      const d = Math.max(0.7, 1 / unit), h0 = height(s, Y, len, hw, p, q), up = (ridge * load * Math.min(hw, 16) * 0.34) / d, ds = (height(s + d, Y, len, hw, p, q) - h0) * up, dy = (height(s, Y + d, len, hw, p, q) - h0) * up, sx = ux * ds - uy * dy, sy = uy * ds + ux * dy, lit = -(sx * lamp[0]! + sy * lamp[1]!) / Math.sqrt(1 + sx * sx + sy * sy);
+      const away = Math.max(0, -(-uy * lamp[0]! + ux * lamp[1]!) * Math.sign(v)), shade = 0.42 * Math.min(1, ridge) * load * away * (1 - smoothstep(0.96, 1.24, Math.abs(v) / 0.8)) * smoothstep(0.1, 0.6, s / hw) * smoothstep(0.1, 0.6, (len - s) / hw);
+      const seen = job.opacity * (clip ? alphaAt(clip, x + 0.5, y + 0.5) : 1), al = clamp(k) * seen, all = al + shade * seen * (1 - al); if (all <= 0.003) return;
+      const o = (y * t.w + x) * 4;
+      for (let c = 0; c < 3; c++) { const base = at(6 + c), own = clamp(base + base * ((hair - 0.5) * 0.2 + (clump - 0.5) * 0.1) + [0.03, 0.004, -0.034][c]! * (clump - 0.5)); px[o + c] = px[o + c]! * (1 - all) + (lit < 0 ? own * (1 + lit * 0.62) : lerp(own, [1, 0.985, 0.95][c]!, lit * 0.3 + 0.42 * lit ** 5)) * al; }
+      px[o + 3] = px[o + 3]! * (1 - all) + all;
+    });
+    t.dirty = true;
+  }
+
+  /** Every pixel of every triangle, once: `at` reads a value there, a is the first corner, and the last two say which way the stroke runs. */
+  private triangles(box: Box, V: Float32Array, I: Uint32Array, paint: (x: number, y: number, at: (n: number) => number, a: number, tx: number, ty: number) => void): void {
+    const F = RIBBON_FLOATS;
     for (let i = 0; i < I.length; i += 3) {
       const a = I[i]! * F; let b = I[i + 1]! * F, c = I[i + 2]! * F;
       const ax = V[a]!, ay = V[a + 1]!; let area = (V[b]! - ax) * (V[c + 1]! - ay) - (V[c]! - ax) * (V[b + 1]! - ay);
@@ -197,15 +226,15 @@ export class CPUPainter implements Painter {
       const x0 = Math.max(box.x, Math.floor(Math.min(ax, bx, cx))), x1 = Math.min(box.x + box.w - 1, Math.ceil(Math.max(ax, bx, cx))), y0 = Math.max(box.y, Math.floor(Math.min(ay, by, cy))), y1 = Math.min(box.y + box.h - 1, Math.ceil(Math.max(ay, by, cy)));
       // A pixel on an edge two triangles share belongs to one of them only.
       const owns = (px0: number, py0: number, px1: number, py1: number) => (py0 === py1 ? px1 > px0 : py1 < py0);
+      const p = V[b + 2]! - V[a + 2]!, q = V[c + 2]! - V[a + 2]!, tx = (p * (cy - ay) - q * (by - ay)) / area, ty = (q * (bx - ax) - p * (cx - ax)) / area;
       const ab = owns(ax, ay, bx, by), bc = owns(bx, by, cx, cy), ca = owns(cx, cy, ax, ay);
       for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
         const gx = x + 0.5, gy = y + 0.5, wc = (bx - ax) * (gy - ay) - (gx - ax) * (by - ay), wa = (cx - bx) * (gy - by) - (gx - bx) * (cy - by), wb = (ax - cx) * (gy - cy) - (gx - cx) * (ay - cy);
         if (wa < 0 || wb < 0 || wc < 0 || (wc === 0 && !ab) || (wa === 0 && !bc) || (wb === 0 && !ca)) continue;
         const ka = wa / area, kb = wb / area, kc = wc / area, at = (n: number) => V[a + n]! * ka + V[b + n]! * kb + V[c + n]! * kc;
-        paint(x, y, at(2), at(3), at(4), at(5), at(6), at(7), at(8), V[a + 9]!, V[a + 10]!);
+        paint(x, y, at, a, tx, ty);
       }
     }
-    t.dirty = true;
   }
 
   paste(target: Target, data: Uint8ClampedArray): void {
