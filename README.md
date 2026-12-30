@@ -76,6 +76,8 @@ A Skill is a folder of instructions and tools that your AI agent reads. You add 
    ```
 
    If it asks to install a package called `skills`, say yes. That is the installer.
+
+   If your agent app takes Skills as a ZIP, download [daubwright.zip](https://github.com/sn3hhaa/daubwright/releases/latest/download/daubwright.zip) and add it there instead.
 4. **Start your agent in the same folder.**
 5. **Ask for what you want, in your own words.** For example:
    - A picture: "Paint a fox asleep on a red armchair, late afternoon light."
@@ -162,7 +164,7 @@ The [test report](docs/test-report.md) has the details.
 ```
 skills/daubwright/   the Skill, all that gets installed: guides, engine, tools, examples
 engine/              the engine's TypeScript source and its tests
-gallery/             pictures, posters and comics, each with its program
+gallery/             pictures, posters, comics, films and clips, each with its program
 docs/                tutorials, guides, the test report and this page's banner
 tests/               checks for the Skill, its tools and this page
 tools/               the list of pictures on this page, and small scripts for maintainers
