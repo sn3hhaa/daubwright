@@ -131,14 +131,14 @@ flowchart LR
 | Part | How it works |
 |---|---|
 | Guides | [`SKILL.md`](skills/daubwright/SKILL.md) sets the order of work. The [`references`](skills/daubwright/references) cover composition, colour, characters, stories and more. |
-| The hand | [`hand.js`](skills/daubwright/assets/engine/hand.js) is the house look: a few big washes, loose broken lines, calm open space. You can ask for another look. |
+| The hand | [`hand.js`](skills/daubwright/assets/engine/hand.js) is the house look: a few big washes, loose broken lines, calm open space. A style you name is painted in the same hand. |
 | Thick paint | [`oil.ts`](engine/src/oil.ts) lays ridged strokes that follow a flow, with light on the ridges, still or moving. |
 | Marks | [`marks.ts`](engine/src/marks.ts) turns each stroke into drawing, with wobble, line weight and brush touches. |
 | Paint | [`shaders.ts`](engine/src/backend/shaders.ts) holds the paint itself as GLSL. [`cpu.ts`](engine/src/backend/cpu.ts) does the same sums without a graphics card. |
 | Paper and grain | [`tiles.ts`](engine/src/tiles.ts) builds the paper tooth, edge grit and brush bristles from fixed seeds, so the same program paints the same picture again on your computer. |
-| Movement | [`motion`](engine/src/motion) has the rigs, walks, cameras and cuts. It moves finished paintings, so the paint doesn't flicker. |
+| Movement | [`motion`](engine/src/motion) has the rigs, walks, cameras and cuts, and [`film`](engine/src/film) makes a whole film from a cast of drawings and a story. It moves finished paintings, so the paint doesn't flicker. |
 | 3D | [`space`](engine/src/space) builds places you can walk into, made of paint. |
-| Your own video and photos | [`repaint`](engine/src/repaint) paints your video again from its shapes, frame by frame. [`photo-clip.mjs`](skills/daubwright/scripts/photo-clip.mjs) turns one photo into a painted clip that gently moves. The [flipbook](skills/daubwright/assets/flipbook) and [photobooth](skills/daubwright/assets/photobooth) pages open with a double click, and your files stay on your computer. |
+| Your own video and photos | [`repaint`](engine/src/repaint) paints your video again from its shapes, frame by frame. [`photo-clip.mjs`](skills/daubwright/scripts/photo-clip.mjs) paints one photo in the house look, chalk, pencil, watercolour or oil: as a picture, a clip that gently moves, or a film in which the real photo turns into its painting. The [flipbook](skills/daubwright/assets/flipbook) and [photobooth](skills/daubwright/assets/photobooth) pages open with a double click, and your files stay on your computer. |
 | Checking and saving | [`look.mjs`](skills/daubwright/scripts/look.mjs) helps the agent judge a picture. [`capture.mjs`](skills/daubwright/scripts/capture.mjs) saves the files. |
 
 More detail is in [How the engine works](docs/how-the-engine-works.md).
@@ -161,12 +161,12 @@ The installed Skill has no packages to download and paints without a network. On
 
 - **Small features in a photo soften in paint.** Faces stay recognisable in every look, but an eye behind glasses or a small, dark or half-hidden face loses detail. Ask to keep the real faces if that matters more than paint.
 - **Small faces and hands are simple.**
-- **Lettering is best in capitals.** The painted alphabets have no small letters.
+- **Lettering is best in capitals.** The painted alphabets have no small letters; for words that need them, ask for a font.
 - **It can come out too neat.** Asking for "rougher, fewer outlines" helps.
 - **It takes time.** A picture takes several rounds of painting and fixing. A film takes much longer. Both use your agent's plan or credits. Exporting a 5-second 1280x720 video at 24 fps took about a minute on one Windows PC, not counting the agent's painting and fixing rounds.
 - **You won't get the same picture twice.** An agent paints the same request differently each time. Keep the program it gives you if you want to make that picture again.
 - **There is no sound.** Add it in a video editor.
-- **Everything looks painted or drawn.** You can ask for any style and it will be made with the same engine, but a photoreal picture will look like a careful painting, not a photograph.
+- **Everything looks painted or drawn.** You can name any style, and it is painted in Daubwright's own hand unless you ask for the exact style. A photoreal picture will look like a careful painting, not a photograph.
 - **A photo that moves, moves gently.** Breath, hair, a small tilt of the head, a held camera. It cannot turn a head to the side or make someone walk.
 - **Finger frames are tested on computer-made hands only**, not yet on a real person's. They need good light and a one-time 17 MB hand-tracking download ([how](skills/daubwright/references/finger-frame.md)).
 - **It is tested mainly on Linux.** On Windows there have been two small tests. On one laptop, installing, starting a piece and saving a picture worked. On one Windows 11 PC, the commands in tutorials 1 to 4 worked in Git Bash, except `serve.mjs`, which was not run. In PowerShell, only setting `$S` and running `look.mjs --help` was tried. It has not been tested on a Mac.

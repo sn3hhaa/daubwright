@@ -100,3 +100,14 @@ test("a title is drawn by hand only when there is one, on two lines if long, and
   expect(ink.shift(), "no title was asked for").toBeLessThan(0.002);
   for (const share of ink) { expect(share).toBeGreaterThan(0.01); expect(share).toBeLessThan(0.3); } expect(errors).toEqual([]);
 });
+
+test("the binding lies over a leaf that lifts and under one that has turned, in the colour asked for", async ({ page }) => {
+  const code = readFileSync(path.join(here, "../../../skills/daubwright/assets/engine/flipbook.js"), "utf8"); await page.goto("about:blank");
+  const seen = await page.evaluate(async (code) => {
+    const { drawBook, restingPlace } = await import(URL.createObjectURL(new Blob([code], { type: "text/javascript" }))), leaf = new OffscreenCanvas(200, 100); leaf.getContext("2d")!.fillRect(0, 0, 200, 100);
+    const c = new OffscreenCanvas(600, 300), x = c.getContext("2d")!, at = restingPlace(600, 300, 200, 100), look = (position: number, tape?: string) => { drawBook(x, { count: 3, width: 200, height: 100, leaf: () => leaf, ground: "#ffffff", tape }, position); return [...x.getImageData(Math.round(at.x - at.w * 0.005), Math.round(at.y + at.h / 2), 1, 1).data].slice(0, 3); };
+    return { rest: look(0, "#00ff00"), lifting: look(0.2, "#00ff00"), over: look(0.9, "#00ff00"), plain: look(0) };
+  }, code);
+  const green = ([r, g, b]: number[]) => g! > 200 && r! < 90 && b! < 90;
+  expect(green(seen.rest)).toBe(true); expect(green(seen.lifting)).toBe(true); expect(green(seen.over)).toBe(false); expect(seen.plain[0]!).toBeGreaterThan(seen.plain[2]!);
+});

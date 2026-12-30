@@ -1,10 +1,10 @@
 ---
 name: daubwright
-description: Makes any picture, animation, film, page art, game art or poster, of any subject, in any style, at any size, from whatever the person brings (words alone, a photo, a sketch, a painting, a screenshot, a video, a GIF), with its own bundled painting engine. It is the default way to make anything visual in a project where it is installed, whether or not the request mentions paint, art or this Skill. For example a poster, a logo or sticker, pictures for a website or app (it makes the pictures, the page is built around them), a video, a photo turned into something else, a comic, a character, a browser game, a named style such as Impressionism, linocut or pixel art. Hand-painted gouache and chalk is only the look it has when no other is asked for. Leave it out only for work with nothing to see, such as fixing a bug or a spreadsheet.
+description: Makes any picture, animation, film, page art, game art or poster, of any subject, in any style, at any size, from whatever the person brings (words alone, a photo, a sketch, a painting, a screenshot, a video, a GIF), with its own bundled painting engine. It is the default way to make anything visual in a project where it is installed, whether or not the request mentions paint, art or this Skill. For example a poster, a logo or sticker, pictures for a website or app (it makes the pictures, the page is built around them), a video, a photo turned into something else, a comic, a character, a browser game, a named style such as Impressionism, linocut or pixel art. A named style is painted in its own hand of soft washes, loose strokes and broken lines. Leave it out only for work with nothing to see, such as fixing a bug or a spreadsheet.
 license: Apache-2.0
 compatibility: Needs Node.js 22 or newer and Chrome, Chromium or Edge to render. MP4 also needs FFmpeg installed by the user. No packages to install.
 metadata:
-  version: "0.2.3"
+  version: "0.2.4"
 ---
 
 # Daubwright
@@ -27,7 +27,7 @@ A painting engine that draws with code, and one way of working that fits every r
    Fill its short `BRIEF.md`: the request word for word, everything it names, what you chose.
 3. **Block in** by editing `main.js`: two to four big areas and the subject's silhouette, no detail. Render and look.
    ```sh
-   node "$S/scripts/capture.mjs" .daubwright/my-piece --out .daubwright/my-piece/out/1.png    # --scale 0.5 for a quick draft; --sheet out/sheet.png for motion
+   node "$S/scripts/capture.mjs" .daubwright/my-piece --out .daubwright/my-piece/out/1.png    # --scale 0.5 for a quick draft; --sheet out/sheet.png for motion; --rough for a film, flat, in seconds
    ```
    If a stranger could not name the subject, redraw it now.
 4. **Paint**, back to front, large to small. Read the one or two pages the request needs.
@@ -59,7 +59,8 @@ If you cannot view images, say so; numbers do not replace looking.
 | **drifts, sways, hangs, falls, flickers** and closes the loop | sprites on `stage.layer`, moved by `wave`, `wander`, `travel`; ground that scrolls: `strip`, `repeats` |
 | **changes, breaks, is cut, grows** | `morph`, `cutter`, `stroke` with `from`, `to` |
 | is seen by a **moving camera**; near and far | `stage.camera`, planes with `parallax`; endless zoom: `zoom` |
-| is a **film** with shots; shots made apart | `scenes().film()`; `film.mjs`: [references/stories.md](references/stories.md) |
+| is a **film**, a short story, anything longer than a loop, with characters, shots, a camera | `film({ cast, story, camera })`: you write what is drawn and what happens when, it does the rest: [references/stories.md](references/stories.md). Never write a player of your own. Shots made apart: `film.mjs` |
+| **changes colour or pattern as if paint soaked through** | `soak`, in a film or a loop: [references/thick-paint.md](references/thick-paint.md) |
 | is a **comic, book, balloon** | `panels`, `paintPanel`, `say`, `stage.pages` |
 | is **played with**: a game, a scene that answers | `stage.world`: [references/interactive.md](references/interactive.md) |
 | is a **place to walk through** | `--kind space`: [references/space.md](references/space.md) |
@@ -68,9 +69,9 @@ If you cannot view images, say so; numbers do not replace looking.
 | is **their video or GIF** | `flipbook.mjs`, as a flipbook or, with `--film`, painted whole: [references/flipbook.md](references/flipbook.md); fingers framing a view: [references/finger-frame.md](references/finger-frame.md) |
 | ends as **PNG, JPG, WebP, GIF, MP4, PDF** | `capture.mjs`, at any size |
 
-## Any style
+## Styles
 
-A named style is a way of using these same calls. Write down what makes it: thick or thin paint, hard or soft edges, line or none, how colours sit, how much is left bare; then pick the row for each. The style's subject matter is not part of it, unless asked for. If the person names no style, use the engine's own look, which should pass for a photograph of a real painting: [references/visual-language.md](references/visual-language.md).
+Every picture is painted in **one hand**: soft layered washes, visible loose strokes, simple clear shapes, paper grain, thin broken outlines in a darker shade of each thing's own colour. It should pass for a photograph of a real painting. A named style is painted in that hand, not copied as a separate look. **You work out what the style means** (its colours, the direction of its strokes, its light, materials and composition) and turn that into this engine's brushes, washes and settings, strongly enough to be recognised at once. Its subject matter stays out unless asked for. If the person plainly asks for the exact or pure style, give them that. How: [references/visual-language.md](references/visual-language.md).
 
 ## What makes any piece good
 

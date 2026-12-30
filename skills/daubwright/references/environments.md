@@ -10,7 +10,7 @@ A landscape has no hero to carry it. Light, distance and colour do that work, so
 
 **3. One family of colour.** Two thirds of the page are neighbours; the rest is one contrast, saved for the light. Put the sky's colour into the land's shaded sides and into every water and wet surface, and a little land colour into the low sky. Then nothing looks pasted together. Choose the hour freely: morning, noon, storm, snow and moonlight are as good as evening.
 
-Then: the horizon at a third or lower, or high; never the middle. One shape clearly the largest, taking about half the page. The sky is a picture too: `h.ground`, then two or three cloud masses of unequal size with a lit and a shaded side, or one long gradient of separate strokes. A landscape has no outlined hero, whatever the build table in SKILL.md says. The line colour appears as a few `h.loose` strokes along a ridge, a trunk or a bank, or as the very broken outline of one near thing. Something tiny gives the scale: a hut, a boat, two birds.
+Then: the horizon at a third or lower, or high; never the middle. One shape clearly the largest, taking about half the page. The sky is a picture too: `h.ground`, then two or three cloud masses of unequal size with a lit and a shaded side, or one long gradient of separate strokes. A landscape has no outlined hero. The line colour appears as a few `h.loose` strokes along a ridge, a trunk or a bank, or as the very broken outline of one near thing. Something tiny gives the scale: a hut, a boat, two birds.
 
 ```js
 const air = ["#f3dcc0", "#efc9a8", "#f7ead2"];

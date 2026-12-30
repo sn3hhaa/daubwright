@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { readPng, writePng } from "../skills/daubwright/scripts/lib/png.mjs";
-import { bird, bounds, camera, curve, drift, face, inside, lettering, limb, panels, place, poly, quadruped, scatter, toLab } from "../skills/daubwright/assets/engine/index.js";
+import { bird, bounds, camera, curve, drift, face, inside, keys, lettering, limb, panels, place, poly, quadruped, scatter, toLab } from "../skills/daubwright/assets/engine/index.js";
 import { brushLetters, hand, ownLine } from "../skills/daubwright/assets/engine/hand.js";
 import { validate } from "./validate-skill.mjs";
 
@@ -184,6 +184,46 @@ test("a film shows its cuts a quarter second apart, and says where nothing moves
   const still = page("film still", "const s = await F.createStage({ width: 320, height: 180, seed: 'f', paper: '#ffffff' }), a = s.plane('a', { depth: 0 }), b = s.plane('b', { depth: 0 }); a.wash(F.rect(20, 20, 60, 60), { color: '#a03020' }); b.wash(F.rect(20, 20, 60, 60), { color: '#2040a0' });\nconst show = F.scenes(s, { a: { planes: [a] }, b: { planes: [b] } });\ns.loop(show.film([{ scene: 'a', seconds: 1 }, { scene: 'b', seconds: 1 }], { fps: 12 })).play();");
   assert.match(ok(node("capture.mjs", still, "--joins", out)), /nothing moves from 0\.00 s to 1\.00 s[^]*nothing moves from 1\.00 s to 2\.00 s/);
   assert.equal(node("capture.mjs", still, "--joins", out, "--joins-at", "40").status, 1); assert.equal(node("capture.mjs", page("no cuts", null, "loop"), "--joins", out).status, 1);
+});
+
+test("keys: before, between, held, lists, and a plain error", () => {
+  const list = [[1, 10], [2, 20, "linear"], [3, 40, "hold"], [4, 40]];
+  assert.deepEqual([0, 1.5, 2.9, 3, 9].map((t) => keys(t, list)), [10, 15, 20, 40, 40]); assert.deepEqual(keys(0.5, [[0, [0, 10]], [1, [10, 30]]]), [5, 20]);
+  assert.throws(() => keys(1.5, [[1, 0], [2, 1, "even"]]), /no easing "even"/);
+});
+
+const FILM = (extra = "", red = "#c02020") => "const flat = (color) => (s) => s.wash(F.rect(4, 4, 72, 72), { color, patches: 0, mottle: 0, variation: 0, family: 0 });\nF.film({ width: 200, height: 120, seconds: 2, fps: 12, grain: 0, paper: '#ffffff', cuts: [1], camera: (now) => now < 1 ? {} : { x: 40, y: 60, zoom: 1.2 }, cast: { red: { w: 80, h: 80, paint: flat('" + red + "') }, blue: { w: 80, h: 80, paint: flat('#2030b0') } }, story({ t, put }) { put('red', { x: F.keys(t, [[0, 0], [1, 100, 'linear']]), y: 20 }); " + extra + " } });";
+const middle = (file, x, y = 60) => { const { width, rgb } = readPng(readFileSync(file)); return [...rgb.subarray((y * width + x) * 3, (y * width + x) * 3 + 3)]; };
+
+test("film(): a cast painted once and kept, moved by a story, flat with --rough, and only what is looked at is painted", () => {
+  const dir = page("a cast", FILM("if (t > 1.5) put('blue', { x: 0, y: 20 });"), "film"), out = path.join(tmp, "cast.png"), go = (...a) => ok(node("capture.mjs", dir, "--out", out, ...a)), kept = () => (existsSync(path.join(dir, "paint")) ? readdirSync(path.join(dir, "paint")).filter((f) => f.endsWith(".png")) : []);
+  go("--rough"); assert.deepEqual(kept(), []); const rough = middle(out, 40); assert.ok(rough[0] > 150 && rough[2] < 80, "flat red: " + rough);
+  assert.match(go("--frame", "0"), /1 to paint/); assert.equal(kept().length, 1); const red = middle(out, 40); assert.ok(red[0] > 150 && red[2] < 80, "red: " + red); assert.ok(middle(out, 150)[2] > 230, "paper where nothing is");
+  assert.doesNotMatch(go("--frame", "6"), /to paint/); assert.ok(middle(out, 100)[0] > 150 && middle(out, 20)[2] > 230, "it moved");
+  writeFileSync(path.join(dir, "main.js"), readFileSync(path.join(dir, "main.js"), "utf8").replace("#c02020", "#20a040")); assert.match(go(), /1 to paint/, "a changed drawing is painted again"); assert.ok(middle(out, 40)[1] > 120);
+});
+
+test("film(): a stretch of it as MP4, and pages of small frames", { skip: !hasFfmpeg }, () => {
+  const dir = page("a stretch", FILM(), "film"), mp4 = path.join(tmp, "part.mp4"), sheet = path.join(tmp, "every.png");
+  ok(node("capture.mjs", dir, "--rough", "--part", "0.5,1.5", "--out", mp4)); assert.equal(spawnSync("ffprobe", ["-v", "error", "-count_frames", "-show_entries", "stream=nb_read_frames", "-of", "csv=p=0", mp4], { encoding: "utf8" }).stdout.trim(), "12");
+  assert.match(ok(node("capture.mjs", dir, "--rough", "--sheet", sheet, "--sheet-every", "0.0834")), /every-?0?1\.png|every\.png/);
+});
+
+test("film(): colour soaks from one drawing into another, from the side it is told", () => {
+  const dir = page("soaked", FILM("put('red', { x: 110, y: 20, soak: { name: 'blue', at: 0.5, from: 0, ragged: 0.2, wet: 6 } });").replace("cuts: [1], ", "").replace("camera: (now) => now < 1 ? {} : { x: 40, y: 60, zoom: 1.2 }, ", ""), "film"), out = path.join(tmp, "soaked.png"); ok(node("capture.mjs", dir, "--out", out));
+  const a = middle(out, 120), b = middle(out, 180); assert.ok(a[2] > a[0] + 40, "the new colour came in on the left: " + a); assert.ok(b[0] > b[2] + 40, "and has not reached the right: " + b);
+});
+
+test("film(): what the story gets wrong is said plainly", () => {
+  const fails = (name, extra) => { const r = node("capture.mjs", page(name, FILM(extra), "film"), "--rough", "--out", path.join(tmp, "no.png")); assert.equal(r.status, 1); return r.stderr; };
+  assert.match(fails("no such drawing", "put('green');"), /puts "green" at 0\.00 s, which is not in the cast\. Cast: red, blue/); assert.match(fails("no such option", "put('blue', { left: 3 });"), /unknown option "left"/);
+});
+
+test("lines from 13 px stay one line, and cream and mustard stay free of green", () => {
+  const dir = page("notes", "const s = await F.createStage({ width: 1000, height: 1000, seed: 'n', paper: '#ffffff' });\nfor (const [i, w] of [14, 18, 22].entries()) s.stroke(F.curve([[100, 100 + i * 100], [900, 100 + i * 100]]), { color: '#201510', width: w, wobble: 0, seed: 'l' + i });\ns.wash(F.rect(50, 450, 420, 500), { color: '#f3e6cc', seed: 'c' }); s.wash(F.rect(530, 450, 420, 500), { color: '#d9a520', seed: 'm' });\ns.render();"), out = path.join(tmp, "notes.png"); ok(node("capture.mjs", dir, "--out", out));
+  const { width, rgb } = readPng(readFileSync(out)), at = (x, y) => [...rgb.subarray((y * width + x) * 3, (y * width + x) * 3 + 3)];
+  for (let i = 0; i < 3; i++) { let ink = 0; for (let x = 200; x < 800; x += 4) for (let y = -4; y <= 4; y += 2) ink += at(x, 100 + i * 100 + y)[0] < 140; assert.ok(ink > 150 * 5 * 0.6, "line " + i + " is broken: " + ink); }
+  let green = 0; for (let y = 480; y < 920; y += 4) for (let x = 80; x < 920; x += 4) { const [r, g] = at(x, y); green += g > r + 2; } assert.ok(green < 40, green + " green pixels");
 });
 
 test("an outline is a darker shade of the thing's own colour, and lighter only when the thing is nearly black", () => {

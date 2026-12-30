@@ -1,5 +1,5 @@
 import { blob, curve, ellipse, limb, poly } from "../shapes.ts";
-import { mix } from "../colour.ts";
+import { mix, tint } from "../colour.ts";
 import { fail } from "./errors.ts";
 import { cycle, quadrupedRig, stepPose, type Gait, type QuadrupedJoint } from "./gait.ts";
 import { puppet, type Part } from "./puppet.ts";
@@ -50,7 +50,7 @@ interface Build {
   readonly eye: Vec; readonly nostril: Vec; readonly mouth: readonly Point[]; readonly cheek: Vec; readonly sleepy: boolean;
   /** Seen from the front, in heights: half widths, and the face from its top to its nose. */
   readonly front: { readonly body: number; readonly rump: number; readonly stance: number; readonly face: readonly (readonly [down: number, half: number])[]; readonly eye: readonly [down: number, out: number]; readonly nose: readonly [down: number, out: number]; readonly crown: Vec; readonly nosePoint: Vec; readonly ear: readonly [out: number, tall: number, wide: number] };
-  readonly coat: readonly Hex[]; readonly shade: Hex; readonly light: Hex; readonly manes: readonly Hex[]; readonly hooves: readonly Hex[]; readonly line: Hex;
+  readonly coat: readonly Hex[]; readonly shade: Hex; readonly light: Hex; readonly manes: readonly Hex[]; readonly hooves: readonly Hex[];
 }
 
 const BUILDS: Record<BeastBuild, Build> = {
@@ -65,7 +65,7 @@ const BUILDS: Record<BeastBuild, Build> = {
     hind: [0.34, 0.23, 0.1, 0.075, 0.08], fore: [0.22, 0.15, 0.088, 0.065, 0.075], foot: "hoof",
     eye: [0.85, 1.28], nostril: [1.07, 1.02], mouth: [[1.06, 0.98], [1.01, 1.0], [0.97, 1.03]], cheek: [0.8, 1.21], sleepy: false,
     front: { body: 0.25, rump: 0.27, stance: 0.13, face: [[0, 0.075], [0.2, 0.105], [0.45, 0.085], [0.75, 0.062], [0.93, 0.07], [1, 0.04]], eye: [0.27, 0.088], nose: [0.9, 0.034], crown: [0.74, 1.42], nosePoint: [1.02, 0.96], ear: [0.055, 0.17, 0.05] },
-    coat: ["#b76f4f", "#c98a63", "#a85c48"], shade: "#4a3a7a", light: "#f3c9a0", manes: ["#3d2f52", "#57406a"], hooves: ["#3f3350", "#483a5a"], line: "#1f3f86",
+    coat: ["#b76f4f", "#c98a63", "#a85c48"], shade: "#4a3a7a", light: "#f3c9a0", manes: ["#3d2f52", "#57406a"], hooves: ["#4a3029", "#573a30"],
   },
   capybara: {
     rig: { length: 0.98, legs: 0.38, neck: 0.3, neckAngle: -0.3, head: 0.5, tail: 0.1, far: 0.09 }, step: 0.56,
@@ -77,7 +77,7 @@ const BUILDS: Record<BeastBuild, Build> = {
     hind: [0.38, 0.24, 0.14, 0.12, 0.13], fore: [0.24, 0.18, 0.13, 0.11, 0.12], foot: "toes",
     eye: [0.95, 0.96], nostril: [1.25, 0.93], mouth: [[1.28, 0.8], [1.2, 0.76], [1.12, 0.77]], cheek: [0.97, 0.83], sleepy: true,
     front: { body: 0.36, rump: 0.4, stance: 0.2, face: [[0, 0.13], [0.25, 0.185], [0.55, 0.19], [0.85, 0.175], [1, 0.11]], eye: [0.2, 0.155], nose: [0.45, 0.06], crown: [0.95, 1.08], nosePoint: [1.2, 0.66], ear: [0.12, 0.1, 0.075] },
-    coat: ["#a9794f", "#bf9364", "#94684a"], shade: "#5a4270", light: "#ecd0a0", manes: ["#6f4c3c"], hooves: ["#4d3a4c", "#584453"], line: "#2a3f7c",
+    coat: ["#a9794f", "#bf9364", "#94684a"], shade: "#63463a", light: "#ecd0a0", manes: ["#6f4c3c"], hooves: ["#5d4030", "#6b4b38"],
   },
 };
 
@@ -85,7 +85,7 @@ const LEGS = [["thigh", "hock", "hindFoot"], ["arm", "wrist", "foreFoot"]] as co
 type Side = "Near" | "Far";
 type Pieces = "hindFar" | "foreFar" | "tail" | "torso" | "mane" | "neck" | "hindNear" | "foreNear" | "head";
 
-function look(b: Build, { coat = b.coat, shade = b.shade, light = b.light, mane = b.manes, hoof = b.hooves, line = b.line }: BeastOptions) {
+function look(b: Build, { coat = b.coat, shade = b.shade, light = b.light, mane = b.manes, hoof = b.hooves, line = tint(coat[0]!, { l: -0.3, c: 0.8 }) }: BeastOptions) {
   return { coat, shade, light, mane, hoof, line, far: coat.map((c) => mix(c, shade, 0.28)) };
 }
 

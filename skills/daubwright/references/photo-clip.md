@@ -29,7 +29,7 @@ node "$S/scripts/photo-clip.mjs" photo.jpg --film --blink --keep photo --out cli
 
 `--film`, `--blink`, `--loop` and `--life` are for a photo that moves, not for `--reveal` or `--still`.
 
-**Take only what they asked for.** Lines, dust, accents, glow and a moving camera are each off in a reveal until their words call for them. A material they name is the `--look`; none named is the house look. Every look is the same painter in another material. For a named artist or style, pick the nearest material and paper, and say what you chose.
+**Take only what they asked for.** Lines, dust, accents, glow and a moving camera are each off in a reveal until their words call for them. A material they name is the `--look`; none named is the house look. Every look is the same painter in another material. A named artist or style is painted in the same hand ([visual-language.md](visual-language.md)): pick the material and paper nearest to it, and say what you chose. If the style needs its own colours or stroke movement, which these options do not have, draw the scene anew from the photo ([workflows](workflows.md)).
 
 **Choose `--keep` from their words.** "Keep the face the same", "a real moment", "don't change the picture", with nothing about paint: `--keep photo`, or `person` when they also want paint. "Turn into a painting, keep our faces the same" is a painting with the likeness kept: none, and look closely. A small or half-hidden face that loses its likeness in paint: a higher `--detail` or a larger `--size`, then `person` or `face`. When something is not right, change these options: do not grade the clip again or add effects with a script of your own.
 

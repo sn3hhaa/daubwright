@@ -27,6 +27,8 @@ s.oil(curve([[80, 560], [300, 520], [520, 570]]), { color: "#f4f1dc", width: 14 
 
 Paint back to front: sky, far land, water, the subject, then a few open strokes for outlines and lights. A dark, broken `s.oil(line, { width: 5 })` outlines better here than chalk.
 
+**Fur, faces and small rounded things:** oil at full cover looks like wood chips there. Paint the form with `s.wash` or `h.model`, then lay oil over it at `cover: 0.15` to `0.2` with `under: false` and small strokes that follow the form.
+
 ## Moving it
 
 ```js
@@ -38,3 +40,19 @@ stage.loop({ seconds: 10, fps: 12, update({ phase }) { /* move sprites, actors, 
 Each stroke wells up, glides `travel` px along the flow and thins away, `turns` whole times in the loop. Order, colours and ridges stay with their stroke and the coat lies still, so nothing flickers and the loop closes. Speed is `travel * turns / seconds`: 15 to 40 px a second looks alive. Keep `flow`, the shape and the options the same in every frame; let `phase` do the moving. To sway or swell a form, change the shape with `wave(phase, n)` as well. Paint what stands still once, on planes of its own.
 
 One second takes a few seconds to save on a laptop with a graphics card and up to about ten times that without one. Check two or three moments with `--sheet` first, and draft at half the width and height.
+
+## Colour that soaks
+
+One painted subject turns into another as if the new colour ran through wet paint: a thin stain goes ahead, a ragged front follows the brush, and behind it the paint is wet, then dry. Both are drawn in the same box with the same outline, and the strokes stay on the subject however it moves.
+
+```js
+// In a film: the same drawing with other params, or another drawing of the same size with `name`.
+put("fish", { x, y, soak: { params: { skin: "stripes" }, at: keys(t, [[1, 0], [2.5, 1, "linear"]]), from: [40, 120] } }, { skin: "plain" });
+
+// On a stage, in a loop: a layer for a sprite.
+const change = soak(stage, { w: 400, h: 300, from: [40, 120], a: (s) => paintFish(s, "plain"), b: (s) => paintFish(s, "stripes") });
+const fish = plane.sprite(change.layer, { x: 100, y: 200 });
+stage.loop({ seconds: 4, fps: 24, update({ phase }) { change.show(1 - Math.abs(1 - 2 * phase)); } }).play();
+```
+
+`from` is where it starts: a point, from which it runs through the subject itself, round a curled tail too; a line to run along; or an angle, to cross it. Left out, it runs to the right. `brush: [thin, thick]` is the width of the wet strokes, `wet` how far behind the front it is still wet, `ragged` how uneven the front is, 1 by itself. When `at` reaches 1, put the new one plainly and start the next colour from there. For a loop, end on the first.

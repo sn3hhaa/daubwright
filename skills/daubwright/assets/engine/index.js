@@ -64,12 +64,12 @@ function timeAt(frame, frames, fps) {
 }
 
 // engine/src/motion/patches.ts
-function patches(seed, size) {
+function patches(seed, size2) {
   let rng = makeRng(seed + "/patches"), n = 64, grid = Float32Array.from({ length: n * n }, () => rng()), at = (x, y) => {
     let i = Math.floor(x), j = Math.floor(y), s = (v) => v * v * (3 - 2 * v), fx = s(x - i), fy = s(y - j), g = (a, b) => grid[(b % n + n) % n * n + (a % n + n) % n];
     return (g(i, j) * (1 - fx) + g(i + 1, j) * fx) * (1 - fy) + (g(i, j + 1) * (1 - fx) + g(i + 1, j + 1) * fx) * fy;
   };
-  return (x, y) => clamp((at(x / size, y / (size * 0.5)) * 0.62 + at(x / (size * 0.3) + 9, y / (size * 0.12) + 5) * 0.28 + at(x / 3 + 3, y / 2) * 0.1 - 0.2) / 0.6);
+  return (x, y) => clamp((at(x / size2, y / (size2 * 0.5)) * 0.62 + at(x / (size2 * 0.3) + 9, y / (size2 * 0.12) + 5) * 0.28 + at(x / 3 + 3, y / 2) * 0.1 - 0.2) / 0.6);
 }
 
 // engine/src/motion/bare.ts
@@ -227,8 +227,8 @@ function mixer(stage, seed, name) {
       let map = typeof by == "string" ? maps.get(by) : void 0, edge = by === "wipe" ? 0.02 : 0.05, line = t * (1 + edge * 2) - edge;
       if (typeof by == "string") for (let i = 0; i < width * height; i++) masked[i * 4 + 3] = 255 * (map ? soft(line - edge, line + edge, map[i]) : 1 - t);
       if (!cover) {
-        let layer = stage.layer({ w: stage.width, h: stage.height, seed: name });
-        cover = { layer, sprite: top.sprite(layer) }, inner(stage).curtains.add(cover.sprite);
+        let layer2 = stage.layer({ w: stage.width, h: stage.height, seed: name });
+        cover = { layer: layer2, sprite: top.sprite(layer2) }, inner(stage).curtains.add(cover.sprite);
       }
       cover.layer.clear(), cover.layer.paste({ width, height, data: masked }), cover.sprite.visible = !0;
     }
@@ -356,13 +356,13 @@ function warp(source, out2, move, { cell = 12 } = {}) {
     let p = [used.x0 + (used.x1 - used.x0) * c / cols, used.y0 + (used.y1 - used.y0) * r / rows];
     from.push(p), to.push(move(p));
   }
-  let layer = new Float32Array(out2.width * out2.height * 4), filled = new Uint8Array(out2.width * out2.height), triangle = (i, j, k) => {
+  let layer2 = new Float32Array(out2.width * out2.height * 4), filled = new Uint8Array(out2.width * out2.height), triangle = (i, j, k) => {
     let a = to[i], b = to[j], c = to[k], det = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]);
     if (Math.abs(det) < 1e-9) return;
     let x0 = Math.max(0, Math.floor(Math.min(a[0], b[0], c[0]) - 0.5)), x1 = Math.min(out2.width - 1, Math.ceil(Math.max(a[0], b[0], c[0]) - 0.5)), y0 = Math.max(0, Math.floor(Math.min(a[1], b[1], c[1]) - 0.5)), y1 = Math.min(out2.height - 1, Math.ceil(Math.max(a[1], b[1], c[1]) - 0.5)), p = from[i], q = from[j], s = from[k];
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
       let o = y * out2.width + x, px = x + 0.5 - a[0], py = y + 0.5 - a[1], v = (px * (c[1] - a[1]) - py * (c[0] - a[0])) / det, w = (py * (b[0] - a[0]) - px * (b[1] - a[1])) / det;
-      v < -1e-7 || w < -1e-7 || v + w > 1 + 1e-7 || (sample(source, p[0] + (q[0] - p[0]) * v + (s[0] - p[0]) * w, p[1] + (q[1] - p[1]) * v + (s[1] - p[1]) * w, layer, o * 4, filled[o] === 1), filled[o] = 1);
+      v < -1e-7 || w < -1e-7 || v + w > 1 + 1e-7 || (sample(source, p[0] + (q[0] - p[0]) * v + (s[0] - p[0]) * w, p[1] + (q[1] - p[1]) * v + (s[1] - p[1]) * w, layer2, o * 4, filled[o] === 1), filled[o] = 1);
     }
   };
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
@@ -370,10 +370,10 @@ function warp(source, out2, move, { cell = 12 } = {}) {
     triangle(i, i + 1, i + cols + 1), triangle(i + 1, i + cols + 2, i + cols + 1);
   }
   for (let o = 0; o < filled.length; o++) {
-    let a = layer[o * 4 + 3];
+    let a = layer2[o * 4 + 3];
     if (!filled[o] || a <= 0) continue;
     let d = out2.data, i = o * 4, under = d[i + 3] / 255, all = a + under * (1 - a);
-    for (let k = 0; k < 3; k++) d[i + k] = (layer[i + k] + d[i + k] * under * (1 - a)) / all;
+    for (let k = 0; k < 3; k++) d[i + k] = (layer2[i + k] + d[i + k] * under * (1 - a)) / all;
     d[i + 3] = all * 255;
   }
 }
@@ -394,8 +394,8 @@ function sample({ width, height, data }, x, y, out2, o, keepStronger) {
 }
 
 // engine/src/motion/puppet.ts
-function readPixels(layer) {
-  let canvas = layer.toCanvas(), ctx = canvas.getContext("2d");
+function readPixels(layer2) {
+  let canvas = layer2.toCanvas(), ctx = canvas.getContext("2d");
   if (!ctx) return fail("no-backend", "puppet: a layer's canvas could not be read");
   let { width, height, data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
   return { width, height, data };
@@ -407,15 +407,15 @@ function ordered(paint, scale, seed, angle) {
   return { width: paint.width, height: paint.height, data };
 }
 function puppet(stage, { rig, box, anchor, parts, poses, ink, boil = 3, seed = "puppet", bare }) {
-  let names = Object.keys(parts), k = stage.scale, paint = null, bent = /* @__PURE__ */ new Map(), fills = () => paint ??= Object.fromEntries(names.map((name) => {
-    let layer = stage.layer({ ...box, seed: seed + "/" + name });
-    parts[name].fill(layer);
-    let pixels = readPixels(layer);
-    return layer.dispose(), [name, pixels];
+  let names = Object.keys(parts), k = stage.scale, paint = null, bent2 = /* @__PURE__ */ new Map(), fills = () => paint ??= Object.fromEntries(names.map((name) => {
+    let layer2 = stage.layer({ ...box, seed: seed + "/" + name });
+    parts[name].fill(layer2);
+    let pixels = readPixels(layer2);
+    return layer2.dispose(), [name, pixels];
   })), made = { poses: Object.fromEntries(Object.keys(poses).map((name) => {
     let solved = solve(rig, poses[name]), moves = Object.fromEntries(names.map((p) => [p, skin(rig, solved, parts[p])]));
     return [name, (surface) => {
-      let picture = bent.get(name);
+      let picture = bent2.get(name);
       if (!picture) {
         let source = fills(), { width, height } = source[names[0]];
         picture = { width, height, data: new Uint8ClampedArray(width * height * 4) };
@@ -423,7 +423,7 @@ function puppet(stage, { rig, box, anchor, parts, poses, ink, boil = 3, seed = "
           let [mx, my] = moves[part2]([x / k, y / k]);
           return [mx * k, my * k];
         }, { cell: Math.max(4, 8 * k) });
-        bent.set(name, picture);
+        bent2.set(name, picture);
       }
       surface.paste(picture), ink?.(surface, (part2, shape) => bend(shape, moves[part2]), solved, name);
     }];
@@ -448,10 +448,10 @@ function puppet(stage, { rig, box, anchor, parts, poses, ink, boil = 3, seed = "
 // engine/src/motion/cut.ts
 function cutter(stage) {
   let read = /* @__PURE__ */ new WeakMap(), out2 = null, grit = null;
-  return (layer, { x, y, rotation, scaleX, scaleY, anchor }, shapes, { inside: inside3 = !0 } = {}) => {
-    if (!scaleX || !scaleY) return layer;
-    let pixels = read.get(layer);
-    pixels || read.set(layer, pixels = readPixels(layer));
+  return (layer2, { x, y, rotation, scaleX, scaleY, anchor }, shapes, { inside: inside3 = !0 } = {}) => {
+    if (!scaleX || !scaleY) return layer2;
+    let pixels = read.get(layer2);
+    pixels || read.set(layer2, pixels = readPixels(layer2));
     let { width, height } = pixels, c = Math.cos(rotation), s = Math.sin(rotation), local = (Array.isArray(shapes) ? shapes : [shapes]).map((shape) => ({ closed: !0, pts: shape.pts.map(([px, py]) => {
       let dx = px - x, dy = py - y;
       return [(dx * c + dy * s) / scaleX + anchor[0], (-dx * s + dy * c) / scaleY + anchor[1]];
@@ -459,7 +459,7 @@ function cutter(stage) {
     (!grit || grit.length !== width * height) && (grit = order("bloom", width, height, "cut"));
     let g = grit, seen = opening(local, width, height, stage.scale, (i) => g[i] * 9 % 1), data = new Uint8ClampedArray(pixels.data);
     for (let i = 0; i < seen.length; i++) data[i * 4 + 3] = data[i * 4 + 3] * (inside3 ? seen[i] : 1 - seen[i]);
-    return (!out2 || out2.width !== layer.width || out2.height !== layer.height) && (out2?.dispose(), out2 = stage.layer({ w: layer.width, h: layer.height, seed: "cut" })), out2.clear(), out2.paste({ width, height, data });
+    return (!out2 || out2.width !== layer2.width || out2.height !== layer2.height) && (out2?.dispose(), out2 = stage.layer({ w: layer2.width, h: layer2.height, seed: "cut" })), out2.clear(), out2.paste({ width, height, data });
   };
 }
 function perspective(w, h, [a, b, c, d]) {
@@ -470,7 +470,7 @@ function perspective(w, h, [a, b, c, d]) {
 }
 var inverse = ([a, b, c, d, e, f, g, h, i]) => [e * i - f * h, c * h - b * i, b * f - c * e, f * g - d * i, a * i - c * g, c * d - a * f, d * h - e * g, b * g - a * h, a * e - b * d];
 function onto(stage, painting, corners2, { plane }) {
-  let k = stage.scale, W = Math.round(stage.width * k), H = Math.round(stage.height * k), layer = stage.layer({ w: stage.width, h: stage.height, seed: "onto" }), sprite = plane.sprite(layer), sizes = [], half = ({ width, height, data }) => {
+  let k = stage.scale, W = Math.round(stage.width * k), H = Math.round(stage.height * k), layer2 = stage.layer({ w: stage.width, h: stage.height, seed: "onto" }), sprite = plane.sprite(layer2), sizes = [], half = ({ width, height, data }) => {
     let w = Math.max(1, width >> 1), h = Math.max(1, height >> 1), out2 = new Uint8ClampedArray(w * h * 4);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       let a = 0, rgb = [0, 0, 0];
@@ -509,7 +509,7 @@ function onto(stage, painting, corners2, { plane }) {
         }
         a && (out2[o] = r / a, out2[o + 1] = g / a, out2[o + 2] = b / a, out2[o + 3] = a);
       }
-      layer.clear(), layer.paste({ width: W, height: H, data: out2 });
+      layer2.clear(), layer2.paste({ width: W, height: H, data: out2 });
     }
   };
   return self.refresh(), self.to(corners2), self;
@@ -517,12 +517,12 @@ function onto(stage, painting, corners2, { plane }) {
 
 // engine/src/motion/actor.ts
 var finished = /* @__PURE__ */ new WeakMap();
-function shaky(layer, variant, amount, marks = { count: 0 }) {
-  if (!variant) return layer;
+function shaky(layer2, variant, amount, marks = { count: 0 }) {
+  if (!variant) return layer2;
   let line = (shapes) => {
     let mark = marks.count++;
     return Array.isArray(shapes) ? shapes.map((s, i) => redraw(s, variant, { amount, seed: mark + "/" + i })) : redraw(shapes, variant, { amount, seed: mark + "/0" });
-  }, surface = new Proxy(layer, { get(target, key) {
+  }, surface = new Proxy(layer2, { get(target, key) {
     if (key === "contour" || key === "stroke") return (shapes, options) => (target[key](line(shapes), options), surface);
     if (key === "view") return (options) => shaky(target.view(options), variant, amount, marks);
     let value = Reflect.get(target, key);
@@ -548,8 +548,8 @@ function cast(core) {
     (!Number.isInteger(steps) || steps < 0) && fail("bad-argument", "actor: bare must be a whole number of steps, got " + steps);
     let whole2 = steps && !worn ? leaving(Math.round(w * core.scale), Math.round(h * core.scale), core.scale, seed) : null, made = Object.fromEntries(Object.entries(sheet.poses).map(([name, painter]) => {
       let lines = Array.from({ length: boil }, (_, variant) => {
-        let layer = core.layer({ w, h, seed });
-        return painter(steps ? only(shaky(layer, variant, amount), line) : shaky(layer, variant, amount)), layer;
+        let layer2 = core.layer({ w, h, seed });
+        return painter(steps ? only(shaky(layer2, variant, amount), line) : shaky(layer2, variant, amount)), layer2;
       });
       if (!steps) return [name, { lines, paint: [] }];
       let full = core.layer({ w, h, seed });
@@ -703,10 +703,10 @@ function controls(actions) {
     }
   };
 }
-function listen(to, canvas, size) {
+function listen(to, canvas, size2) {
   let stop = new AbortController(), on = { signal: stop.signal }, active = null, place3 = (e, down) => {
     let r = canvas.getBoundingClientRect();
-    to.pointer((e.clientX - r.left) / r.width * size.width, (e.clientY - r.top) / r.height * size.height, down);
+    to.pointer((e.clientX - r.left) / r.width * size2.width, (e.clientY - r.top) / r.height * size2.height, down);
   }, typing = (e) => e.target instanceof HTMLElement && (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName));
   window.addEventListener("keydown", (e) => {
     e.ctrlKey || e.metaKey || e.altKey || typing(e) || to.key(e.code, !0) && e.preventDefault();
@@ -833,8 +833,8 @@ function sets(core, host) {
       paint.length || fail("bad-argument", "pages: needs at least one page"), host.start("pages");
       let plane = core.plane("pages", { depth: 0 }), made = [], show = (n) => {
         if ((!Number.isInteger(n) || n < 0 || n >= paint.length) && fail("bad-argument", "pages.show: no page " + n + ". Pages are 0 to " + (paint.length - 1)), !made[n]) {
-          let layer = core.layer({ w: core.width, h: core.height, seed: "page" + n });
-          paint[n](layer), made[n] = plane.sprite(layer);
+          let layer2 = core.layer({ w: core.width, h: core.height, seed: "page" + n });
+          paint[n](layer2), made[n] = plane.sprite(layer2);
         }
         made.forEach((s, i) => {
           s.visible = i === n;
@@ -842,10 +842,10 @@ function sets(core, host) {
       };
       return host.publish({ kind: "pages", frames: paint.length, render: show }), show(0), { show, count: paint.length };
     },
-    text(words, { x, y, w, size = 22, align = "left", button: button2 }) {
-      typeof document > "u" && fail("bad-argument", "text: needs a page to lay the text on"), (![x, y, w, size].every(Number.isFinite) || !(w > 0 && size > 0)) && fail("bad-argument", "text: x, y, w and size must be numbers, w and size above 0");
+    text(words, { x, y, w, size: size2 = 22, align = "left", button: button2 }) {
+      typeof document > "u" && fail("bad-argument", "text: needs a page to lay the text on"), (![x, y, w, size2].every(Number.isFinite) || !(w > 0 && size2 > 0)) && fail("bad-argument", "text: x, y, w and size must be numbers, w and size above 0");
       let element = document.createElement(button2 ? "button" : "p");
-      return element.textContent = words, Object.assign(element.style, { margin: "0", whiteSpace: "pre-wrap", textAlign: align, fontSize: size / core.width * 100 + "cqw", lineHeight: "1.35", pointerEvents: "auto", userSelect: "text" }), button2 && (element.type = "button", element.style.touchAction = "manipulation", element.addEventListener("click", button2)), place(core, element, { x, y, w }), { get text() {
+      return element.textContent = words, Object.assign(element.style, { margin: "0", whiteSpace: "pre-wrap", textAlign: align, fontSize: size2 / core.width * 100 + "cqw", lineHeight: "1.35", pointerEvents: "auto", userSelect: "text" }), button2 && (element.type = "button", element.style.touchAction = "manipulation", element.addEventListener("click", button2)), place(core, element, { x, y, w }), { get text() {
         return element.textContent ?? "";
       }, set text(v) {
         element.textContent = v;
@@ -1008,7 +1008,7 @@ function family(color, reach2) {
     let [L, a, b] = toLab(hex), C = Math.hypot(a, b), H = Math.atan2(b, a), near = (to, by) => {
       let d = Math.atan2(Math.sin(to - H), Math.cos(to - H));
       return H + Math.sign(d) * Math.min(Math.abs(d), by);
-    }, cool = near(4.4, 0.62 * reach2), warm = near(1.1, 0.5 * reach2), k = reach2 * Math.min(1, 0.35 + C * 7), at = (l, c, h) => labToHex([clamp(l), c * Math.cos(h), c * Math.sin(h)]);
+    }, cool = near(4.4, 0.62 * reach2 * (1 - 0.8 * smoothstep(0.7, 1.2, H) * (1 - smoothstep(2, 2.5, H)))), warm = near(1.1, 0.5 * reach2), k = reach2 * Math.min(1, 0.35 + C * 7), at = (l, c, h) => labToHex([clamp(l), c * Math.cos(h), c * Math.sin(h)]);
     return [at(L * (1 - 0.3 * k), C * (1 - 0.25 * k), cool), at(L - 0.03 * k, C * (1 - 0.12 * k), cool), hex, at(lerp(L, 0.68, 0.3 * k), C * (1 - 0.68 * k), cool), at(L + 0.035 * k, C, warm), at(lerp(L, 0.95, 0.3 * k), C * (1 - 0.25 * k), warm)];
   });
 }
@@ -1204,7 +1204,7 @@ function svg(d, { step = 4, closed = /z\s*$/i.test(d) } = {}) {
   }
   return { pts, closed };
 }
-function union(shapes, { smooth: smooth2 = 3, detail = 1e3, name = "" } = {}) {
+function union(shapes, { smooth: smooth3 = 3, detail = 1e3, name = "" } = {}) {
   shapes.length || bad("union: no shapes given");
   let b = bounds2(shapes), k = Math.min(4, detail / Math.max(b.w, b.h, 1)), w = Math.ceil(b.w * k) + 6, h = Math.ceil(b.h * k) + 6, ctx = new OffscreenCanvas(w, h).getContext("2d", { willReadFrequently: !0 });
   ctx.setTransform(k, 0, 0, k, 3 - b.x * k, 3 - b.y * k);
@@ -1234,7 +1234,7 @@ function union(shapes, { smooth: smooth2 = 3, detail = 1e3, name = "" } = {}) {
       s.pts.filter((_, j) => j % 4 === 0).some(([x, y]) => inside(edge, x, y) || edge.pts.some((q) => Math.hypot(q[0] - x, q[1] - y) < slack)) || console.warn("union" + (name && " " + name) + ": shape " + i + " does not touch the largest piece and was left out (near " + Math.round(s.pts[0][0]) + "," + Math.round(s.pts[0][1]) + "); wash and contour it separately");
     });
   }
-  let n = best.length, r = Math.max(1, Math.round(smooth2 * k)), pts = [];
+  let n = best.length, r = Math.max(1, Math.round(smooth3 * k)), pts = [];
   for (let i = 0; i < n; i += Math.max(1, Math.round(k * 1.5))) {
     let sx = 0, sy = 0;
     for (let j = -r; j <= r; j++) {
@@ -1340,21 +1340,21 @@ function weigh(pts, width, pressure, taper, seed, du, lean = null, vary = 0.7, c
   return { pts, width: w, press, tone: rng(), shade: rng.range(-0.12, 0.12) };
 }
 function strokePaths(shapes, { o, seed, du }) {
-  let width = o.width, wobble = o.wobble, smudge = clamp(o.smudge ?? 0), crayon = clamp(((o.tooth ?? 0.7) - 0.3) / 0.35) * (1 - smudge), paths = [];
+  let width = o.width, wobble = o.wobble, smudge = clamp(o.smudge ?? 0), crayon = clamp(((o.tooth ?? 0.7) - 0.3) / 0.35) * (1 - smudge), paths2 = [];
   return shapes.forEach((s, i) => {
-    let first = paths.length, id = seed + ":" + i, line = wander2(resample(s, 3 * du), wobble, id, du, 3).pts, pts = s.closed ? [...line, line[0]] : line, n = pts.length;
-    paths.push(weigh(pts, width, o.pressure ?? 0.85, o.taper ?? 0.7, id, du, null, (0.4 + 0.15 * crayon) * (1 - 0.65 * smudge), crayon));
+    let first = paths2.length, id = seed + ":" + i, line = wander2(resample(s, 3 * du), wobble, id, du, 3).pts, pts = s.closed ? [...line, line[0]] : line, n = pts.length;
+    paths2.push(weigh(pts, width, o.pressure ?? 0.85, o.taper ?? 0.7, id, du, null, (0.4 + 0.15 * crayon) * (1 - 0.65 * smudge), crayon));
     let rng = makeRng(id + "again"), long = n * 3;
     if (!(crayon < 0.4 || long < 190))
       for (let k = 0, times = Math.min(3, Math.round(long / 420 + rng() * 0.8)); k < times; k++) {
         let from = Math.floor(rng() * n * 0.7), to = Math.min(n, from + Math.floor(rng.range(70, 210) / 3)), dx = rng.range(-0.42, 0.42) * width, dy = rng.range(-0.42, 0.42) * width;
-        to - from > 8 && paths.push({ ...weigh(wander2({ closed: !1, pts: pts.slice(from, to).map(([x, y]) => [x + dx, y + dy]) }, wobble, id + "again" + k, du, 3).pts, width * rng.range(0.5, 0.85), (o.pressure ?? 0.85) * 0.9, 0.9, id + "again" + k, du, null, 1, crayon), over: { path: first, from: from / n, to: to / n } });
+        to - from > 8 && paths2.push({ ...weigh(wander2({ closed: !1, pts: pts.slice(from, to).map(([x, y]) => [x + dx, y + dy]) }, wobble, id + "again" + k, du, 3).pts, width * rng.range(0.5, 0.85), (o.pressure ?? 0.85) * 0.9, 0.9, id + "again" + k, du, null, 1, crayon), over: { path: first, from: from / n, to: to / n } });
       }
-  }), widen(paths, width, seed, du);
+  }), widen(paths2, width, seed, du);
 }
-function widen(paths, width, seed, du) {
+function widen(paths2, width, seed, du) {
   let out2 = [], at = [];
-  return paths.forEach((p, i) => {
+  return paths2.forEach((p, i) => {
     let start = out2.length;
     at.push(start);
     let [first, ...rest] = passes(p.over ? { ...p, over: { ...p.over, path: at[p.over.path] } } : p, width, seed + i, du);
@@ -1364,8 +1364,8 @@ function widen(paths, width, seed, du) {
 function passes(path, width, seed, du) {
   let n = Math.min(9, Math.round(width / (6.4 * du)));
   if (width < 13 * du || n < 2) return [path];
-  let rng = makeRng(seed + "side"), { pts } = path, at = lengths(pts), len = at[at.length - 1], each = width / n * 1.45;
-  return [{ ...path, press: path.press.map((p) => p * 0.36) }, ...Array.from({ length: n }, (_, k) => {
+  let rng = makeRng(seed + "side"), { pts } = path, at = lengths(pts), len = at[at.length - 1], each = width / n * 1.45, body = lerp(0.9, 0.36, smoothstep(20, 60, width / du));
+  return [{ ...path, press: path.press.map((p) => p * body) }, ...Array.from({ length: n }, (_, k) => {
     let off = ((k + 0.5) / n - 0.5) * (width - each * 0.3), lift = lineNoise(seed + "lift" + k), late = rng() * width * 0.9, early = rng() * width * 1.5, hard = rng.range(0.72, 1.16), out2 = { pts: [], width: [], press: [], tone: path.tone, shade: path.shade + rng.range(-0.05, 0.05), over: { path: 0, from: late / (len || 1), to: Math.max(0, 1 - early / (len || 1)) } }, line = out2.pts;
     for (let i = 0; i < pts.length; i++) {
       if (at[i] < late || at[i] > len - early) continue;
@@ -1385,7 +1385,7 @@ function corners(pts, closed) {
   return out2;
 }
 function contourPaths(shapes, { o, seed, du }) {
-  let width = o.width * 1.4, slip = o.slip, overshoot = o.overshoot, breaks = o.breaks ?? 0.05, vary = o.vary ?? 0.75, passes2 = o.passes ?? 1, restate = slip > 0 && vary > 0.3, step = 3 * du, paths = [];
+  let width = o.width * 1.4, slip = o.slip, overshoot = o.overshoot, breaks = o.breaks ?? 0.05, vary = o.vary ?? 0.75, passes2 = o.passes ?? 1, restate = slip > 0 && vary > 0.3, step = 3 * du, paths2 = [];
   return shapes.forEach((shape, index) => {
     for (let pass = 0; pass < passes2; pass++) {
       let id = seed + ":" + index + ":" + pass, rng = makeRng(id), dir = rng() * TAU, by = slip * rng.range(0.4, 0.9) * (1 + pass), line = wander2(shape, o.wobble * (1 + pass * 0.7), id, du, 3).pts, n = line.length, closed = shape.closed;
@@ -1413,13 +1413,13 @@ function contourPaths(shapes, { o, seed, du }) {
           let p = pts[j];
           return 0.14 * ((p[1] - box.cy) / (box.h || 1) * 0.8 + (p[0] - box.cx) / (box.w || 1) * 0.35);
         } : null;
-        if (paths.push(weigh(pts, width * (pass ? 0.6 : 1), o.pressure ?? 0.95, 0.72, id + ":" + i, du, vary ? lean : null, vary)), restate && pts.length > 14 && rng() < 0.28) {
+        if (paths2.push(weigh(pts, width * (pass ? 0.6 : 1), o.pressure ?? 0.95, 0.72, id + ":" + i, du, vary ? lean : null, vary)), restate && pts.length > 14 && rng() < 0.28) {
           let start = Math.floor(rng.range(0.05, 0.5) * pts.length), end = Math.min(pts.length, start + Math.floor(rng.range(0.3, 0.6) * pts.length)), dx = rng.range(-0.8, 0.8) * width, dy = rng.range(-0.8, 0.8) * width, again = pts.slice(start, end).map(([x, y], j, all) => [x + dx * (j / all.length), y + dy * (j / all.length)]);
-          again.length > 6 && paths.push({ ...weigh(again, width * 0.5, (o.pressure ?? 0.95) * 0.85, 0.9, id + ":r" + i, du, null, vary), over: { path: paths.length - 1, from: start / pts.length, to: end / pts.length } });
+          again.length > 6 && paths2.push({ ...weigh(again, width * 0.5, (o.pressure ?? 0.95) * 0.85, 0.9, id + ":r" + i, du, null, vary), over: { path: paths2.length - 1, from: start / pts.length, to: end / pts.length } });
         }
       }
     }
-  }), paths;
+  }), paths2;
 }
 var crossings = (pts, y) => {
   let hits = [];
@@ -1433,7 +1433,7 @@ var crossings = (pts, y) => {
   return { to: ([x, y]) => [x * c + y * s, -x * s + y * c], back: ([x, y]) => [x * c - y * s, x * s + y * c] };
 };
 function hatchPaths(shapes, { o, seed, du }) {
-  let width = o.width, spacing = o.spacing, overshoot = o.overshoot, rng = makeRng(seed), { angle = -0.9, pressure = 0.74, jitter = 0.35, bend: bend2 = 0.06, fade = 0.3, scribble = 0 } = o, paths = [], side = smoothstep(8, 16, width / du), add = (pts) => paths.push(weigh(pts, width, pressure * lerp(rng.range(0.78, 1.14), rng.range(0.66, 1.05), side), 0.62, seed + ":" + paths.length, du, null, 0.7, lerp(0.5, 1, side)));
+  let width = o.width, spacing = o.spacing, overshoot = o.overshoot, rng = makeRng(seed), { angle = -0.9, pressure = 0.74, jitter = 0.35, bend: bend2 = 0.06, fade = 0.3, scribble = 0 } = o, paths2 = [], side = smoothstep(8, 16, width / du), add = (pts) => paths2.push(weigh(pts, width, pressure * lerp(rng.range(0.78, 1.14), rng.range(0.66, 1.05), side), 0.62, seed + ":" + paths2.length, du, null, 0.7, lerp(0.5, 1, side)));
   for (let shape of shapes) {
     if (o.flow) {
       flowPaths(shape, o.flow, spacing, fade, rng, du, add);
@@ -1447,7 +1447,7 @@ function hatchPaths(shapes, { o, seed, du }) {
         if (span2 < width * 0.6) continue;
         let x0 = hits[i] + (rng() - 0.6) * overshoot * 2 + span2 * fade * rng() * 0.45, x1 = hits[i + 1] - (rng() - 0.6) * overshoot * 2 - span2 * fade * rng() * 0.65;
         if (x1 - x0 < width) continue;
-        let steps = Math.max(5, Math.ceil((x1 - x0) / (6 * du))), sag = (x1 - x0) * bend2 * (rng() * 1.5 - 0.35), tilt = (rng() - 0.5) * spacing * jitter * 2.6, shake = lineNoise(seed + "h" + paths.length + ":" + i), pts = [];
+        let steps = Math.max(5, Math.ceil((x1 - x0) / (6 * du))), sag = (x1 - x0) * bend2 * (rng() * 1.5 - 0.35), tilt = (rng() - 0.5) * spacing * jitter * 2.6, shake = lineNoise(seed + "h" + paths2.length + ":" + i), pts = [];
         for (let k = 0; k <= steps; k++) {
           let t = k / steps, x = lerp(x0, x1, t);
           pts.push(back2([x, y + Math.sin(t * Math.PI) * sag + tilt * (t - 0.5) + shake((x - x0) / (55 * du)) * 1.6 * du]));
@@ -1467,7 +1467,7 @@ function hatchPaths(shapes, { o, seed, du }) {
     }
     carry && add(carry);
   }
-  return widen(paths, width, seed, du);
+  return widen(paths2, width, seed, du);
 }
 function flowPaths(shape, flow, spacing, fade, rng, du, add) {
   let b = bounds2(shape), cell = spacing * 0.85, cols = Math.ceil(b.w / cell) + 1, taken = /* @__PURE__ */ new Set(), step = 4 * du, key = (x, y) => Math.floor((y - b.y) / cell) * cols + Math.floor((x - b.x) / cell), rows = /* @__PURE__ */ new Map(), has = (x, y) => {
@@ -1503,9 +1503,9 @@ function flowPaths(shape, flow, spacing, fade, rng, du, add) {
   }
 }
 function washTouches(shapes, { o, seed, du }) {
-  let rng = makeRng(seed + "touch"), mood = lineNoise(seed + "mood"), patches2 = o.patches ?? 0.4, colors = Array.isArray(o.color) ? o.color.length : 1, paths = [], paint = (pts, width, press) => {
-    let p = weigh(pts, width, press, 0.12, seed + "t" + paths.length, du, null, 0.35), m = pts[pts.length >> 1], u = (m[0] + m[1] * 0.35) / (150 * du), v = (m[1] - m[0] * 0.2) / (110 * du), field = 0.6 * mood(u + 3 * mood(v * 0.6 + 50)) + 0.6 * mood(v + 90), pick = Math.min(colors - 1, Math.floor(clamp(0.5 + field * 1.1 + rng.range(-0.2, 0.2)) * colors)), kin = 0.42 + 0.95 * mood(u * 1.9 + 300 + 2 * mood(v * 1.7 + 400)) + rng.range(-0.24, 0.24);
-    p.tone = (pick * KIN + Math.floor(clamp(kin) * (KIN - 0.01))) / (colors * KIN - 1), p.shade = (mood(v * 1.3 + 200 + u * 0.4) * 0.3 + rng.range(-0.14, 0.14)) * lerp(0.45, 1, smoothstep(10, 50, width / du)), paths.push(p);
+  let rng = makeRng(seed + "touch"), mood = lineNoise(seed + "mood"), patches2 = o.patches ?? 0.4, colors = Array.isArray(o.color) ? o.color.length : 1, paths2 = [], paint = (pts, width, press) => {
+    let p = weigh(pts, width, press, 0.12, seed + "t" + paths2.length, du, null, 0.35), m = pts[pts.length >> 1], u = (m[0] + m[1] * 0.35) / (150 * du), v = (m[1] - m[0] * 0.2) / (110 * du), field = 0.6 * mood(u + 3 * mood(v * 0.6 + 50)) + 0.6 * mood(v + 90), pick = Math.min(colors - 1, Math.floor(clamp(0.5 + field * 1.1 + rng.range(-0.2, 0.2)) * colors)), kin = 0.42 + 0.95 * mood(u * 1.9 + 300 + 2 * mood(v * 1.7 + 400)) + rng.range(-0.24, 0.24);
+    p.tone = (pick * KIN + Math.floor(clamp(kin) * (KIN - 0.01))) / (colors * KIN - 1), p.shade = (mood(v * 1.3 + 200 + u * 0.4) * 0.3 + rng.range(-0.14, 0.14)) * lerp(0.45, 1, smoothstep(10, 50, width / du)), paths2.push(p);
   };
   for (let shape of shapes) {
     let limb2 = shape;
@@ -1565,10 +1565,10 @@ function washTouches(shapes, { o, seed, du }) {
       paint(pts.map(back2), w, rng.range(0.55, 1));
     }
   }
-  return paths;
+  return paths2;
 }
 function scumblePatches(shapes, { o, seed, du }) {
-  let rng = makeRng(seed), colors = Array.isArray(o.color) ? o.color : [o.color], b = bounds2(shapes), { angle = -0.1, spread = 0.35, softness = 0.25, dry = 0.45, glaze = 0.12, crayon = 0.25, opacity = 0.92 } = o, rubs = [], size = o.size, out2 = [], [lo, hi] = typeof size == "number" ? [size * 0.45, size * 1.35] : size, covered = shapes.reduce((sum, s) => sum + Math.abs(s.pts.reduce((a, p, i) => {
+  let rng = makeRng(seed), colors = Array.isArray(o.color) ? o.color : [o.color], b = bounds2(shapes), { angle = -0.1, spread = 0.35, softness = 0.25, dry = 0.45, glaze = 0.12, crayon = 0.25, opacity = 0.92 } = o, rubs = [], size2 = o.size, out2 = [], [lo, hi] = typeof size2 == "number" ? [size2 * 0.45, size2 * 1.35] : size2, covered = shapes.reduce((sum, s) => sum + Math.abs(s.pts.reduce((a, p, i) => {
     let q = s.pts[(i + 1) % s.pts.length];
     return a + p[0] * q[1] - q[0] * p[1];
   }, 0)) / 2, 0), count = o.count ?? Math.min(90, Math.round(covered / (((lo + hi) / 2) ** 2 * 0.25) * 0.95)), steps = 9, foci = o.focus?.length ? o.focus : Array.from({ length: 2 }, () => [b.x + b.w * rng.range(0.1, 0.9), b.y + b.h * rng.range(0.15, 0.9)]), near = Math.sqrt(b.w * b.h) * 0.27;
@@ -1604,7 +1604,7 @@ function limbPaths(shapes, seed, du) {
   }) : null;
 }
 function dabShapes(points, { o, seed, du }) {
-  let rng = makeRng(seed), size = o.size, [lo, hi] = typeof size == "number" ? [size * 0.7, size * 1.2] : size, squash = o.squash ?? 0.66, colors = Array.isArray(o.color) ? o.color.length : 1, groups = Array.from({ length: colors }, () => []);
+  let rng = makeRng(seed), size2 = o.size, [lo, hi] = typeof size2 == "number" ? [size2 * 0.7, size2 * 1.2] : size2, squash = o.squash ?? 0.66, colors = Array.isArray(o.color) ? o.color.length : 1, groups = Array.from({ length: colors }, () => []);
   for (let [x, y] of points) {
     let r = lerp(lo, hi, rng() ** 1.3) / 2, turn = o.angle ?? rng() * TAU, flat = squash * rng.range(0.8, 1.2), tooth = o.tooth ?? 0.32, c = Math.cos(turn), s = Math.sin(turn), n = 6 + Math.floor(rng() * 3), loose = 0.1 + tooth * 0.75, first = rng() * TAU, knots = Array.from({ length: n }, (_, i) => {
       let t = first + (i + rng.range(-0.25, 0.25)) / n * TAU, k = r * 1.06 * (1 + rng.range(-loose, loose)), px = Math.cos(t) * k, py = Math.sin(t) * k * flat;
@@ -1617,9 +1617,9 @@ function dabShapes(points, { o, seed, du }) {
   }
   return groups;
 }
-function part(paths, from, to) {
-  let measured = paths.map((p) => lengths(p.pts)), sizes = measured.map((l) => l[l.length - 1] ?? 0), total = paths.reduce((s, p, i) => s + (p.over ? 0 : sizes[i]), 0), starts = [], before = 0;
-  return paths.map((p, i) => {
+function part(paths2, from, to) {
+  let measured = paths2.map((p) => lengths(p.pts)), sizes = measured.map((l) => l[l.length - 1] ?? 0), total = paths2.reduce((s, p, i) => s + (p.over ? 0 : sizes[i]), 0), starts = [], before = 0;
+  return paths2.map((p, i) => {
     let at = measured[i], length = sizes[i], o = p.over, start = o ? starts[o.path] + sizes[o.path] * o.from : before, long = o ? sizes[o.path] * (o.to - o.from) || 1 : length || 1, a = Math.max(0, (from * total - start) / long * length), b = Math.min(length, (to * total - start) / long * length);
     starts.push(start), o || (before += length);
     let out2 = { ...p, pts: [], width: [], press: [], whole: { at: [], length } };
@@ -1635,11 +1635,11 @@ function part(paths, from, to) {
     return add(b), out2;
   });
 }
-function ribbonMesh(paths, scale, unit, origin, seed) {
+function ribbonMesh(paths2, scale, unit, origin, seed) {
   let count = 0;
-  for (let p of paths) p.pts.length > 1 && (count += p.pts.length);
+  for (let p of paths2) p.pts.length > 1 && (count += p.pts.length);
   let vertices = new Float32Array(count * 2 * 11), indices = [], rng = makeRng(seed + "mesh"), v = 0;
-  for (let p of paths) {
+  for (let p of paths2) {
     let n = p.pts.length;
     if (n < 2) {
       p.whole && (rng(), rng());
@@ -1699,17 +1699,17 @@ function oilStrokes(shapes, { o, seed, du }) {
     if (shape.closed) continue;
     let step = 5 * du, pts = resample(shape, step).pts, long = pts.length * step, pieces = Math.max(1, Math.round(long / ((l0 + l1) * 0.42))), ends = pts.length - 1;
     for (let i = 0; i < pieces; i++) {
-      let id = makeRng(seed + n + "/" + i), each = long / pieces * (pieces > 1 ? id.range(1.05, 1.45) : 1), middle2 = (i + 0.5) / pieces * long + (pieces > 1 ? id.range(-0.12, 0.12) * each : 0), off = id.range(-0.14, 0.14) * w1;
+      let id = makeRng(seed + n + "/" + i), each = long / pieces * (pieces > 1 ? id.range(1.05, 1.45) : 1), middle3 = (i + 0.5) / pieces * long + (pieces > 1 ? id.range(-0.12, 0.12) * each : 0), off = id.range(-0.14, 0.14) * w1;
       add((from, to) => {
         let m = Math.max(4, Math.min(40, Math.ceil((to - from) / step))), piece = [];
         for (let j = 0; j <= m; j++) {
-          let f = (middle2 + lerp(from, to, j / m)) / step;
+          let f = (middle3 + lerp(from, to, j / m)) / step;
           if (f < 0 || f > ends) continue;
           let k = Math.min(ends - 1, Math.floor(f)), a = pts[k], b2 = pts[k + 1];
           piece.push([lerp(a[0], b2[0], f - k), lerp(a[1], b2[1], f - k) + off]);
         }
         return piece;
-      }, pts[Math.min(ends, Math.floor(middle2 / step))], id(), each, id.range(w0, w1), id(), id);
+      }, pts[Math.min(ends, Math.floor(middle3 / step))], id(), each, id.range(w0, w1), id(), id);
     }
   }
   let closed = shapes.filter((s) => s.closed);
@@ -1766,9 +1766,9 @@ function oilMesh(strokes, scale, unit, origin) {
   }
   return { vertices, indices };
 }
-function currents({ base = 0, swirls = [], along = [], wave: wave2 = 0.35, size = 420, seed = "currents" } = {}) {
+function currents({ base = 0, swirls = [], along = [], wave: wave2 = 0.35, size: size2 = 420, seed = "currents" } = {}) {
   let r = makeRng("currents/" + seed), waves = Array.from({ length: 4 }, (_, i) => {
-    let a = r() * TAU, k = TAU / size * (0.6 + i * 0.45);
+    let a = r() * TAU, k = TAU / size2 * (0.6 + i * 0.45);
     return { x: Math.cos(a) * k, y: Math.sin(a) * k, at: r() * TAU, size: 1 / (1 + i * 0.6) };
   }), most = waves.reduce((s, w) => s + w.size, 0), lines = along.map(({ line, reach: reach2, pull = 1.6 }) => {
     let p = resample(line, Math.max(8, reach2 / 6)).pts;
@@ -1956,11 +1956,11 @@ var clipsOf = (o) => {
     }
     let loose = shapes.map((s, i) => wander2(s, o.wobble ?? 0, seed + ":w" + i, du)), whole2 = bounds2(loose), box = this.boxOf(whole2, soft2 * 2.2 + 12 * du);
     if (!box) return;
-    let unit = p.unit, mask = rasterMask(loose, box, this.origin, p.scale, Math.max(soft2 * p.scale, 2.4 * unit), 15 * unit), rng = makeRng(seed + "b"), b = bounds2(loose), size = Math.sqrt(b.w * b.h) / du, count = Math.round(o.blooms ?? 0), blooms = Array.from({ length: count }, () => [(b.x + rng() * b.w) / du, (b.y + rng() * b.h) / du, size * rng.range(0.1, 0.24), rng()]), job = this.job(box, o, seed, 0.96, pigmentRamp(o.color)), rough = o.rough ?? 0.35, patches2 = o.patches ?? 0.4;
+    let unit = p.unit, mask = rasterMask(loose, box, this.origin, p.scale, Math.max(soft2 * p.scale, 2.4 * unit), 15 * unit), rng = makeRng(seed + "b"), b = bounds2(loose), size2 = Math.sqrt(b.w * b.h) / du, count = Math.round(o.blooms ?? 0), blooms = Array.from({ length: count }, () => [(b.x + rng() * b.w) / du, (b.y + rng() * b.h) / du, size2 * rng.range(0.1, 0.24), rng()]), job = this.job(box, o, seed, 0.96, pigmentRamp(o.color)), rough = o.rough ?? 0.35, patches2 = o.patches ?? 0.4;
     if (p.painter.wash(this.target, {
       ...job,
       mask,
-      cloud: 1 / clamp(size * 1.7, 170, 1500),
+      cloud: 1 / clamp(size2 * 1.7, 170, 1500),
       angle: o.angle ?? 0.12,
       variation: o.variation ?? 0.6,
       mottle: o.mottle ?? 0.5,
@@ -1977,22 +1977,22 @@ var clipsOf = (o) => {
       light,
       blooms
     }), glaze || light || soft2 > 45 * du || !patches2 || o.mottle === 0) return;
-    let own = !soft2 && size < 430 && o.flow === p.flow, strokes = washTouches(loose.map((s, i) => "spine" in shapes[i] ? shapes[i] : s), own ? { ...settled, o: { ...o, flow: void 0 } } : settled);
+    let own = !soft2 && size2 < 430 && o.flow === p.flow, strokes = washTouches(loose.map((s, i) => "spine" in shapes[i] ? shapes[i] : s), own ? { ...settled, o: { ...o, flow: void 0 } } : settled);
     if (!strokes.length) return;
-    let quiet = shapes.every((q) => "spine" in q) ? 0.45 : 1, reach2 = clamp(o.family ?? quiet * (0.14 + 0.86 * smoothstep(130, 480, size))), ramp = pigmentRamp(family(o.color, reach2));
+    let quiet = shapes.every((q) => "spine" in q) ? 0.45 : 1, reach2 = clamp(o.family ?? quiet * (0.14 + 0.86 * smoothstep(130, 480, size2))), ramp = pigmentRamp(family(o.color, reach2));
     this.drawBristles(strokes, o, seed, Math.max(0.08, dry), 0.94, soft2 ? null : { mask, box }, rough, soft2 ? this.job(this.boxOf(whole2, 170 * du), o, seed, 0.96, ramp) : { ...job, ramp });
   }
-  drawBristles(paths, o, seed, dry, opacity, inside3, rough, base) {
-    let p = this.paperOf, box = base?.box ?? this.boxOf(bounds2(paths.map((q) => ({ pts: q.pts, closed: !1 }))), Math.max(...paths.flatMap((q) => q.width)) + 4 * p.du);
+  drawBristles(paths2, o, seed, dry, opacity, inside3, rough, base) {
+    let p = this.paperOf, box = base?.box ?? this.boxOf(bounds2(paths2.map((q) => ({ pts: q.pts, closed: !1 }))), Math.max(...paths2.flatMap((q) => q.width)) + 4 * p.du);
     if (!box) return;
     let job = base ?? this.job(box, o, seed, 0.96, pigmentRamp(o.color));
-    p.painter.ribbons(this.target, { ...job, opacity: job.opacity * opacity, ...ribbonMesh(paths, p.scale, p.unit, this.origin, seed), kind: "bristle", grain: dry, smudge: 0, mask: inside3?.mask ?? null, rough });
+    p.painter.ribbons(this.target, { ...job, opacity: job.opacity * opacity, ...ribbonMesh(paths2, p.scale, p.unit, this.origin, seed), kind: "bristle", grain: dry, smudge: 0, mask: inside3?.mask ?? null, rough });
   }
-  drawSticks(paths, o, tooth, seed) {
-    if (!paths.length) return;
-    let p = this.paperOf, box = this.boxOf(bounds2(paths.map((q) => ({ pts: q.pts, closed: !1 }))), Math.max(...paths.map((q) => Math.max(...q.width))) + 2 * p.du);
+  drawSticks(paths2, o, tooth, seed) {
+    if (!paths2.length) return;
+    let p = this.paperOf, box = this.boxOf(bounds2(paths2.map((q) => ({ pts: q.pts, closed: !1 }))), Math.max(...paths2.map((q) => Math.max(...q.width))) + 2 * p.du);
     if (!box) return;
-    let { from = 0, to = 1 } = o, shown = from > 0 || to < 1 ? part(paths, clamp(from), clamp(to)) : paths;
+    let { from = 0, to = 1 } = o, shown = from > 0 || to < 1 ? part(paths2, clamp(from), clamp(to)) : paths2;
     shown.every((q) => q.pts.length < 2) || p.painter.ribbons(this.target, { ...this.job(box, o, seed, 0.95, pigmentRamp(colorList(o.color).length > 1 ? o.color : [tint(colorList(o.color)[0], { l: -0.035, h: -5 }), colorList(o.color)[0], tint(colorList(o.color)[0], { l: 0.03, h: 5 })])), ...ribbonMesh(shown, p.scale, p.unit, this.origin, seed), kind: "stick", grain: clamp(tooth), smudge: clamp(o.smudge ?? 0), mask: null, rough: 0 });
   }
   drawOil(shapes, { o, seed, du }) {
@@ -2347,8 +2347,8 @@ var ks = (v) => {
       if (stick) {
         let cap = Math.max(0, 1 - Math.min(s, len - s) / Math.max(hw, 0.5)), d = Math.sqrt(v * v + cap * cap), k = dryness;
         if (d >= 1 + 1 / (hw * unit)) return;
-        let broad = smoothstep(5, 13, hw), c = job.tooth * 0.42 / TILE, h = clamp(0.5 + (lerp(this.toothAt(job, qx * (0.86 + 0.26 * k), qy * (0.86 + 0.26 * k)), T(qy * c + 0.37, qx * c + 0.37, TOOTH), 0.16 * k) - 0.5) * (1 + 0.4 * k)), streak = T(s * 0.012 + sa, v * hw * 17e-4 + sb, BRISTLE) - 0.5, slow = T(s * 35e-4 + sb, v * hw * 12e-4 + sa, GRIT), tiny = Math.max(0, 0.5 - 0.6 * unit), edge = clamp(((1 - d) * hw - (1 - h) * (0.8 + 1.2 * k) * Math.min(1, hw * 0.4)) * unit * (0.5 + tiny) + 0.3 + 0.45 * tiny), p = press * (1 - 0.42 * d * d * k) + ((slow - 0.5) * 0.34 + (T(qx * 45e-4 + 0.13, qy * 45e-4 + 0.13, CLOUD) - 0.5) * 0.42) * k * (1 + 0.9 * broad), soft2 = 0.36 + 0.16 * broad, flecks = smoothstep(1 - p - soft2, 1 - p + soft2, h + streak * 0.2 * k) * lerp(1, smoothstep(0.12, 0.5, p), k), clog = smoothstep(0.66, 0.92, p), milk = smoothstep(0.5, 0.78, T(qy * 62e-4 + sa * 0.2 + 0.4, qx * 62e-4 + sb * 0.2 + 0.4, CLOUD)) * 0.42 * press * (1 - d * d), film = Math.max(Math.max(p, 0) * (0.66 - 0.16 * broad) * (1 - d * d) * lerp(1, 0.8 + 0.5 * smoothstep(0.75, 0.3, p), k), milk), solid = clamp(press * 1.1) * (0.84 + 0.16 * smoothstep(0, 0.5, h)), rubbed = 0.9 * Math.min(1, press * 1.25) * smoothstep(0, 0.7, 1 - d) * (0.5 + 0.5 * smoothstep(0.1, 0.9, h + streak * 0.5));
-        a = lerp(lerp(solid, 1 - (1 - Math.max(flecks * lerp(0.9, 0.62, broad) * (0.62 + 0.38 * smoothstep(0.2, 0.7, T(qx * 0.019 + 0.6, qy * 0.019 + 0.6, GRIT))), clog * (0.97 - 0.08 * broad))) * (1 - film), k) * edge, rubbed, smudge) * job.opacity, tone = vTone + (T(qx * 6e-3, qy * 6e-3, CLOUD) - 0.5) * 0.9, shade = vShade * (1 - 0.7 * k) + (h - 0.5) * lerp(0.3, 0.12, k) + (slow - 0.5) * lerp(0.5, 0.1, k), pick = 0.34 * k * (1 - flecks) * (0.4 + 1.2 * slow);
+        let broad = smoothstep(5, 13, hw), c = job.tooth * 0.42 / TILE, h = clamp(0.5 + (lerp(this.toothAt(job, qx * (0.86 + 0.26 * k), qy * (0.86 + 0.26 * k)), T(qy * c + 0.37, qx * c + 0.37, TOOTH), 0.16 * k) - 0.5) * (1 + 0.4 * k)), streak = T(s * 0.012 + sa, v * hw * 17e-4 + sb, BRISTLE) - 0.5, slow = T(s * 35e-4 + sb, v * hw * 12e-4 + sa, GRIT), tiny = Math.max(0, 0.5 - 0.6 * unit), edge = clamp(((1 - d) * hw - (1 - h) * (0.8 + 1.2 * k) * Math.min(1, hw * 0.4)) * unit * (0.5 + tiny) + 0.3 + 0.45 * tiny), p = press * (1 - 0.42 * d * d * k) + ((slow - 0.5) * 0.34 + (T(qx * 45e-4 + 0.13, qy * 45e-4 + 0.13, CLOUD) - 0.5) * 0.42) * k * (1 + 0.9 * broad), soft2 = 0.36 + 0.16 * broad, flecks = smoothstep(1 - p - soft2, 1 - p + soft2, h + streak * 0.2 * k) * lerp(1, smoothstep(0.12, 0.5, p), k), clog = smoothstep(0.66, 0.92, p), milk = smoothstep(0.5, 0.78, T(qy * 62e-4 + sa * 0.2 + 0.4, qx * 62e-4 + sb * 0.2 + 0.4, CLOUD)) * 0.42 * press * (1 - d * d), film2 = Math.max(Math.max(p, 0) * (0.66 - 0.16 * broad) * (1 - d * d) * lerp(1, 0.8 + 0.5 * smoothstep(0.75, 0.3, p), k), milk), solid = clamp(press * 1.1) * (0.84 + 0.16 * smoothstep(0, 0.5, h)), rubbed = 0.9 * Math.min(1, press * 1.25) * smoothstep(0, 0.7, 1 - d) * (0.5 + 0.5 * smoothstep(0.1, 0.9, h + streak * 0.5));
+        a = lerp(lerp(solid, 1 - (1 - Math.max(flecks * lerp(0.9, 0.62, broad) * (0.62 + 0.38 * smoothstep(0.2, 0.7, T(qx * 0.019 + 0.6, qy * 0.019 + 0.6, GRIT))), clog * (0.97 - 0.08 * broad))) * (1 - film2), k) * edge, rubbed, smudge) * job.opacity, tone = vTone + (T(qx * 6e-3, qy * 6e-3, CLOUD) - 0.5) * 0.9, shade = vShade * (1 - 0.7 * k) + (h - 0.5) * lerp(0.3, 0.12, k) + (slow - 0.5) * lerp(0.5, 0.1, k), pick = 0.34 * k * (1 - flecks) * (0.4 + 1.2 * slow);
       } else {
         let tooth = this.toothAt(job, qx, qy), hair = T(s * 14e-4 + sa, v * hw * 15e-4 + sb, BRISTLE), clump = T(s * 7e-4 + sb, v * hw * 24e-4 + 0.5 + sa, CLOUD), blur = 0.09 * (sa * 7.13 % 1), side = Math.abs(v) + (clump - 0.5) * 0.34 + (hair - 0.5) * 0.1, end = Math.min(s, len - s) / Math.max(hw, 1), run2 = s / Math.max(len, 1), lack = grain * (0.3 + 0.55 * clump + 0.5 * run2);
         if (a = (1 - smoothstep(0.8 - blur, 0.8 + Math.max(0.05, 1.2 / (hw * unit)) + blur * 0.4, side)) * smoothstep(0, 0.26, end - hair * 0.2 - clump * 0.24 - 0.5 * v * v) * smoothstep(lack - 0.14, lack + 0.14, hair * 0.62 + tooth * 0.34 + 0.06) * press * (1 - 0.45 * run2 * run2) * job.opacity, a <= 3e-3) return;
@@ -2821,9 +2821,9 @@ var LayerSurface = class extends PaintSurface {
   live(paint) {
     return this.paperOf.check(), this.painter = paint, this;
   }
-  sprite(layer, at = {}) {
+  sprite(layer2, at = {}) {
     this.paperOf.check();
-    let sprite = { layer, x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1, opacity: 1, visible: !0, light: !1, anchor: [0, 0], ...at, remove: () => {
+    let sprite = { layer: layer2, x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1, opacity: 1, visible: !0, light: !1, anchor: [0, 0], ...at, remove: () => {
       this.sprites = this.sprites.filter((s) => s !== sprite);
     } };
     return this.sprites.push(sprite), sprite;
@@ -2843,9 +2843,9 @@ function createStageCore(options) {
   for (let k of Object.keys(options ?? {})) if (!OPTIONS.includes(k)) throw new DaubwrightError("unknown-option", 'createStage: unknown option "' + k + '". Options: ' + OPTIONS.join(", "));
   let { width, height, seed = "daubwright", paper = "#ffecd0", grain = 1 } = options, asked = options.scale ?? 1;
   width >= 16 && height >= 16 && Number.isFinite(width) && Number.isFinite(height) || bad("createStage: width and height must be numbers of at least 16"), asked > 0 && Number.isFinite(asked) && grain > 0 && Number.isFinite(grain) || bad("createStage: scale and grain must be above 0"), hexToRgb(paper);
-  let scale = asked * (globalThis.__daubwrightCapture?.scale ?? 1), painter = pickPainter(options, Math.round(width * scale), Math.round(height * scale)), du = Math.min(width, height) / 1e3, unit = du * scale, disposed = !1, kind = null, check = () => {
+  let scale = asked * (globalThis.__daubwrightCapture?.scale ?? 1), painter = pickPainter(options, Math.round(width * scale), Math.round(height * scale)), du = Math.min(width, height) / 1e3, unit = du * scale, disposed = !1, kind = null, check2 = () => {
     if (disposed) throw new DaubwrightError("disposed", "this stage has been disposed");
-  }, sheet = { painter, seed: String(seed), scale, du, unit, tooth: Math.min(1.35, 1.35 * unit) / grain, flow: options.flow, check }, ground = new PlaneSurface(sheet, "", -1 / 0, 0, { x: 0, y: 0, w: width, h: height }, { ramp: pigmentRamp([tint(paper, { l: -0.012 }), paper, tint(paper, { l: 8e-3 })]) }), planes = [], layers = /* @__PURE__ */ new Set(), before = /* @__PURE__ */ new Set(), endings = [], layerCount = 0, target = null, limits, ease2 = 1, camera2 = {
+  }, sheet = { painter, seed: String(seed), scale, du, unit, tooth: Math.min(1.35, 1.35 * unit) / grain, flow: options.flow, check: check2 }, ground = new PlaneSurface(sheet, "", -1 / 0, 0, { x: 0, y: 0, w: width, h: height }, { ramp: pigmentRamp([tint(paper, { l: -0.012 }), paper, tint(paper, { l: 8e-3 })]) }), planes = [], layers = /* @__PURE__ */ new Set(), before = /* @__PURE__ */ new Set(), endings = [], layerCount = 0, target = null, limits, ease2 = 1, camera2 = {
     x: 0,
     y: 0,
     zoom: 1,
@@ -2854,7 +2854,7 @@ function createStageCore(options) {
     }
   }, track = () => {
     if (!target) return;
-    let goal = (want, view, lo, size) => size <= view ? lo : clamp(want - view / 2, lo, lo + size - view), x = limits ? goal(target.x, width, limits.x, limits.w) : target.x - width / 2, y = limits ? goal(target.y, height, limits.y, limits.h) : target.y - height / 2;
+    let goal = (want, view, lo, size2) => size2 <= view ? lo : clamp(want - view / 2, lo, lo + size2 - view), x = limits ? goal(target.x, width, limits.x, limits.w) : target.x - width / 2, y = limits ? goal(target.y, height, limits.y, limits.h) : target.y - height / 2;
     camera2.x += (x - camera2.x) * ease2, camera2.y += (y - camera2.y) * ease2;
   }, compose2 = () => {
     let draws = [], k = scale;
@@ -2889,7 +2889,7 @@ function createStageCore(options) {
       return disposed;
     },
     plane(name, o) {
-      check(), (!name || planes.some((p2) => p2.name === name)) && bad("plane: " + (name ? 'there is already a plane named "' + name + '"' : "a name is required"));
+      check2(), (!name || planes.some((p2) => p2.name === name)) && bad("plane: " + (name ? 'there is already a plane named "' + name + '"' : "a name is required"));
       for (let key of Object.keys(o ?? {})) if (!["depth", "parallax", "area"].includes(key)) throw new DaubwrightError("unknown-option", 'plane: unknown option "' + key + '". Options: depth, parallax, area');
       let { depth, parallax = 1, area: area2 = { x: 0, y: 0, w: width, h: height } } = o ?? {};
       (![depth, parallax, area2.x, area2.y, area2.w, area2.h].every(Number.isFinite) || !(area2.w > 0 && area2.h > 0)) && bad("plane: depth, parallax and area must be finite numbers");
@@ -2897,7 +2897,7 @@ function createStageCore(options) {
       return planes.splice(at < 0 ? planes.length : at, 0, p), p;
     },
     layer({ w, h, seed: own }) {
-      check(), w > 0 && h > 0 && Number.isFinite(w * h) || bad("layer: w and h must be above 0");
+      check2(), w > 0 && h > 0 && Number.isFinite(w * h) || bad("layer: w and h must be above 0");
       let l = new LayerSurface({ ...sheet, flow: void 0 }, w, h, "layer" + (own ?? layerCount++), (gone) => {
         layers.delete(gone) && gone.free();
       });
@@ -2912,13 +2912,13 @@ function createStageCore(options) {
       endings.push(hook);
     },
     render(time = {}) {
-      check(), last = { frame: time.frame ?? 0, seconds: time.seconds ?? 0, phase: time.phase ?? 0 };
+      check2(), last = { frame: time.frame ?? 0, seconds: time.seconds ?? 0, phase: time.phase ?? 0 };
       for (let hook of before) hook(last);
       for (let p of planes) p.painter && (p.clear(), p.painter(p, last));
       track(), compose2(), announce();
     },
     async toBlob(o = {}) {
-      check();
+      check2();
       let from = o.plane, crop = o.crop ?? from?.area ?? { x: 0, y: 0, w: width, h: height }, box = { x: Math.round((crop.x - (from?.area.x ?? 0)) * scale), y: Math.round((crop.y - (from?.area.y ?? 0)) * scale), w: Math.round(crop.w * scale), h: Math.round(crop.h * scale) };
       box.w > 0 && box.h > 0 || bad("toBlob: the crop is empty");
       let whole2 = from ? canvasOf(painter, from.target, { x: 0, y: 0, w: from.target.w, h: from.target.h }) : (compose2(), painter.canvas), ctx = canvas2d(box.w, box.h);
@@ -2946,10 +2946,19 @@ function createStageCore(options) {
     }
   };
   for (let name of ["wash", "scumble", "stroke", "contour", "hatch", "dabs", "oil", "clear"]) Object.assign(stage, { [name](...args) {
-    return check(), ground[name](...args), this;
+    return check2(), ground[name](...args), this;
   } });
   return Object.assign(stage, { view: (o) => ground.view(o) }), stage;
 }
+
+// engine/src/create.ts
+async function createStage(options) {
+  let core = createStageCore(options);
+  return Object.assign(core, attachMotion(core, options));
+}
+
+// engine/src/version.ts
+var version = "0.2.4";
 
 // engine/src/palettes.ts
 var palettes = {
@@ -2971,8 +2980,8 @@ var palettes = {
 
 // engine/src/people.ts
 var rad = (d) => d * Math.PI / 180;
-function head({ x, y, size, turn = 0, tilt = 0, nod = 0, jaw = 1, cheeks = 1 }) {
-  let t = clamp(turn, -0.8, 0.8), a = Math.abs(t), side = t < 0 ? -1 : 1, c = Math.cos(rad(tilt)), s = Math.sin(rad(tilt)), at = (px, py) => [x + (px * c - py * s) * size, y + (px * s + py * c) * size], near = -side, axis = t * 0.27, drop = nod * 0.06, outline = [
+function head({ x, y, size: size2, turn = 0, tilt = 0, nod = 0, jaw = 1, cheeks = 1 }) {
+  let t = clamp(turn, -0.8, 0.8), a = Math.abs(t), side = t < 0 ? -1 : 1, c = Math.cos(rad(tilt)), s = Math.sin(rad(tilt)), at = (px, py) => [x + (px * c - py * s) * size2, y + (px * s + py * c) * size2], near = -side, axis = t * 0.27, drop = nod * 0.06, outline = [
     [near * (0.02 + a * 0.05), -0.5],
     [near * (0.25 + a * 0.07), -0.425],
     [near * (0.375 + a * 0.05), -0.16],
@@ -2986,12 +2995,12 @@ function head({ x, y, size, turn = 0, tilt = 0, nod = 0, jaw = 1, cheeks = 1 }) 
     [side * lerp(0.27, 0.25, a), -0.4]
   ], gap = 0.165, eye = (dir) => at(axis + dir * gap * (dir === side ? lerp(1, 0.68, a) : 1), 0.03 + drop), L = eye(-1), R = eye(1);
   return {
-    size,
+    size: size2,
     turn: t,
     tilt,
     at,
     skull: blob(outline.map(([px, py]) => at(px, py))),
-    eyes: { left: L, right: R, width: 0.13 * size, farScale: lerp(1, 0.72, a), far: side < 0 ? "left" : "right" },
+    eyes: { left: L, right: R, width: 0.13 * size2, farScale: lerp(1, 0.72, a), far: side < 0 ? "left" : "right" },
     brows: { left: at(axis - gap, -0.075 + drop), right: at(axis + gap * lerp(1, 0.7, a), -0.075 + drop) },
     nose: { bridge: at(axis * 1.08, -0.01 + drop), tip: at(axis * 1.42, 0.17 + drop), base: at(axis * 1.12, 0.2 + drop) },
     mouth: { centre: at(axis * 1.08, 0.31 + drop * 0.8), left: at(axis - 0.115 * (side < 0 ? lerp(1, 0.7, a) : 1), 0.3 + drop * 0.8), right: at(axis + 0.115 * (side > 0 ? lerp(1, 0.7, a) : 1), 0.3 + drop * 0.8) },
@@ -3078,8 +3087,8 @@ function animal({ x, y, length, pose = "stand", build = "goat", facing = 1 }) {
     });
     let w = (hind ? [0.36, 0.235, 0.105, 0.088] : [0.25, 0.165, 0.1, 0.084]).map((v2) => v2 * length * thick), end = pts[3], [u, v] = dirs[2], mid = [lerp(pts[1][0], pts[2][0], 0.55), lerp(pts[1][1], pts[2][1], 0.55)], shape = limb([pts[0], pts[1], mid, pts[2], end], [w[0], w[1], lerp(w[1], w[2], 0.75), w[2], w[3]], { cap: 0.35 }), s = 0.05 * thick, n = [v, -u], back2 = free(end, -n[0] * s - u * 0.03, -n[1] * s - v * 0.03), front = free(end, n[0] * s - u * 0.03, n[1] * s - v * 0.03), foot = b.hoof ? poly([back2, front, free(end, n[0] * s * 1.45 + u * 0.1, n[1] * s * 1.45 + v * 0.1), free(end, -n[0] * s * 0.75 + u * 0.085, -n[1] * s * 0.75 + v * 0.085)], { round: 0.012 * length }) : limb([free(end, -n[0] * 0.02, -n[1] * 0.02), free(end, n[0] * 0.04 + u * 0.04, n[1] * 0.04 + v * 0.04), free(end, n[0] * 0.1 + u * 0.05, n[1] * 0.1 + v * 0.05)], [0.08 * length, 0.095 * length, 0.05 * length]);
     return { shape, foot, joints: pts };
-  }, shoulder = raw(0.32, g * 0.16), hip = raw(-0.32, g * 0.02), foreNear = leg(shoulder, p.foreNear, !1), hindNear = leg(hip, p.hindNear, !0), foreFar = leg(raw(0.38, g * 0.16), p.foreFar, !1), hindFar = leg(raw(-0.27, g * 0.06), p.hindFar, !0), na = rad2(90 - p.neck), base = raw(0.36, -g * 0.12), poll = free(base, Math.sin(na) * b.neck, -Math.cos(na) * b.neck), neck = limb([raw(0.24, -0.02), [lerp(base[0], poll[0], 0.42), lerp(base[1], poll[1], 0.42)], poll], [g * 0.98 * length, 0.27 * length, 0.2 * length]), hs = b.head * length, hr = rad2(p.head), hc = Math.cos(hr), hq = Math.sin(hr), m = b.muzzle, centre2 = free(poll, 0.07, -0.015), at = (u, v) => [centre2[0] + (u * hc - v * hq) * hs * facing, centre2[1] + (u * hq + v * hc) * hs], skull = blob([at(-0.42, -0.12), at(-0.2, -0.34), at(0.08, -0.31), at(0.34 * m, -0.08), at(0.58 * m, 0.06), at(0.66 * m, 0.17), at(0.56 * m, 0.29), at(0.32 * m, 0.3), at(0.04, 0.3), at(-0.28, 0.24)]), ear = (u, v, d, size) => {
-    let r = rad2(d + b.earTurn), e = (f, k) => at(u + (Math.sin(r) * f + Math.cos(r) * k) * size, v + (-Math.cos(r) * f + Math.sin(r) * k) * size);
+  }, shoulder = raw(0.32, g * 0.16), hip = raw(-0.32, g * 0.02), foreNear = leg(shoulder, p.foreNear, !1), hindNear = leg(hip, p.hindNear, !0), foreFar = leg(raw(0.38, g * 0.16), p.foreFar, !1), hindFar = leg(raw(-0.27, g * 0.06), p.hindFar, !0), na = rad2(90 - p.neck), base = raw(0.36, -g * 0.12), poll = free(base, Math.sin(na) * b.neck, -Math.cos(na) * b.neck), neck = limb([raw(0.24, -0.02), [lerp(base[0], poll[0], 0.42), lerp(base[1], poll[1], 0.42)], poll], [g * 0.98 * length, 0.27 * length, 0.2 * length]), hs = b.head * length, hr = rad2(p.head), hc = Math.cos(hr), hq = Math.sin(hr), m = b.muzzle, centre2 = free(poll, 0.07, -0.015), at = (u, v) => [centre2[0] + (u * hc - v * hq) * hs * facing, centre2[1] + (u * hq + v * hc) * hs], skull = blob([at(-0.42, -0.12), at(-0.2, -0.34), at(0.08, -0.31), at(0.34 * m, -0.08), at(0.58 * m, 0.06), at(0.66 * m, 0.17), at(0.56 * m, 0.29), at(0.32 * m, 0.3), at(0.04, 0.3), at(-0.28, 0.24)]), ear = (u, v, d, size2) => {
+    let r = rad2(d + b.earTurn), e = (f, k) => at(u + (Math.sin(r) * f + Math.cos(r) * k) * size2, v + (-Math.cos(r) * f + Math.sin(r) * k) * size2);
     return blob([[...e(-0.1, -0.2), 0], [...e(0.5, -0.36), 0], [...e(1.15, 0.02), 1], [...e(0.55, 0.32), 0], [...e(0, 0.24), 0]]);
   }, es = b.ear / b.head * 1.35, near = ear(-0.24, -0.22, -24, es), farEar = ear(-0.02, -0.28, 12, es * 0.85), horns = b.horns ? [limb([at(-0.08, -0.3), at(-0.12, -0.3 - b.horns * 1.6), at(-0.2, -0.3 - b.horns * 2.9)], [hs * 0.13, hs * 0.1, hs * 0.02])] : [], ta = rad2(p.tail), root = raw(-0.48, -g * 0.24), tl = b.tail * length, dir = (k, w = 0) => [root[0] - Math.cos(ta + w) * tl * k * facing, root[1] - Math.sin(ta + w) * tl * k], tail = b.tail > 0.3 ? limb([root, dir(0.35, -0.2), dir(0.75, 0.1), dir(1.05, 0.3)], [0.09 * length, 0.09 * length * b.tuft, 0.1 * length * b.tuft, 0.02 * length]) : blob([[...raw(-0.44, -g * 0.36), 0], [...dir(0.8, 0.42), 0], [...dir(1.25, 0.3), 1], [...dir(1, 0.1), 1], [...dir(1.3, -0.06), 1], [...dir(0.95, -0.22), 1], [...dir(1.05, -0.5), 1], [...raw(-0.5, -g * 0.02), 0]]), body = union([trunk, neck, skull, foreNear.shape, hindNear.shape, foreNear.foot, hindNear.foot], { smooth: 8e-3 * length }), knee = hindNear.joints[1], elbow = foreNear.joints[1], side = (from, to, k, w) => {
     let dx = to[0] - from[0], dy = to[1] - from[1], l = Math.hypot(dx, dy) || 1;
@@ -3162,11 +3171,11 @@ function quadruped({ x, y, height, build = "dog", stance = "stand", facing = 1, 
 }
 function bird({ x, y, height, facing = 1, lean = 45, wing = "folded", leg = 0.16, neck = 0.08, beak = 0.1, tail = 0.38, plump = 1, look: look2 = 0, lift = 0 }) {
   [x, y, height].every(Number.isFinite) || bad("bird: x, y and height are required numbers"), ["folded", "up", "down"].includes(wing) || bad("bird: wing is folded, up or down");
-  let F = facing < 0 ? -1 : 1, H = height, size = H * (1 - leg - neck) * 0.72, a = rad3(lean), ax = [Math.sin(a) * F, -Math.cos(a)], back2 = [-Math.cos(a) * F, -Math.sin(a)], c = [x + ax[0] * size * 0.1, y - lift - leg * H - size * 0.36], on = (u, v) => [c[0] + ax[0] * u * size + back2[0] * v * size, c[1] + ax[1] * u * size + back2[1] * v * size], fat = 0.3 * plump, body = blob([on(0.5, 0), on(0.3, fat * 0.8), on(-0.1, fat * 0.92), on(-0.5, fat * 0.42), on(-0.56, 0), on(-0.34, -fat * 0.7), on(0.05, -fat * 1.12), on(0.36, -fat * 0.8)]), r = size * 0.23, base = on(0.42, fat * 0.15), hx = base[0] + ax[0] * neck * H * 0.4 + F * r * 0.25, hy = base[1] - neck * H - r * 0.55, turn = rad3(look2), h = (u, v) => [hx + (Math.cos(turn) * u * F + Math.sin(turn) * v * F) * r, hy + (Math.sin(turn) * u - Math.cos(turn) * v) * r], bk = beak * H / r, root = on(0.22, fat * 0.35), span2 = size * 1.15, feather = wing === "folded" ? blob([on(0.3, fat * 0.35), on(0.1, fat * 0.72), on(-0.35, fat * 0.7), [...on(-0.78, fat * 0.34), 1], on(-0.3, -fat * 0.1), on(0.08, -fat * 0.28)]) : (() => {
+  let F = facing < 0 ? -1 : 1, H = height, size2 = H * (1 - leg - neck) * 0.72, a = rad3(lean), ax = [Math.sin(a) * F, -Math.cos(a)], back2 = [-Math.cos(a) * F, -Math.sin(a)], c = [x + ax[0] * size2 * 0.1, y - lift - leg * H - size2 * 0.36], on = (u, v) => [c[0] + ax[0] * u * size2 + back2[0] * v * size2, c[1] + ax[1] * u * size2 + back2[1] * v * size2], fat = 0.3 * plump, body = blob([on(0.5, 0), on(0.3, fat * 0.8), on(-0.1, fat * 0.92), on(-0.5, fat * 0.42), on(-0.56, 0), on(-0.34, -fat * 0.7), on(0.05, -fat * 1.12), on(0.36, -fat * 0.8)]), r = size2 * 0.23, base = on(0.42, fat * 0.15), hx = base[0] + ax[0] * neck * H * 0.4 + F * r * 0.25, hy = base[1] - neck * H - r * 0.55, turn = rad3(look2), h = (u, v) => [hx + (Math.cos(turn) * u * F + Math.sin(turn) * v * F) * r, hy + (Math.sin(turn) * u - Math.cos(turn) * v) * r], bk = beak * H / r, root = on(0.22, fat * 0.35), span2 = size2 * 1.15, feather = wing === "folded" ? blob([on(0.3, fat * 0.35), on(0.1, fat * 0.72), on(-0.35, fat * 0.7), [...on(-0.78, fat * 0.34), 1], on(-0.3, -fat * 0.1), on(0.08, -fat * 0.28)]) : (() => {
     let d = wing === "up" ? -1 : 1, p = (u, v) => [root[0] - F * u * span2, root[1] + d * v * span2];
     return blob([[...p(-0.12, 0), 1], p(-0.1, 0.45), p(0.12, 0.88), [...p(0.42, 1.12), 1], p(0.46, 0.76), p(0.52, 0.42), [...p(0.42, 0.04), 1]]);
   })(), hip = on(-0.08, -fat * 0.75), legs = [-0.06, 0.08].map((o) => {
-    let top = [hip[0] + o * size * F, hip[1]], foot = [x + F * o * size * 1.5, y - lift], knee = [(top[0] + foot[0]) / 2 - F * leg * H * 0.16, (top[1] + foot[1]) / 2];
+    let top = [hip[0] + o * size2 * F, hip[1]], foot = [x + F * o * size2 * 1.5, y - lift], knee = [(top[0] + foot[0]) / 2 - F * leg * H * 0.16, (top[1] + foot[1]) / 2];
     return [top, knee, foot];
   });
   return {
@@ -3175,9 +3184,9 @@ function bird({ x, y, height, facing = 1, lean = 45, wing = "folded", leg = 0.16
     belly: blob([on(0.3, -fat * 0.95), on(0.02, -fat * 0.25), on(-0.45, -fat * 0.1), on(-0.4, -fat * 0.75), on(0.05, -fat * 1.15)]),
     body,
     head: blob([h(1, 0.05), h(0.55, 0.82), h(-0.35, 0.92), h(-0.98, 0.1), h(-0.6, -0.78), h(0.45, -0.8)]),
-    neck: limb([on(0.28, 0), base, [hx - F * r * 0.2, hy + r * 0.2]], [size * 0.44, size * 0.3, r * 1.35]),
+    neck: limb([on(0.28, 0), base, [hx - F * r * 0.2, hy + r * 0.2]], [size2 * 0.44, size2 * 0.3, r * 1.35]),
     beak: { upper: blob([[...h(0.86, 0.36), 1], h(0.9 + bk * 0.5, 0.24), [...h(0.9 + bk, -0.08), 1], [...h(0.86, -0.06), 1]]), lower: blob([[...h(0.86, -0.06), 1], [...h(0.9 + bk * 0.82, -0.1), 1], [...h(0.8, -0.36), 1]]) },
-    tail: limb([on(-0.42, fat * 0.18), on(-0.5 - tail * H / size, fat * 0.2)], [size * 0.2, size * 0.26], { cap: 0.12 }),
+    tail: limb([on(-0.42, fat * 0.18), on(-0.5 - tail * H / size2, fat * 0.2)], [size2 * 0.2, size2 * 0.26], { cap: 0.12 }),
     wing: feather,
     legs: legs.map((l) => curve(l)),
     feet: legs.map((l) => l[2]),
@@ -3266,10 +3275,10 @@ var GLYPHS = {
   "(": [0.22, "~.2 -.05 .02 .5 .2 1.05"],
   ")": [0.22, "~.02 -.05 .2 .5 .02 1.05"]
 }, letters = Object.keys(GLYPHS).join("");
-function lettering(text2, { x = 0, y = 0, size = 24, width = 1 / 0, align = "center", leading = 1.5, spacing = 0.2, seed = "letters", loose = 1 } = {}) {
+function lettering(text2, { x = 0, y = 0, size: size2 = 24, width = 1 / 0, align = "center", leading = 1.5, spacing = 0.2, seed = "letters", loose = 1 } = {}) {
   let clean = String(text2).normalize("NFC").replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, "-").replace(/…/g, "...").toUpperCase(), missing = [...new Set(clean.replace(/\s/g, ""))].filter((c) => !GLYPHS[c]);
   missing.length && bad("lettering: no hand-drawn form for " + missing.join(" ") + ". It has " + letters + ". Set other scripts as HTML or canvas text with a suitable font.");
-  let wide = (word) => [...word].reduce((s, c) => s + (GLYPHS[c][0] + spacing) * size, -spacing * size), gap = 0.62 * size, lines = [];
+  let wide = (word) => [...word].reduce((s, c) => s + (GLYPHS[c][0] + spacing) * size2, -spacing * size2), gap = 0.62 * size2, lines = [];
   for (let para of clean.split(`
 `)) {
     let line = [], used = 0;
@@ -3284,32 +3293,32 @@ function lettering(text2, { x = 0, y = 0, size = 24, width = 1 / 0, align = "cen
     let px = x + (align === "center" ? (w - used) / 2 : align === "right" ? w - used : 0);
     for (let word of line) {
       for (let ch of word) {
-        let [gw, ...marks] = GLYPHS[ch], dy = (rng() - 0.5) * 0.07 * size * loose, lean = (rng() - 0.5) * 0.09 * loose, grow = 1 + (rng() - 0.5) * 0.08 * loose;
+        let [gw, ...marks] = GLYPHS[ch], dy = (rng() - 0.5) * 0.07 * size2 * loose, lean = (rng() - 0.5) * 0.09 * loose, grow = 1 + (rng() - 0.5) * 0.08 * loose;
         for (let m of marks) {
-          let smooth2 = m[0] === "~", v = m.replace("~", "").split(" ").map(Number), pts = [];
+          let smooth3 = m[0] === "~", v = m.replace("~", "").split(" ").map(Number), pts = [];
           for (let i = 0; i < v.length; i += 2) {
-            let gy = v[i + 1] * grow, p = [px + (v[i] - (gy - 0.5) * lean) * size, y + row * size * leading + dy + gy * size];
-            pts.push(smooth2 ? p : [...p, 1]);
+            let gy = v[i + 1] * grow, p = [px + (v[i] - (gy - 0.5) * lean) * size2, y + row * size2 * leading + dy + gy * size2];
+            pts.push(smooth3 ? p : [...p, 1]);
           }
-          strokes.push(curve(pts, { steps: smooth2 ? 6 : 4 }));
+          strokes.push(curve(pts, { steps: smooth3 ? 6 : 4 }));
         }
-        px += (gw + spacing) * size;
+        px += (gw + spacing) * size2;
       }
-      px += gap - spacing * size;
+      px += gap - spacing * size2;
     }
-  }), { strokes, w, h: size + (lines.length - 1) * size * leading, lines: lines.length };
+  }), { strokes, w, h: size2 + (lines.length - 1) * size2 * leading, lines: lines.length };
 }
-function say(sheet, text2, { x, y, to, within, kind = "speech", size = 20, width = size * 13, line = "#43302c", fill: fill2 = "#fffaf0", seed = text2 }) {
-  let pad = size * 0.8, m = lettering(text2, { size, width: Math.min(width, within ? within.w - size * 4 : 1 / 0) });
+function say(sheet, text2, { x, y, to, within, kind = "speech", size: size2 = 20, width = size2 * 13, line = "#43302c", fill: fill2 = "#fffaf0", seed = text2 }) {
+  let pad = size2 * 0.8, m = lettering(text2, { size: size2, width: Math.min(width, within ? within.w - size2 * 4 : 1 / 0) });
   if (within) {
-    let gap = size * 0.7;
+    let gap = size2 * 0.7;
     x = Math.max(within.x + gap, Math.min(within.x + within.w - gap - m.w - pad * 2, x)), y = Math.max(within.y + gap, Math.min(within.y + within.h - gap - m.h - pad * 1.7, y));
   }
   let box = { x, y, w: m.w + pad * 2, h: m.h + pad * 1.7 }, b = balloon({ ...box, to: to ?? null, kind });
-  return sheet.wash([b.shape, ...b.dots], { color: fill2, opacity: 1, patches: 0, pooling: 0.1, mottle: 0.25, seed: seed + ":fill" }), sheet.contour([b.shape, ...b.dots], { color: line, width: size * 0.14, slip: 1, wobble: 1.2, breaks: 0, seed: seed + ":edge" }), sheet.stroke(lettering(text2, { x: x + pad, y: y + pad * 0.85, size, width: m.w + 1, seed }).strokes, { color: line, width: size * 0.145, tooth: 0.15, wobble: 0.3, taper: 0.2, seed: seed + ":words" }), box;
+  return sheet.wash([b.shape, ...b.dots], { color: fill2, opacity: 1, patches: 0, pooling: 0.1, mottle: 0.25, seed: seed + ":fill" }), sheet.contour([b.shape, ...b.dots], { color: line, width: size2 * 0.14, slip: 1, wobble: 1.2, breaks: 0, seed: seed + ":edge" }), sheet.stroke(lettering(text2, { x: x + pad, y: y + pad * 0.85, size: size2, width: m.w + 1, seed }).strokes, { color: line, width: size2 * 0.145, tooth: 0.15, wobble: 0.3, taper: 0.2, seed: seed + ":words" }), box;
 }
-function paintPanel(page, panel, paint, { size, border = "#0d4b8c", borderWidth, seed = Math.round(panel.x) + "-" + Math.round(panel.y) } = {}) {
-  let box = bounds2(panel), own = size ?? { w: box.w, h: box.h }, scale = Math.max(box.w / own.w, box.h / own.h), x = box.x + (box.w - own.w * scale) / 2, y = box.y + (box.h - own.h * scale) / 2, within = { closed: !0, pts: panel.pts.map(([px, py]) => [(px - x) / scale, (py - y) / scale]) };
+function paintPanel(page, panel, paint, { size: size2, border = "#0d4b8c", borderWidth, seed = Math.round(panel.x) + "-" + Math.round(panel.y) } = {}) {
+  let box = bounds2(panel), own = size2 ?? { w: box.w, h: box.h }, scale = Math.max(box.w / own.w, box.h / own.h), x = box.x + (box.w - own.w * scale) / 2, y = box.y + (box.h - own.h * scale) / 2, within = { closed: !0, pts: panel.pts.map(([px, py]) => [(px - x) / scale, (py - y) / scale]) };
   paint(page.view({ x, y, scale, within, seed: "panel" + seed }), own), border && page.contour({ pts: panel.pts, closed: !0 }, { color: border, ...borderWidth ? { width: borderWidth } : {}, overshoot: borderWidth ? borderWidth * 3 : 16, breaks: 0.02, seed: "border" + seed });
 }
 
@@ -3480,19 +3489,19 @@ function paintCloud(s, { x, y, w, h = w * 0.42, color, chalk = "#fdfaf8", line =
 function paintSky(s, { area: area2, air, clouds, cover, cloud, chalk = tint(air[0], { l: 0.14, c: 0.35 }), lines = [chalk, tint(air[air.length - 1], { l: 0.12, c: 1.3 }), tint(air[0], { l: -0.12, c: 1.3 })], wind, seed = "sky" }) {
   let { x, y, w, h } = checkArea("paintSky", area2);
   checkColors("paintSky", "air", air, 2), clouds !== void 0 && !["heaped", "streaked", "scattered", "soft", "none"].includes(clouds) && bad('paintSky: clouds is "heaped", "streaked", "scattered", "soft" or "none"'), cover !== void 0 && !(cover >= 0 && cover <= 1) && bad("paintSky: cover is a number from 0 to 1");
-  let id = (n2) => seed + "/" + n2, r = makeRng(s.seed + "/" + id("layout")), kind = clouds ?? r.pick(["heaped", "heaped", "streaked", "scattered", "soft"]), full = cover ?? r.range(0.35, 0.8), blow = wind ?? r.range(-0.75, 0.75), size = Math.sqrt(w * h), all = rect(x, y, w, h), body = cloud ?? [tint(air[air.length - 1], { l: 0.1 }), tint(air[0], { l: 0.09, c: 0.6 }), chalk], done = [], turn = lineNoise(s.seed + id("turn")), lean = (px, py) => blow + 0.55 * turn((px * 0.8 + py) / size * 2.2);
+  let id = (n2) => seed + "/" + n2, r = makeRng(s.seed + "/" + id("layout")), kind = clouds ?? r.pick(["heaped", "heaped", "streaked", "scattered", "soft"]), full = cover ?? r.range(0.35, 0.8), blow = wind ?? r.range(-0.75, 0.75), size2 = Math.sqrt(w * h), all = rect(x, y, w, h), body = cloud ?? [tint(air[air.length - 1], { l: 0.1 }), tint(air[0], { l: 0.09, c: 0.6 }), chalk], done = [], turn = lineNoise(s.seed + id("turn")), lean = (px, py) => blow + 0.55 * turn((px * 0.8 + py) / size2 * 2.2);
   s.wash(all, { color: air.slice(0, 2), wobble: 0, patches: 0.5, mottle: 0.6, angle: blow, seed: id("base") });
   let heart = [x + w * r.range(0.1, 0.9), y + h * r.range(0, 0.7)], n = Math.round(r.range(4, 7.4));
   for (let i = 0; i < n; i++) {
-    let near = r() < 0.6, cx = near ? lerp(heart[0], x + r() * w, 0.5) : x + r() * w, cy = near ? lerp(heart[1], y + r() * h, 0.5) : y + r() * h, big = size * r.range(0.16, 0.34), flat = r.range(0.5, 0.95), a = lean(cx, cy), c = Math.cos(a), q = Math.sin(a), k = 7 + Math.floor(r() * 3), hue = air[1 + Math.floor(r() * (air.length - 1))], melts = r() < 0.4;
+    let near = r() < 0.6, cx = near ? lerp(heart[0], x + r() * w, 0.5) : x + r() * w, cy = near ? lerp(heart[1], y + r() * h, 0.5) : y + r() * h, big = size2 * r.range(0.16, 0.34), flat = r.range(0.5, 0.95), a = lean(cx, cy), c = Math.cos(a), q = Math.sin(a), k = 7 + Math.floor(r() * 3), hue = air[1 + Math.floor(r() * (air.length - 1))], melts = r() < 0.4;
     s.wash(blob(Array.from({ length: k }, (_, j) => {
       let t = j / k * TAU, d = big * r.range(0.62, 1.15), u = Math.cos(t) * d, v = Math.sin(t) * d * flat;
       return [cx + u * c - v * q, cy + u * q + v * c];
-    })), { color: [tint(hue, { l: -0.03 }), hue, tint(hue, { l: 0.04, h: 6 })], within: all, opacity: 0.88, patches: 0.5, mottle: 0.7, pooling: melts ? 0 : 0.5, rough: 0.6, wobble: size * 0.01, soft: melts ? big * 0.13 : 0, angle: a, seed: id("lobe" + i) });
+    })), { color: [tint(hue, { l: -0.03 }), hue, tint(hue, { l: 0.04, h: 6 })], within: all, opacity: 0.88, patches: 0.5, mottle: 0.7, pooling: melts ? 0 : 0.5, rough: 0.6, wobble: size2 * 0.01, soft: melts ? big * 0.13 : 0, angle: a, seed: id("lobe" + i) });
   }
-  s.scumble(all, { color: [...air], size: size * 0.19, angle: lean, spread: 0.4, count: Math.round(clamp(26 * Math.max(w, h) / Math.min(w, h) / 1.6, 14, 60)), softness: 0.45, seed: id("worked") });
+  s.scumble(all, { color: [...air], size: size2 * 0.19, angle: lean, spread: 0.4, count: Math.round(clamp(26 * Math.max(w, h) / Math.min(w, h) / 1.6, 14, 60)), softness: 0.45, seed: id("worked") });
   let loose = (shape, tag, width = r.range(7e-3, 0.011)) => {
-    lines.length && s.stroke(shape, { color: r.pick(lines), width: size * width, tooth: r.range(0.45, 0.88), pressure: r.range(0.66, 0.95), within: all, seed: id(tag) });
+    lines.length && s.stroke(shape, { color: r.pick(lines), width: size2 * width, tooth: r.range(0.45, 0.88), pressure: r.range(0.66, 0.95), within: all, seed: id(tag) });
   };
   if (kind === "heaped" || kind === "scattered") {
     let count = kind === "heaped" ? Math.max(1, Math.round(full * r.range(1.6, 3.6))) : Math.max(2, Math.round(full * r.range(5, 9))), slots = Array.from({ length: count }, (_, i) => i).sort(() => r() - 0.5), first = r();
@@ -3510,7 +3519,7 @@ function paintSky(s, { area: area2, air, clouds, cover, cloud, chalk = tint(air[
     }
   } else if (kind === "soft")
     for (let i = 0, count = Math.max(2, Math.round(full * 6)); i < count; i++) {
-      let cx = x + w * r(), cy = y + h * r(), l = size * r.range(0.14, 0.3), patch = blob(Array.from({ length: 7 }, (_, j) => {
+      let cx = x + w * r(), cy = y + h * r(), l = size2 * r.range(0.14, 0.3), patch = blob(Array.from({ length: 7 }, (_, j) => {
         let t = j / 7 * TAU, d = l * r.range(0.7, 1.1);
         return [cx + Math.cos(t) * d, cy + Math.sin(t) * d * 0.5];
       }));
@@ -3528,7 +3537,7 @@ function paintSky(s, { area: area2, air, clouds, cover, cloud, chalk = tint(air[
 function paintLand(s, { area: area2, ground, ridges, relief, paper = "#fdf6ec", chalk = [tint(ground[ground.length - 1], { l: 0.14, c: 0.75 }), tint(ground[0], { l: -0.12 })], lines = [], flowers = [], seed = "land" }) {
   let { x, y, w, h } = checkArea("paintLand", area2);
   checkColors("paintLand", "ground", ground, 2);
-  let id = (n) => seed + "/" + n, r = makeRng(s.seed + "/" + id("layout")), count = ridges ?? 2 + Math.floor(r() * 3), steep = relief ?? r.range(0.35, 0.9), size = Math.sqrt(w * h), out2 = [];
+  let id = (n) => seed + "/" + n, r = makeRng(s.seed + "/" + id("layout")), count = ridges ?? 2 + Math.floor(r() * 3), steep = relief ?? r.range(0.35, 0.9), size2 = Math.sqrt(w * h), out2 = [];
   Number.isInteger(count) && count >= 1 && count <= 8 || bad("paintLand: ridges is a whole number from 1 to 8"), steep >= 0 && steep <= 1 || bad("paintLand: relief is a number from 0 to 1");
   let tilt = r.sign();
   for (let k = 0; k < count; k++) {
@@ -3537,35 +3546,35 @@ function paintLand(s, { area: area2, ground, ridges, relief, paper = "#fdf6ec", 
     let crest = (px) => {
       let t = (px - x) / w;
       return foot - rise * (waves.reduce((sum, v) => sum + v.a * Math.sin(t * v.f * TAU + v.p), 0) + slope * (t - 0.5) * 2);
-    }, fall = (px, py) => Math.atan2(crest(px + w * 0.01) - crest(px - w * 0.01), w * 0.02) * clamp(1 - (py - crest(px)) / h * 0.9, 0.25, 1) + 0.12 * Math.sin(px / size * 9 + py / size * 5 + waves[0].p), m = 14, top = Array.from({ length: m + 1 }, (_, i) => {
+    }, fall = (px, py) => Math.atan2(crest(px + w * 0.01) - crest(px - w * 0.01), w * 0.02) * clamp(1 - (py - crest(px)) / h * 0.9, 0.25, 1) + 0.12 * Math.sin(px / size2 * 9 + py / size2 * 5 + waves[0].p), m = 14, top = Array.from({ length: m + 1 }, (_, i) => {
       let px = lerp(x - 6, x + w + 6, i / m);
       return [px, crest(px), i === 0 || i === m ? 1 : 0];
     }), shape = blob([...top, [x + w + 6, y + h + 6, 1], [x - 6, y + h + 6, 1]]), at = lerp(0, ground.length - 1, depth), base = ground[Math.round(at)], next = ground[Math.min(ground.length - 1, Math.round(at) + 1)], prior = ground[Math.max(0, Math.round(at) - 1)];
-    k === 0 && paper && s.wash(blob([...top.map(([px, py, hard]) => [px, py - h * r.range(4e-3, 0.022), hard ?? 0]), [x + w + 6, foot + h * 0.1, 1], [x - 6, foot + h * 0.1, 1]]), { color: paper, opacity: 0.92, wobble: size * 4e-3, patches: 0.1, pooling: 0, seed: id("paper") }), s.wash(shape, { color: [prior, base, next], patches: 0.8, mottle: 0.9, pooling: 0.4, wobble: size * 5e-3, angle: fall(x + w / 2, foot), seed: id("ridge" + k) });
+    k === 0 && paper && s.wash(blob([...top.map(([px, py, hard]) => [px, py - h * r.range(4e-3, 0.022), hard ?? 0]), [x + w + 6, foot + h * 0.1, 1], [x - 6, foot + h * 0.1, 1]]), { color: paper, opacity: 0.92, wobble: size2 * 4e-3, patches: 0.1, pooling: 0, seed: id("paper") }), s.wash(shape, { color: [prior, base, next], patches: 0.8, mottle: 0.9, pooling: 0.4, wobble: size2 * 5e-3, angle: fall(x + w / 2, foot), seed: id("ridge" + k) });
     let band = (k + 1 < count ? 0.75 : 1) * (y + h - foot);
-    s.scumble(blob([...top, [x + w + 6, foot + band, 1], [x - 6, foot + band, 1]]), { color: [prior, base, next, ground[Math.floor(r() * ground.length)], tint(next, { l: 0.05, h: 8 })], within: shape, size: size * lerp(0.13, 0.24, depth), angle: fall, spread: 0.2, softness: 0.3, dry: 0.5, count: Math.round(clamp(w / size * 20, 12, 40)), seed: id("worked" + k) });
+    s.scumble(blob([...top, [x + w + 6, foot + band, 1], [x - 6, foot + band, 1]]), { color: [prior, base, next, ground[Math.floor(r() * ground.length)], tint(next, { l: 0.05, h: 8 })], within: shape, size: size2 * lerp(0.13, 0.24, depth), angle: fall, spread: 0.2, softness: 0.3, dry: 0.5, count: Math.round(clamp(w / size2 * 20, 12, 40)), seed: id("worked" + k) });
     let spot = (lo, hi) => {
       let px = x + w * r.range(0.02, 0.98);
       return [px, crest(px) + band * r.range(lo, hi)];
     };
     for (let i = 0, rubs = Math.round(r.range(1.6, 4.2)); chalk.length && i < rubs; i++) {
       let [cx, cy] = spot(0.05, 0.75), l = w * r.range(0.09, 0.22), t = h * r.range(0.03, 0.08) * lerp(0.7, 1.4, depth), a = fall(cx, cy), upright = depth > 0.6 && r() < 0.35;
-      s.hatch(limb([[cx - l / 2 * Math.cos(a), cy - l / 2 * Math.sin(a)], [cx, cy - t * 0.2], [cx + l / 2 * Math.cos(a), cy + l / 2 * Math.sin(a)]], [t * 0.5, t * 1.5, t * 0.6]), { color: r.pick(chalk), within: shape, width: size * r.range(8e-3, 0.017), spacing: size * r.range(0.01, 0.014), ...upright ? { angle: r.range(-1.35, -1.05) } : { flow: fall }, pressure: upright ? 0.7 : r.range(0.36, 0.52), tooth: upright ? 0.6 : 0.92, bend: 0.12, fade: 0.6, seed: id("rub" + k + "-" + i) });
+      s.hatch(limb([[cx - l / 2 * Math.cos(a), cy - l / 2 * Math.sin(a)], [cx, cy - t * 0.2], [cx + l / 2 * Math.cos(a), cy + l / 2 * Math.sin(a)]], [t * 0.5, t * 1.5, t * 0.6]), { color: r.pick(chalk), within: shape, width: size2 * r.range(8e-3, 0.017), spacing: size2 * r.range(0.01, 0.014), ...upright ? { angle: r.range(-1.35, -1.05) } : { flow: fall }, pressure: upright ? 0.7 : r.range(0.36, 0.52), tooth: upright ? 0.6 : 0.92, bend: 0.12, fade: 0.6, seed: id("rub" + k + "-" + i) });
     }
     if (r() < 0.75) {
       let from = r.range(0, 0.55), to = from + r.range(0.25, 0.5);
       s.stroke(curve(Array.from({ length: 8 }, (_, i) => {
         let px = x + w * lerp(from, to, i / 7);
         return [px, crest(px) + r.range(0, 3)];
-      })), { color: tint(ground[0], { l: -0.1 }), width: size * 6e-3, tooth: 0.5, seed: id("crease" + k) });
+      })), { color: tint(ground[0], { l: -0.1 }), width: size2 * 6e-3, tooth: 0.5, seed: id("crease" + k) });
     }
     for (let i = 0, n = Math.round(r.range(0.2, 2.2) * lerp(0.4, 1.3, depth)); lines.length && i < n; i++) {
       let [cx, cy] = spot(0.15, 0.6), l = w * r.range(0.16, 0.4), up = Math.min(band * 0.4, l * r.range(0.14, 0.36)), a = fall(cx, cy), side = r.sign(), drop = r.range(0.3, 1.5), kick = r() < 0.4;
-      s.stroke(curve([[-0.5, 0.12], [-0.26, -0.42], [0.02, -0.52], [0.27, -0.16], [0.42, drop * 0.6], ...kick ? [[0.5, drop * 0.72], [0.62, drop * 0.45], [0.8, drop * 0.5]] : [[0.47, drop]]].map(([u, v]) => [cx + side * u * l * r.range(0.96, 1.04), cy + v * up + side * u * l * Math.sin(a)])), { color: r.pick(lines), within: shape, width: size * r.range(6e-3, 9e-3), tooth: r.range(0.55, 0.85), pressure: 0.8, seed: id("loop" + k + "-" + i) });
+      s.stroke(curve([[-0.5, 0.12], [-0.26, -0.42], [0.02, -0.52], [0.27, -0.16], [0.42, drop * 0.6], ...kick ? [[0.5, drop * 0.72], [0.62, drop * 0.45], [0.8, drop * 0.5]] : [[0.47, drop]]].map(([u, v]) => [cx + side * u * l * r.range(0.96, 1.04), cy + v * up + side * u * l * Math.sin(a)])), { color: r.pick(lines), within: shape, width: size2 * r.range(6e-3, 9e-3), tooth: r.range(0.55, 0.85), pressure: 0.8, seed: id("loop" + k + "-" + i) });
     }
     if (flowers.length && depth >= 0.5) for (let i = 0, n = Math.round(r.range(1.5, 3.5)); i < n; i++) {
       let [cx, cy] = spot(0.12, 0.8), l = w * r.range(0.12, 0.3), a = fall(cx, cy), path = curve([[cx - l / 2, cy - Math.sin(a) * l * 0.5], [cx - l * 0.1, cy + h * r.range(-0.03, 0.03)], [cx + l / 2, cy + Math.sin(a) * l * 0.5]]), color = r.pick(flowers);
-      r() < 0.6 && s.stroke(path, { color: tint(color, { l: -0.04, h: -14 }), within: shape, width: size * 0.02, tooth: 0.95, pressure: 0.5, taper: 0.4, seed: id("bloom" + k + "-" + i) }), s.dabs(drift(path, Math.round(r.range(8, 22)), { spread: h * 0.035, seed: s.seed + id("drift" + k + "-" + i) }), { color: [color, tint(color, { l: 0.04 })], within: shape, size: [size * 0.01, size * lerp(0.02, 0.036, depth)], squash: 0.8, tooth: r() < 0.4 ? 0.3 : 0, seed: id("dabs" + k + "-" + i) });
+      r() < 0.6 && s.stroke(path, { color: tint(color, { l: -0.04, h: -14 }), within: shape, width: size2 * 0.02, tooth: 0.95, pressure: 0.5, taper: 0.4, seed: id("bloom" + k + "-" + i) }), s.dabs(drift(path, Math.round(r.range(8, 22)), { spread: h * 0.035, seed: s.seed + id("drift" + k + "-" + i) }), { color: [color, tint(color, { l: 0.04 })], within: shape, size: [size2 * 0.01, size2 * lerp(0.02, 0.036, depth)], squash: 0.8, tooth: r() < 0.4 ? 0.3 : 0, seed: id("dabs" + k + "-" + i) });
     }
     out2.push({ shape, crest });
   }
@@ -3595,30 +3604,30 @@ function blend2(a, b, t, name) {
 }
 function timeline({ seconds, tracks, loop = !1, marks = {} }) {
   finite(seconds, "seconds") > 0 || fail("bad-argument", "timeline: seconds must be above 0");
-  for (let [name, keys] of Object.entries(tracks))
-    keys.length || fail("bad-argument", 'timeline: track "' + name + '" has no keys'), keys.forEach(([at, value], i) => {
-      (finite(at, name + " key time") < 0 || at > seconds) && fail("bad-argument", 'timeline: track "' + name + '" has a key at ' + at + " s, outside 0 to " + seconds), loop && at === seconds && fail("bad-argument", 'timeline: a looping track may not have a key at its end; the first key of "' + name + '" is the end'), i && at <= keys[i - 1][0] && fail("bad-argument", 'timeline: keys of "' + name + '" must go forward in time');
+  for (let [name, keys2] of Object.entries(tracks))
+    keys2.length || fail("bad-argument", 'timeline: track "' + name + '" has no keys'), keys2.forEach(([at, value], i) => {
+      (finite(at, name + " key time") < 0 || at > seconds) && fail("bad-argument", 'timeline: track "' + name + '" has a key at ' + at + " s, outside 0 to " + seconds), loop && at === seconds && fail("bad-argument", 'timeline: a looping track may not have a key at its end; the first key of "' + name + '" is the end'), i && at <= keys2[i - 1][0] && fail("bad-argument", 'timeline: keys of "' + name + '" must go forward in time');
       for (let v of Array.isArray(value) ? value : [value]) typeof v == "number" && finite(v, name + " value");
-      blend2(keys[0][1], value, 0, name);
+      blend2(keys2[0][1], value, 0, name);
     });
   for (let [name, at] of Object.entries(marks)) (finite(at, "mark " + name) < 0 || at > seconds || loop && at === seconds) && fail("bad-argument", 'timeline: mark "' + name + '" is outside the timeline');
-  let ordered2 = Object.entries(marks).sort((a, b) => a[1] - b[1]), read = (name, keys, t) => {
-    let n = keys.length, first = keys[0], last = keys[n - 1];
+  let ordered2 = Object.entries(marks).sort((a, b) => a[1] - b[1]), read = (name, keys2, t) => {
+    let n = keys2.length, first = keys2[0], last = keys2[n - 1];
     if (t < first[0] || t >= last[0]) {
       if (!loop || n === 1) return t < first[0] ? first[1] : last[1];
       let span2 = first[0] + seconds - last[0], gone = t >= last[0] ? t - last[0] : t + seconds - last[0];
       return blend2(last[1], first[1], (first[2] ?? ease.linear)(gone / span2), name);
     }
     let i = 1;
-    for (; keys[i][0] <= t; ) i++;
-    let a = keys[i - 1], b = keys[i];
+    for (; keys2[i][0] <= t; ) i++;
+    let a = keys2[i - 1], b = keys2[i];
     return blend2(a[1], b[1], (b[2] ?? ease.linear)((t - a[0]) / (b[0] - a[0])), name);
   };
   return {
     seconds,
     at(when) {
       let t = loop ? wrap(finite(when, "seconds"), seconds) : finite(when, "seconds");
-      return Object.fromEntries(Object.entries(tracks).map(([name, keys]) => [name, read(name, keys, t)]));
+      return Object.fromEntries(Object.entries(tracks).map(([name, keys2]) => [name, read(name, keys2, t)]));
     },
     marks(from, to) {
       let between = (a, b) => ordered2.filter(([, at]) => at > a && at <= b).map(([name]) => name);
@@ -3767,7 +3776,7 @@ function quadrupedRig({ x, y, height, length = height * 1.25, legs: legShare = 0
     { bones: ["armNear", "wristNear"], foot: "foreFootNear", bend: 1, offset: fn },
     { bones: ["thighFar", "hockFar"], foot: "hindFootFar", bend: -1, offset: hf },
     { bones: ["armFar", "wristFar"], foot: "foreFootFar", bend: 1, offset: ff }
-  ], follow2 = (p, size) => ({ neck: wavy(p, 2, 0.1) * size * 0.5, head: -wavy(p, 2, 0.02) * size * 0.4, tail: wavy(p, 1) * size, tailEnd: wavy(p, 1, -0.12) * size * 1.4 });
+  ], follow2 = (p, size2) => ({ neck: wavy(p, 2, 0.1) * size2 * 0.5, head: -wavy(p, 2, 0.02) * size2 * 0.4, tail: wavy(p, 1) * size2, tailEnd: wavy(p, 1, -0.12) * size2 * 1.4 });
   return {
     rig,
     walk: { legs: four(0, 0.25, 0.5, 0.75), stride: height * 0.42, lift: height * 0.1, planted: 0.64, body: (p) => ({ ...follow2(p, 0.09), hips: { y: Math.cos(p * 2 * TAU4) * height * 0.012 + height * 0.02 } }) },
@@ -3776,21 +3785,21 @@ function quadrupedRig({ x, y, height, length = height * 1.25, legs: legShare = 0
     gallop: { legs: four(0, 0.42, 0.1, 0.52), stride: height * 0.85, lift: height * 0.24, planted: 0.27, body: (p) => ({ ...follow2(p, 0.2), hips: { y: -Math.max(0, wavy(p, 1, 0.3)) * height * 0.1, rotate: -wavy(p, 1, 0.02) * 0.14 }, chest: wavy(p, 1, 0.02) * 0.2 }) }
   };
 }
-function birdRig({ x, y, size, wing = 1.5, neck = 0.35, legs = 0.5 }) {
-  let w = size * wing, arm = (side) => {
-    let d = side === "Far" ? size * 0.1 : 0;
+function birdRig({ x, y, size: size2, wing = 1.5, neck = 0.35, legs = 0.5 }) {
+  let w = size2 * wing, arm = (side) => {
+    let d = side === "Far" ? size2 * 0.1 : 0;
     return {
-      ["wing" + side]: { parent: "body", at: [x + size * 0.12 + d, y - size * 0.12], tip: [x + size * 0.02 + d, y - size * 0.12 - w * 0.34] },
-      ["wrist" + side]: { parent: "wing" + side, at: [x + size * 0.02 + d, y - size * 0.12 - w * 0.34], tip: [x - size * 0.12 + d, y - size * 0.12 - w * 0.68] },
-      ["tip" + side]: { parent: "wrist" + side, at: [x - size * 0.12 + d, y - size * 0.12 - w * 0.68], tip: [x - size * 0.34 + d, y - size * 0.12 - w] },
-      ["leg" + side]: { parent: "body", at: [x - size * 0.05 + d, y + size * 0.16], tip: [x - size * 0.1 + d, y + size * (0.16 + legs * 0.5)] },
-      ["shank" + side]: { parent: "leg" + side, at: [x - size * 0.1 + d, y + size * (0.16 + legs * 0.5)], tip: [x - size * 0.03 + d, y + size * (0.16 + legs)] }
+      ["wing" + side]: { parent: "body", at: [x + size2 * 0.12 + d, y - size2 * 0.12], tip: [x + size2 * 0.02 + d, y - size2 * 0.12 - w * 0.34] },
+      ["wrist" + side]: { parent: "wing" + side, at: [x + size2 * 0.02 + d, y - size2 * 0.12 - w * 0.34], tip: [x - size2 * 0.12 + d, y - size2 * 0.12 - w * 0.68] },
+      ["tip" + side]: { parent: "wrist" + side, at: [x - size2 * 0.12 + d, y - size2 * 0.12 - w * 0.68], tip: [x - size2 * 0.34 + d, y - size2 * 0.12 - w] },
+      ["leg" + side]: { parent: "body", at: [x - size2 * 0.05 + d, y + size2 * 0.16], tip: [x - size2 * 0.1 + d, y + size2 * (0.16 + legs * 0.5)] },
+      ["shank" + side]: { parent: "leg" + side, at: [x - size2 * 0.1 + d, y + size2 * (0.16 + legs * 0.5)], tip: [x - size2 * 0.03 + d, y + size2 * (0.16 + legs)] }
     };
   }, rig = skeleton({
-    body: { at: [x, y], tip: [x + size * 0.4, y - size * 0.05] },
-    neck: { parent: "body", at: [x + size * 0.38, y - size * 0.1], tip: [x + size * (0.38 + neck * 0.75), y - size * (0.1 + neck * 0.65)] },
-    head: { parent: "neck", at: [x + size * (0.38 + neck * 0.75), y - size * (0.1 + neck * 0.65)], tip: [x + size * (0.7 + neck * 0.75), y - size * (0.06 + neck * 0.65)] },
-    tail: { parent: "body", at: [x - size * 0.42, y - size * 0.02], tip: [x - size * 0.85, y + size * 0.05] },
+    body: { at: [x, y], tip: [x + size2 * 0.4, y - size2 * 0.05] },
+    neck: { parent: "body", at: [x + size2 * 0.38, y - size2 * 0.1], tip: [x + size2 * (0.38 + neck * 0.75), y - size2 * (0.1 + neck * 0.65)] },
+    head: { parent: "neck", at: [x + size2 * (0.38 + neck * 0.75), y - size2 * (0.1 + neck * 0.65)], tip: [x + size2 * (0.7 + neck * 0.75), y - size2 * (0.06 + neck * 0.65)] },
+    tail: { parent: "body", at: [x - size2 * 0.42, y - size2 * 0.02], tip: [x - size2 * 0.85, y + size2 * 0.05] },
     ...arm("Far"),
     ...arm("Near")
   }), flap = (phase, { power = 1, tuck = 1.25 } = {}) => {
@@ -3801,13 +3810,13 @@ function birdRig({ x, y, size, wing = 1.5, neck = 0.35, legs = 0.5 }) {
       let v = push(p);
       return v > 0 ? -v * down : -v * up;
     }, side = (name, late, lean) => ({ ["wing" + name]: -(0.02 + open(t - late) * 2.15 * power) + lean, ["wrist" + name]: trail(t - late - 0.06, 0.5, 1.35) * power, ["tip" + name]: trail(t - late - 0.14, 0.75, 1.15) * power }), lift = push(t - 0.05);
-    return { ...side("Near", 0, 0), ...side("Far", 0.035, 0.08), body: { y: (open(t - 0.08) - 0.5) * -size * 0.2 * power, rotate: -lift * 0.07 * power }, neck: lift * 0.1, head: -lift * 0.05, tail: -push(t - 0.18) * 0.16, legNear: tuck + push(t - 0.2) * 0.08, shankNear: tuck * 0.25, legFar: tuck + push(t - 0.26) * 0.08, shankFar: tuck * 0.25 };
+    return { ...side("Near", 0, 0), ...side("Far", 0.035, 0.08), body: { y: (open(t - 0.08) - 0.5) * -size2 * 0.2 * power, rotate: -lift * 0.07 * power }, neck: lift * 0.1, head: -lift * 0.05, tail: -push(t - 0.18) * 0.16, legNear: tuck + push(t - 0.2) * 0.08, shankNear: tuck * 0.25, legFar: tuck + push(t - 0.26) * 0.08, shankFar: tuck * 0.25 };
   }, walk2 = {
     legs: [{ bones: ["legNear", "shankNear"], bend: -1, offset: 0 }, { bones: ["legFar", "shankFar"], bend: -1, offset: 0.5 }],
-    stride: size * legs * 0.6,
-    lift: size * legs * 0.18,
+    stride: size2 * legs * 0.6,
+    lift: size2 * legs * 0.18,
     planted: 0.62,
-    body: (p) => ({ body: { y: size * legs * 0.03 }, neck: clamp(wavy(p, 2), -0.5, 0.5) * 0.18, head: -clamp(wavy(p, 2), -0.5, 0.5) * 0.18 })
+    body: (p) => ({ body: { y: size2 * legs * 0.03 }, neck: clamp(wavy(p, 2), -0.5, 0.5) * 0.18, head: -clamp(wavy(p, 2), -0.5, 0.5) * 0.18 })
   };
   return { rig, flap, walk: walk2 };
 }
@@ -3836,8 +3845,7 @@ var BUILDS2 = {
     shade: "#4a3a7a",
     light: "#f3c9a0",
     manes: ["#3d2f52", "#57406a"],
-    hooves: ["#3f3350", "#483a5a"],
-    line: "#1f3f86"
+    hooves: ["#4a3029", "#573a30"]
   },
   capybara: {
     rig: { length: 0.98, legs: 0.38, neck: 0.3, neckAngle: -0.3, head: 0.5, tail: 0.1, far: 0.09 },
@@ -3858,14 +3866,13 @@ var BUILDS2 = {
     sleepy: !0,
     front: { body: 0.36, rump: 0.4, stance: 0.2, face: [[0, 0.13], [0.25, 0.185], [0.55, 0.19], [0.85, 0.175], [1, 0.11]], eye: [0.2, 0.155], nose: [0.45, 0.06], crown: [0.95, 1.08], nosePoint: [1.2, 0.66], ear: [0.12, 0.1, 0.075] },
     coat: ["#a9794f", "#bf9364", "#94684a"],
-    shade: "#5a4270",
+    shade: "#63463a",
     light: "#ecd0a0",
     manes: ["#6f4c3c"],
-    hooves: ["#4d3a4c", "#584453"],
-    line: "#2a3f7c"
+    hooves: ["#5d4030", "#6b4b38"]
   }
 }, LEGS = [["thigh", "hock", "hindFoot"], ["arm", "wrist", "foreFoot"]];
-function look(b, { coat = b.coat, shade = b.shade, light = b.light, mane = b.manes, hoof = b.hooves, line = b.line }) {
+function look(b, { coat = b.coat, shade = b.shade, light = b.light, mane = b.manes, hoof = b.hooves, line = tint(coat[0], { l: -0.3, c: 0.8 }) }) {
   return { coat, shade, light, mane, hoof, line, far: coat.map((c) => mix(c, shade, 0.28)) };
 }
 function movements(b, height) {
@@ -3954,8 +3961,8 @@ function passing(stage, b, wanted, options) {
 }
 function coming(stage, b, yaw, wanted, options) {
   let H = options.height, c = look(b, options), { rig: flat, gaits: seen } = movements(b, 1), gaits = { ...seen, gallop: { ...seen.gallop, lift: seen.gallop.lift * 1.5, legs: seen.gallop.legs.map((l, i) => ({ ...l, offset: [0, 0.4, 0.16, 0.66][i] })) } }, made = plan(wanted, options.holds, 1, gaits, flat), F = b.front, w = Math.max(1.6, H * 0.021), box = { w: Math.ceil(H * (1.7 + Math.abs(yaw) * 1.5)), h: Math.ceil(H * 2.35) }, ox = box.w / 2, oy = Math.round(H * 1.95), far = 3.1, eye = 0.75, cy = Math.cos(yaw), sy = Math.sin(yaw), see = ([u, x, v]) => {
-    let near = u * cy - x * sy, size2 = far / (far - near);
-    return { at: [ox + (u * sy + x * cy) * size2 * H, oy - (eye + (v - eye) * size2) * H], size: size2 };
+    let near = u * cy - x * sy, size3 = far / (far - near);
+    return { at: [ox + (u * sy + x * cy) * size3 * H, oy - (eye + (v - eye) * size3) * H], size: size3 };
   }, side = (s) => s === "Near" ? -1 : 1, across = (n, s) => side(s) * (n.startsWith("arm") || n.startsWith("wrist") || n.startsWith("fore") ? F.stance : F.stance * 1.15), lie = (solved, n, tip = !1) => {
     let [x, y] = tip ? solved.tip(n) : solved.joint(n), g = n.endsWith("Far") ? b.rig.far : 0;
     return [x - g, -y - g * 0.5];
@@ -3988,8 +3995,8 @@ function coming(stage, b, yaw, wanted, options) {
     let [u, l, f] = LEGS[front ? 1 : 0], A = rest[`${u}${s}`], M = rest[`${l}${s}`], E = rest[`${f}${s}`], v = (front ? b.fore : b.hind).map((k) => k * H * (front ? 0.92 : 0.72)), shape = limb([[A.a[0], A.a[1] - H * 0.03], [(A.a[0] + M.a[0]) / 2, (A.a[1] + M.a[1]) / 2], M.a, [(M.a[0] + E.a[0]) / 2, (M.a[1] + E.a[1]) / 2], E.a].map(([x2, y2]) => [x2, y2]), [v[0] * A.size, v[1] * A.size, v[2] * 1.15 * M.size, v[3] * M.size, v[4] * E.size], { cap: 0.3 }), [x, y] = E.a, z = v[4] * E.size * (hoofed ? 0.62 : 0.72), g = E.b[1];
     return { shape, foot: hoofed ? poly([[x - z, y - H * 0.015], [x + z, y - H * 0.015], [x + z * 1.45, g], [x - z * 1.45, g]], { round: H * 0.012 }) : blob([[x - z, y - H * 0.02], [x + z, y - H * 0.02], [x + z * 1.35, g - H * 0.02], [x + z * 0.8, g], [x - z * 0.8, g], [x - z * 1.35, g - H * 0.02]]), bones: [`${u}${s}`, `${l}${s}`, `${f}${s}`] };
   }, legs = { hindFar: leg(!1, "Far"), hindNear: leg(!1, "Near"), foreFar: leg(!0, "Far"), foreNear: leg(!0, "Near") }, over = (l) => [l.shape, l.foot], turned = Math.abs(yaw) > 0.25, way = yaw > 0 ? -1 : 1, L = b.rig.length / 2, top = 1, low = b.rig.legs - (b.sleepy ? 0.1 : 0.06), mid = (top + low) / 2, slab = (u, half) => blob([[-0.55, top], [0.55, top], [0.98, mid + 0.1], [0.92, mid - 0.08], [0.5, low], [-0.5, low], [-0.92, mid - 0.08], [-0.98, mid + 0.1]].map(([k, v]) => spot([u, half * k, v]))), rump = slab(-L, F.rump), chest = slab(L + 0.04, F.body), sizeOf = (u) => see([u, 0, mid]).size, flank = limb([spot([-L, 0, mid + 0.03]), spot([0, 0, mid]), spot([L, 0, mid + 0.02])], [F.rump * 1.9 * H * sizeOf(-L), F.rump * 1.95 * H * sizeOf(0), F.body * 1.85 * H * sizeOf(L)]), N2 = rest.neck, K = rest.head, dirX = K.b[0] - K.a[0], dirY = K.b[1] - K.a[1], faceAt = (down, out2) => {
-    let size2 = K.size + (K.end - K.size) * down;
-    return [K.a[0] + dirX * down + out2 * H * size2 * cy, K.a[1] + dirY * down];
+    let size3 = K.size + (K.end - K.size) * down;
+    return [K.a[0] + dirX * down + out2 * H * size3 * cy, K.a[1] + dirY * down];
   }, neck = limb([[N2.a[0], N2.a[1] + H * 0.06], [(N2.a[0] + N2.b[0]) / 2, (N2.a[1] + N2.b[1]) / 2], [N2.b[0], N2.b[1] + H * 0.08]], [F.body * 1.45 * H, F.body * 1.2 * H, F.face[1][1] * 1.9 * H]), face2 = blob([...F.face.map(([d, h]) => faceAt(d, h)), ...[...F.face].reverse().map(([d, h]) => faceAt(d, -h))]), ear = (s) => {
     let [x, y] = faceAt(0.05, F.ear[0] * s), e = F.ear[2] * H * K.size, t = F.ear[1] * H * K.size;
     return hoofed ? blob([[x - e, y + t * 0.12], [x - e * 0.8, y - t * 0.5], [x + s * e * 0.35, y - t, 1], [x + e * 0.8, y - t * 0.45], [x + e, y + t * 0.12]]) : ellipse(x + s * e * 0.5, y - t * 0.3, e, t * 0.6, s * 0.4);
@@ -4001,7 +4008,7 @@ function coming(stage, b, yaw, wanted, options) {
     return blob([[x - s * 0.05, y - s * 0.03], [x + s * 0.05, y - s * 0.03], [x + s * 0.055, y + s * 0.07], [x + s * 0.03, y + s * 0.17, 1], [x + s * 5e-3, y + s * 0.09], [x - s * 0.03, y + s * 0.13, 1], [x - s * 0.05, y + s * 0.05]]);
   })(), T2 = rest.tail, tail = b.tail && limb([T2.a, [(T2.a[0] + T2.b[0]) / 2 + way * H * 0.1, (T2.a[1] + T2.b[1]) / 2 - H * 0.06], [T2.b[0] + way * H * 0.26, T2.b[1] - H * 0.02], [T2.b[0] + way * H * 0.4, T2.b[1] + H * 0.05]], [0.08, 0.15, 0.15, 0.02].map((v) => v * H * T2.size)), wash = (s, shape, color, id, extra = {}) => s.wash(shape, { color: [...color], opacity: 1, pooling: 0.28, patches: 0.45, seed: id, ...extra }), chalk = (s, area2, within, color, id, dark = !1) => s.hatch(area2, { within, color, width: w * (dark ? 1.5 : 2.8), spacing: w * (dark ? 2.6 : 2.7), angle: dark ? -0.8 : 1.1, pressure: 0.5, tooth: 0.85, seed: id }), paintLeg = (l, id, back2) => (s) => {
     wash(s, l.shape, back2 ? c.far : c.coat, id), wash(s, l.foot, c.hoof, id + "foot"), back2 && chalk(s, l.shape, l.shape, c.shade, id + "shade", !0);
-  }, part2 = (bones2, fill2, stiffness = 4) => ({ bones: bones2, fill: fill2, stiffness }), [chestX, chestY] = spot([L, 0, mid]), size = sizeOf(L) * H, parts = {
+  }, part2 = (bones2, fill2, stiffness = 4) => ({ bones: bones2, fill: fill2, stiffness }), [chestX, chestY] = spot([L, 0, mid]), size2 = sizeOf(L) * H, parts = {
     ...tail ? { tail: part2(["tail"], (s) => {
       wash(s, tail, c.mane, "tail", { rough: 0.7 });
     }) } : {},
@@ -4019,7 +4026,7 @@ function coming(stage, b, yaw, wanted, options) {
       wash(s, mane, c.mane, "mane", { rough: 0.7 }), s.hatch(mane, { within: mane, color: c.light, width: w * 1.1, spacing: w * 4.4, angle: 0.4, pressure: 0.42, tooth: 0.9, seed: "manechalk" });
     }, 2) } : {},
     neck: part2(["chest", "neck"], (s) => {
-      wash(s, chest, c.coat, "chest", { mottle: 1 }), chalk(s, ellipse(chestX, chestY + size * 0.12, size * F.body * 0.8, size * 0.1), chest, c.shade, "chestshade", !0), wash(s, neck, c.coat, "neck", { pooling: 0.1 }), chalk(s, ellipse(chestX - size * F.body * 0.45, chestY - size * 0.08, size * F.body * 0.4, size * 0.13), chest, c.light, "chestlight");
+      wash(s, chest, c.coat, "chest", { mottle: 1 }), chalk(s, ellipse(chestX, chestY + size2 * 0.12, size2 * F.body * 0.8, size2 * 0.1), chest, c.shade, "chestshade", !0), wash(s, neck, c.coat, "neck", { pooling: 0.1 }), chalk(s, ellipse(chestX - size2 * F.body * 0.45, chestY - size2 * 0.08, size2 * F.body * 0.4, size2 * 0.13), chest, c.light, "chestlight");
     }, 3),
     head: part2(["head"], (s) => {
       wash(s, ears, c.coat, "ears"), wash(s, face2, c.coat, "face", { patches: 0.3 });
@@ -4129,15 +4136,15 @@ function drag(before, pointer, { slack = 8 } = {}) {
   return { ...before, x, y, dx: x - before.x, dy: y - before.y, reach: reach2, ticks: before.ticks + 1, active: pointer.down, ended: !pointer.down, tap: !pointer.down && reach2 <= slack };
 }
 var noRub = { cells: [], covered: 0, travel: 0, turns: 0, last: null, way: [0, 0] };
-function rub(before, pointer, area2, { size = 24 } = {}) {
-  if (size > 0 || fail("bad-argument", "rub: size must be above 0, got " + size), !pointer.down) return before.last ? { ...before, last: null, way: [0, 0] } : before;
-  let box = area2.kind === "box" ? area2 : { x: area2.x - area2.r, y: area2.y - area2.r, w: area2.r * 2, h: area2.r * 2 }, cell = size / 2, cols = Math.max(1, Math.ceil(box.w / cell)), rows = Math.max(1, Math.ceil(box.h / cell)), middle2 = (i) => [box.x + (i % cols + 0.5) * (box.w / cols), box.y + (Math.floor(i / cols) + 0.5) * (box.h / rows)], { x, y } = pointer, [ax, ay] = pointer.pressed || !before.last ? [x, y] : before.last, dx = x - ax, dy = y - ay, length = dx * dx + dy * dy, cells = new Set(before.cells), all = 0, met = !1;
+function rub(before, pointer, area2, { size: size2 = 24 } = {}) {
+  if (size2 > 0 || fail("bad-argument", "rub: size must be above 0, got " + size2), !pointer.down) return before.last ? { ...before, last: null, way: [0, 0] } : before;
+  let box = area2.kind === "box" ? area2 : { x: area2.x - area2.r, y: area2.y - area2.r, w: area2.r * 2, h: area2.r * 2 }, cell = size2 / 2, cols = Math.max(1, Math.ceil(box.w / cell)), rows = Math.max(1, Math.ceil(box.h / cell)), middle3 = (i) => [box.x + (i % cols + 0.5) * (box.w / cols), box.y + (Math.floor(i / cols) + 0.5) * (box.h / rows)], { x, y } = pointer, [ax, ay] = pointer.pressed || !before.last ? [x, y] : before.last, dx = x - ax, dy = y - ay, length = dx * dx + dy * dy, cells = new Set(before.cells), all = 0, met = !1;
   for (let i = 0; i < cols * rows; i++) {
-    let [cx, cy] = middle2(i);
+    let [cx, cy] = middle3(i);
     if (!contains(area2, cx, cy)) continue;
     all++;
     let t = length ? Math.max(0, Math.min(1, ((cx - ax) * dx + (cy - ay) * dy) / length)) : 0;
-    Math.hypot(cx - ax - dx * t, cy - ay - dy * t) <= size / 2 && (met = !0, cells.add(i));
+    Math.hypot(cx - ax - dx * t, cy - ay - dy * t) <= size2 / 2 && (met = !0, cells.add(i));
   }
   let moved = Math.sqrt(length), back2 = moved > 1 && dx * before.way[0] + dy * before.way[1] < 0;
   return { cells: cells.size === before.cells.length ? before.cells : [...cells].sort((a, b) => a - b), covered: all ? cells.size / all : 0, travel: before.travel + (met ? moved : 0), turns: before.turns + (met && back2 ? 1 : 0), last: [x, y], way: moved > 1 ? [dx, dy] : before.way };
@@ -4192,11 +4199,11 @@ function wrapText(text2, width, measure) {
   });
 }
 function write(words, options, scale) {
-  let { width = 1 / 0, size = 22, color = "#2b2540", align = "center" } = options;
-  if (words.trim() || fail("bad-argument", "text: there is nothing to write"), size > 0 && width > 0 && (options.leading ?? 1) > 0 || fail("bad-argument", "text: size, width and leading must be above 0"), options.font || !byHand(words)) return set(words, { ...options, width, size, color, align }, scale);
-  let cap = size * 0.74, pen = cap * (0.145 + ((options.weight ?? 600) - 600) * 2e-4), how = { size: cap, width, align, leading: (options.leading ?? 1.3) / 0.74 * 0.92, seed: words }, m = lettering(words, how), pad = cap * 0.2;
-  return { w: m.w + pad * 2, h: m.h + pad * 2, put(layer, x, y) {
-    layer.stroke(lettering(words, { ...how, x: x + pad, y: y + pad }).strokes, { color, width: pen, tooth: 0.15, wobble: pen * 0.12, taper: 0.2, seed: "words" });
+  let { width = 1 / 0, size: size2 = 22, color = "#2b2540", align = "center" } = options;
+  if (words.trim() || fail("bad-argument", "text: there is nothing to write"), size2 > 0 && width > 0 && (options.leading ?? 1) > 0 || fail("bad-argument", "text: size, width and leading must be above 0"), options.font || !byHand(words)) return set(words, { ...options, width, size: size2, color, align }, scale);
+  let cap = size2 * 0.74, pen = cap * (0.145 + ((options.weight ?? 600) - 600) * 2e-4), how = { size: cap, width, align, leading: (options.leading ?? 1.3) / 0.74 * 0.92, seed: words }, m = lettering(words, how), pad = cap * 0.2;
+  return { w: m.w + pad * 2, h: m.h + pad * 2, put(layer2, x, y) {
+    layer2.stroke(lettering(words, { ...how, x: x + pad, y: y + pad }).strokes, { color, width: pen, tooth: 0.15, wobble: pen * 0.12, taper: 0.2, seed: "words" });
   } };
 }
 var byHand = (words) => {
@@ -4206,16 +4213,16 @@ var byHand = (words) => {
     return !1;
   }
 };
-function set(text2, { width, size, font = FONT, weight = 600, color, align, leading = 1.3 }, scale) {
-  let face2 = weight + " " + size * scale + "px " + font, probe = new OffscreenCanvas(1, 1).getContext("2d");
+function set(text2, { width, size: size2, font = FONT, weight = 600, color, align, leading = 1.3 }, scale) {
+  let face2 = weight + " " + size2 * scale + "px " + font, probe = new OffscreenCanvas(1, 1).getContext("2d");
   probe.font = face2;
-  let lines = wrapText(text2, width * scale, (l) => probe.measureText(l).width), wide = Math.max(...lines.map((l) => probe.measureText(l).width)), pad = Math.ceil(size * scale * 0.25), canvas = new OffscreenCanvas(Math.ceil(wide) + pad * 2, Math.ceil(lines.length * size * leading * scale) + pad * 2), ctx = canvas.getContext("2d", { willReadFrequently: !0 });
+  let lines = wrapText(text2, width * scale, (l) => probe.measureText(l).width), wide = Math.max(...lines.map((l) => probe.measureText(l).width)), pad = Math.ceil(size2 * scale * 0.25), canvas = new OffscreenCanvas(Math.ceil(wide) + pad * 2, Math.ceil(lines.length * size2 * leading * scale) + pad * 2), ctx = canvas.getContext("2d", { willReadFrequently: !0 });
   ctx.font = face2, ctx.fillStyle = color, ctx.textAlign = align, ctx.textBaseline = "middle";
   let at = align === "left" ? pad : align === "right" ? canvas.width - pad : canvas.width / 2;
-  lines.forEach((l, i) => ctx.fillText(l, at, pad + (i + 0.5) * size * leading * scale));
+  lines.forEach((l, i) => ctx.fillText(l, at, pad + (i + 0.5) * size2 * leading * scale));
   let pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
-  return { w: canvas.width / scale, h: canvas.height / scale, put(layer, x, y) {
-    layer.paste(into(pixels, Math.round(layer.width * scale), Math.round(layer.height * scale), Math.round(x * scale), Math.round(y * scale)));
+  return { w: canvas.width / scale, h: canvas.height / scale, put(layer2, x, y) {
+    layer2.paste(into(pixels, Math.round(layer2.width * scale), Math.round(layer2.height * scale), Math.round(x * scale), Math.round(y * scale)));
   } };
 }
 var into = (small, width, height, dx, dy) => {
@@ -4236,10 +4243,10 @@ var into = (small, width, height, dx, dy) => {
   sprite.remove(), element?.remove();
 } });
 function text(stage, say2, options) {
-  let written = write(say2, options, stage.scale), { w, h } = written, layer = stage.layer({ w, h, seed: "text/" + say2 }), [x, y] = options.at, align = options.align ?? "center", ax = align === "left" ? 0 : align === "right" ? w : w / 2;
-  written.put(layer, 0, 0);
+  let written = write(say2, options, stage.scale), { w, h } = written, layer2 = stage.layer({ w, h, seed: "text/" + say2 }), [x, y] = options.at, align = options.align ?? "center", ax = align === "left" ? 0 : align === "right" ? w : w / 2;
+  written.put(layer2, 0, 0);
   let box = { x: x - ax, y: y - h / 2, w, h }, element = typeof document > "u" ? null : spoken(say2);
-  return element && place(inside2(stage), element, box), wordsOf(options.plane.sprite(layer, { x, y, anchor: [ax, h / 2] }), box, element);
+  return element && place(inside2(stage), element, box), wordsOf(options.plane.sprite(layer2, { x, y, anchor: [ax, h / 2] }), box, element);
 }
 var oval = (cx, cy, rx, ry, square, gap) => {
   let pts = [], power = 2 / square, on = (a) => {
@@ -4265,11 +4272,11 @@ function speech(stage, say2, options) {
   return element && place(inside2(stage), element, box), wordsOf(sprite, box, element);
 }
 function paintBalloon(stage, say2, options) {
-  let { fill: fill2 = "#fff8ea", line = "#0d4b8c", kind = "speech", tail, seed = say2, size = 22 } = options, words = write(say2, { width: Math.min(stage.width * 0.32, 300), color: line, ...options, size }, stage.scale), caption = kind === "caption", rx = words.w / 2 + size * (caption ? 0.5 : 1), ry = words.h / 2 + size * (caption ? 0.25 : 0.75), pad = size * 0.9, [x, y] = options.at, tip = tail && !caption ? [tail[0] - x, tail[1] - y] : null, left = Math.max(rx, tip ? -tip[0] : 0) + pad, right = Math.max(rx, tip?.[0] ?? 0) + pad, up = Math.max(ry, tip ? -tip[1] : 0) + pad, below = Math.max(ry, tip?.[1] ?? 0) + pad, w = Math.ceil(left + right), h = Math.ceil(up + below), cx = left, cy = up, layer = stage.layer({ w, h, seed: "balloon/" + seed }), at = tip ? Math.atan2(tip[1] * rx, tip[0] * ry) : 0, shapes = kind === "thought" && tip ? [oval(cx, cy, rx, ry, 2), ...[0.62, 0.82, 0.97].map((t, i) => {
+  let { fill: fill2 = "#fff8ea", line = "#0d4b8c", kind = "speech", tail, seed = say2, size: size2 = 22 } = options, words = write(say2, { width: Math.min(stage.width * 0.32, 300), color: line, ...options, size: size2 }, stage.scale), caption = kind === "caption", rx = words.w / 2 + size2 * (caption ? 0.5 : 1), ry = words.h / 2 + size2 * (caption ? 0.25 : 0.75), pad = size2 * 0.9, [x, y] = options.at, tip = tail && !caption ? [tail[0] - x, tail[1] - y] : null, left = Math.max(rx, tip ? -tip[0] : 0) + pad, right = Math.max(rx, tip?.[0] ?? 0) + pad, up = Math.max(ry, tip ? -tip[1] : 0) + pad, below = Math.max(ry, tip?.[1] ?? 0) + pad, w = Math.ceil(left + right), h = Math.ceil(up + below), cx = left, cy = up, layer2 = stage.layer({ w, h, seed: "balloon/" + seed }), at = tip ? Math.atan2(tip[1] * rx, tip[0] * ry) : 0, shapes = kind === "thought" && tip ? [oval(cx, cy, rx, ry, 2), ...[0.62, 0.82, 0.97].map((t, i) => {
     let ex = Math.cos(at) * rx, ey = Math.sin(at) * ry, s = (t - 0.5) * 2;
-    return oval(cx + ex + (tip[0] - ex) * s, cy + ey + (tip[1] - ey) * s, size * (0.5 - i * 0.14), size * (0.4 - i * 0.11), 2);
+    return oval(cx + ex + (tip[0] - ex) * s, cy + ey + (tip[1] - ey) * s, size2 * (0.5 - i * 0.14), size2 * (0.4 - i * 0.11), 2);
   })] : [oval(cx, cy, rx, ry, caption ? 8 : 2.5, tip ? { at, width: 0.2, tip: [cx + tip[0], cy + tip[1]] } : void 0)];
-  return layer.wash(shapes, { color: fill2, opacity: 1, pooling: 0.12, mottle: 0.3, patches: 0.1, seed: "fill" }), layer.contour(shapes, { color: line, width: size * 0.15, slip: size * 0.05, wobble: size * 0.07, overshoot: size * 0.4, breaks: 0.03, seed: "line" }), words.put(layer, cx - words.w / 2, cy - words.h / 2), { sprite: options.plane.sprite(layer, { x, y, anchor: [cx, cy] }), box: { x: x - rx, y: y - ry, w: rx * 2, h: ry * 2 } };
+  return layer2.wash(shapes, { color: fill2, opacity: 1, pooling: 0.12, mottle: 0.3, patches: 0.1, seed: "fill" }), layer2.contour(shapes, { color: line, width: size2 * 0.15, slip: size2 * 0.05, wobble: size2 * 0.07, overshoot: size2 * 0.4, breaks: 0.03, seed: "line" }), words.put(layer2, cx - words.w / 2, cy - words.h / 2), { sprite: options.plane.sprite(layer2, { x, y, anchor: [cx, cy] }), box: { x: x - rx, y: y - ry, w: rx * 2, h: ry * 2 } };
 }
 function button(stage, label, options) {
   let { sprite, box } = paintBalloon(stage, label, { ...options, tail: void 0, kind: "speech" });
@@ -4402,12 +4409,12 @@ function sample2({ width, height, data }, x, y, out2) {
 function morph(stage, { box, anchor, from, to, steps = 10, pins, width, boil = 3, seed = "morph" }) {
   (!Number.isInteger(steps) || steps < 3) && fail("bad-argument", "morph: steps must be a whole number of at least 3, got " + steps);
   let [a, b] = outlines(from.shape, to.shape, pins ? { pins } : {}), n = a.length, k = stage.scale, first = patches(seed, Math.max(40, Math.sqrt(Math.abs(area(a))) * 0.34)), paint = null, paints = () => paint ??= [from, to].map((side, i) => {
-    let layer = stage.layer({ ...box, seed: seed + "/" + i });
-    side.fill(layer);
-    let pixels = readPixels(layer);
-    return layer.dispose(), pixels;
-  }), middle2 = (t) => a.map((p, i) => [lerp(p[0], b[i][0], t), lerp(p[1], b[i][1], t)]), picture = (t) => {
-    let [pa, pb] = paints(), { width: w, height: h } = pa, now = middle2(t), data = new Uint8ClampedArray(w * h * 4), cell = Math.max(4, Math.round(8 * k)), weights = new Float64Array(n), pad = 14, xs = now.map((p) => p[0]), ys = now.map((p) => p[1]), x0 = Math.max(0, Math.floor((Math.min(...xs) - pad) * k)), y0 = Math.max(0, Math.floor((Math.min(...ys) - pad) * k)), x1 = Math.min(w, Math.ceil((Math.max(...xs) + pad) * k)), y1 = Math.min(h, Math.ceil((Math.max(...ys) + pad) * k)), cols = Math.ceil((x1 - x0) / cell) + 1, rows = Math.ceil((y1 - y0) / cell) + 1, map = new Float64Array(cols * rows * 4);
+    let layer2 = stage.layer({ ...box, seed: seed + "/" + i });
+    side.fill(layer2);
+    let pixels = readPixels(layer2);
+    return layer2.dispose(), pixels;
+  }), middle3 = (t) => a.map((p, i) => [lerp(p[0], b[i][0], t), lerp(p[1], b[i][1], t)]), picture = (t) => {
+    let [pa, pb] = paints(), { width: w, height: h } = pa, now = middle3(t), data = new Uint8ClampedArray(w * h * 4), cell = Math.max(4, Math.round(8 * k)), weights = new Float64Array(n), pad = 14, xs = now.map((p) => p[0]), ys = now.map((p) => p[1]), x0 = Math.max(0, Math.floor((Math.min(...xs) - pad) * k)), y0 = Math.max(0, Math.floor((Math.min(...ys) - pad) * k)), x1 = Math.min(w, Math.ceil((Math.max(...xs) + pad) * k)), y1 = Math.min(h, Math.ceil((Math.max(...ys) + pad) * k)), cols = Math.ceil((x1 - x0) / cell) + 1, rows = Math.ceil((y1 - y0) / cell) + 1, map = new Float64Array(cols * rows * 4);
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
       shares(now, (x0 + c * cell) / k + 0.013, (y0 + r * cell) / k + 0.017, weights);
       let p = blend3(a, weights), q = blend3(b, weights);
@@ -4430,15 +4437,15 @@ function morph(stage, { box, anchor, from, to, steps = 10, pins, width, boil = 3
   }, carried = (lines, rest, now) => {
     let weights = new Float64Array(n);
     return lines.map((l) => ({ closed: l.closed, pts: l.pts.map(([x, y]) => (shares(rest, x, y, weights), blend3(now, weights))) }));
-  }, names = Array.from({ length: steps }, (_, i) => "m" + i), ready = /* @__PURE__ */ new Map(), size = width === void 0 ? {} : { width };
+  }, names = Array.from({ length: steps }, (_, i) => "m" + i), ready = /* @__PURE__ */ new Map(), size2 = width === void 0 ? {} : { width };
   return { sheet: { poses: Object.fromEntries(names.map((name, i) => {
     let t = i / (steps - 1);
     return [name, (surface) => {
       ready.has(name) || ready.set(name, picture(t)), surface.paste(ready.get(name));
-      let now = middle2(t), old = clamp(1 - t * 1.6), fresh = clamp((t - 0.4) / 0.6), thin2 = width === void 0 ? {} : { width: width * 0.8 };
+      let now = middle3(t), old = clamp(1 - t * 1.6), fresh = clamp((t - 0.4) / 0.6), thin2 = width === void 0 ? {} : { width: width * 0.8 };
       from.lines?.length && old > 0 && from.line && surface.stroke(carried(from.lines, a, now), { color: from.line, tooth: 0.25, seed: "old", ...thin2, to: old }), to.lines?.length && fresh > 0 && to.line && surface.stroke(carried(to.lines, b, now), { color: to.line, tooth: 0.25, seed: "new", ...thin2, to: fresh });
       let color = from.line && to.line ? mix(from.line, to.line, t) : from.line ?? to.line;
-      color && surface.contour({ closed: !0, pts: now }, { color, seed: "outline", ...size });
+      color && surface.contour({ closed: !0, pts: now }, { color, seed: "outline", ...size2 });
     }];
   })), box, anchor, boil }, clips: { change: { poses: names, holds: 1 }, back: { poses: [...names].reverse(), holds: 1 } }, pose: (t) => names[Math.round(clamp(t) * (steps - 1))] };
 }
@@ -4446,7 +4453,7 @@ function morph(stage, { box, anchor, from, to, steps = 10, pins, width, boil = 3
 // engine/src/motion/footage.ts
 function footage(stage, source, { plane, box = { x: 0, y: 0, w: stage.width, h: stage.height }, fit = "cover", from = 0, speed = 1, after = "hold", ahead = 3 }) {
   source.frames >= 1 && source.fps > 0 && source.width > 0 && source.height > 0 || fail("bad-argument", "footage: the clip has no size, frame rate or pictures");
-  let layer = stage.layer({ w: box.w, h: box.h, seed: "footage" }), sprite = plane.sprite(layer, { x: box.x, y: box.y }), kept = /* @__PURE__ */ new Map(), w = Math.max(1, Math.round(box.w * stage.scale)), h = Math.max(1, Math.round(box.h * stage.scale)), k = fit === "cover" ? Math.max(w / source.width, h / source.height) : Math.min(w / source.width, h / source.height), sheet = new OffscreenCanvas(w, h).getContext("2d", { willReadFrequently: !0 });
+  let layer2 = stage.layer({ w: box.w, h: box.h, seed: "footage" }), sprite = plane.sprite(layer2, { x: box.x, y: box.y }), kept = /* @__PURE__ */ new Map(), w = Math.max(1, Math.round(box.w * stage.scale)), h = Math.max(1, Math.round(box.h * stage.scale)), k = fit === "cover" ? Math.max(w / source.width, h / source.height) : Math.min(w / source.width, h / source.height), sheet = new OffscreenCanvas(w, h).getContext("2d", { willReadFrequently: !0 });
   sheet.imageSmoothingQuality = "high";
   let want = -1, on = -1, gone = !1, read = (picture) => {
     let from2;
@@ -4457,7 +4464,7 @@ function footage(stage, source, { plane, box = { x: 0, y: 0, w: stage.width, h: 
     return sheet.clearRect(0, 0, w, h), sheet.drawImage(from2, (w - source.width * k) / 2, (h - source.height * k) / 2, source.width * k, source.height * k), "close" in picture && picture.close(), sheet.getImageData(0, 0, w, h).data;
   }, show = (n) => {
     let data = kept.get(n);
-    gone || on === n || !(data instanceof Uint8ClampedArray) || (layer.clear(), layer.paste({ width: w, height: h, data }), on = n);
+    gone || on === n || !(data instanceof Uint8ClampedArray) || (layer2.clear(), layer2.paste({ width: w, height: h, data }), on = n);
   }, load = (n) => {
     let had = kept.get(n);
     if (had instanceof Promise) return had;
@@ -4487,7 +4494,7 @@ function footage(stage, source, { plane, box = { x: 0, y: 0, w: stage.width, h: 
       });
     },
     remove() {
-      gone = !0, kept.clear(), sprite.remove(), layer.dispose(), source.close();
+      gone = !0, kept.clear(), sprite.remove(), layer2.dispose(), source.close();
     }
   };
   return self;
@@ -4534,23 +4541,23 @@ function zoom(stage, levels, { plane, ratio = 1.22, seed = "zoom" }) {
   }, margin = 0, r = Math.exp(step);
   for (let k = 0; k < count; k++) for (let j = 0; j <= 8; j++) {
     let p = look2((k + j / 8) * step), here = look2(k * step), next = look2((k + 1) * step), g = Math.exp(step * j / 8), b = g / r;
-    for (let [c, a, z, size] of [[p.cx, here.cx, g, W], [p.cy, here.cy, g, H], [p.cx, next.cx, b, W], [p.cy, next.cy, b, H]]) margin = Math.max(margin, c / z - a, (size - c) / z - (size - a));
+    for (let [c, a, z, size2] of [[p.cx, here.cx, g, W], [p.cy, here.cy, g, H], [p.cx, next.cx, b, W], [p.cy, next.cy, b, H]]) margin = Math.max(margin, c / z - a, (size2 - c) / z - (size2 - a));
   }
   margin = Math.ceil(margin + 2);
   let made = new Array(count), painting = (k) => made[k] ??= paintAt(k), paintAt = (k) => {
-    let layer = stage.layer({ w: W + margin * 2, h: H + margin * 2, seed: seed + "/step" }), here = look2(k * step), lie = { level: here.level, s: here.s, x: here.x + margin, y: here.y + margin };
-    for (; lie.x > 0 || lie.y > 0 || lie.x + W * lie.s < layer.width || lie.y + H * lie.s < layer.height; ) {
+    let layer2 = stage.layer({ w: W + margin * 2, h: H + margin * 2, seed: seed + "/step" }), here = look2(k * step), lie = { level: here.level, s: here.s, x: here.x + margin, y: here.y + margin };
+    for (; lie.x > 0 || lie.y > 0 || lie.x + W * lie.s < layer2.width || lie.y + H * lie.s < layer2.height; ) {
       let up = at(lie.level - 1), { hole } = levels[up], s = lie.s * grow[up];
       lie = { level: up, s, x: lie.x - hole.x * s, y: lie.y - hole.y * s };
     }
     let nest = (l, within) => {
       if (W * l.s < 14) return;
-      let level2 = levels[l.level], g = grow[l.level], s = l.s / g, x = l.x + level2.hole.x * l.s, y = l.y + level2.hole.y * l.s, view = thin(layer.view({ x: l.x, y: l.y, scale: l.s, seed: "picture" + l.level, ...within ? { within } : {} }), Math.max(1, l.s) ** -0.62, Math.min(W, H) / 1e3);
+      let level2 = levels[l.level], g = grow[l.level], s = l.s / g, x = l.x + level2.hole.x * l.s, y = l.y + level2.hole.y * l.s, view = thin(layer2.view({ x: l.x, y: l.y, scale: l.s, seed: "picture" + l.level, ...within ? { within } : {} }), Math.max(1, l.s) ** -0.62, Math.min(W, H) / 1e3);
       level2.paint(view);
       let opening2 = level2.window ?? { closed: !0, pts: [[level2.hole.x, level2.hole.y], [level2.hole.x + level2.hole.w, level2.hole.y], [level2.hole.x + level2.hole.w, level2.hole.y + H / g], [level2.hole.x, level2.hole.y + H / g]] };
       nest({ level: at(l.level + 1), s, x, y }, { closed: !0, pts: opening2.pts.map(([px, py]) => [(px - level2.hole.x) * g, (py - level2.hole.y) * g]) }), level2.over?.(view);
     };
-    return nest(lie, void 0), layer;
+    return nest(lie, void 0), layer2;
   }, sprites = [plane.sprite(painting(0)), plane.sprite(painting(1))], self = {
     paintings: count,
     async ready() {
@@ -4562,8 +4569,8 @@ function zoom(stage, levels, { plane, ratio = 1.22, seed = "zoom" }) {
       Number.isFinite(phase) || fail("bad-argument", "zoom.at: phase must be a number, got " + phase);
       let f = wrap(phase) * count, k = Math.min(count - 1, Math.floor(f + 1e-9)), t = Math.max(0, f - k), p = look2(f * step);
       [k, (k + 1) % count].forEach((i, j) => {
-        let then = look2(i * step), size = Math.exp((t - j) * step), sprite = sprites[j];
-        Object.assign(sprite, { layer: painting(i), x: p.cx, y: p.cy, anchor: [then.cx + margin, then.cy + margin], scaleX: size, scaleY: size, opacity: j ? t * t * (3 - 2 * t) : 1, visible: !j || t > 0 });
+        let then = look2(i * step), size2 = Math.exp((t - j) * step), sprite = sprites[j];
+        Object.assign(sprite, { layer: painting(i), x: p.cx, y: p.cy, anchor: [then.cx + margin, then.cy + margin], scaleX: size2, scaleY: size2, opacity: j ? t * t * (3 - 2 * t) : 1, visible: !j || t > 0 });
       });
     }
   };
@@ -4578,12 +4585,12 @@ function pigments(stage, colours, { from, except = [], stain = 0.07, reach: reac
   let direction = ([l, a, b]) => {
     let c = Math.hypot(a, b), k = 1 / (c + 0.035);
     return [l * 0.55, a * k, b * k];
-  }, keys = names.flatMap((name, i) => (Array.isArray(colours[name]) ? colours[name] : [colours[name]]).map((hex2) => (hexToRgb(hex2), { i, at: direction(toLab(hex2)) }))), depth = except.length ? Math.min(...except.map((p) => p.depth)) - 1e-6 : 9e5, cover = core.plane("pigments " + String(seed), { depth, parallax: 0 }), amounts = Object.fromEntries(names.map((n) => [n, 1]));
+  }, keys2 = names.flatMap((name, i) => (Array.isArray(colours[name]) ? colours[name] : [colours[name]]).map((hex2) => (hexToRgb(hex2), { i, at: direction(toLab(hex2)) }))), depth = except.length ? Math.min(...except.map((p) => p.depth)) - 1e-6 : 9e5, cover = core.plane("pigments " + String(seed), { depth, parallax: 0 }), amounts = Object.fromEntries(names.map((n) => [n, 1]));
   shared.planes.delete(cover);
   let shares2 = new Float32Array(BINS ** 3 * count), toBin = Uint8Array.from({ length: 256 }, (_, v) => Math.round(v / 255 * (BINS - 1))), hex = (v) => Math.round(v / (BINS - 1) * 255).toString(16).padStart(2, "0");
   for (let r = 0, o = 0; r < BINS; r++) for (let g = 0; g < BINS; g++) for (let b = 0; b < BINS; b++, o += count) {
     let p = direction(toLab("#" + hex(r) + hex(g) + hex(b))), near = new Float64Array(count).fill(1 / 0);
-    for (let { i, at } of keys) near[i] = Math.min(near[i], Math.hypot(p[0] - at[0], p[1] - at[1], p[2] - at[2]));
+    for (let { i, at } of keys2) near[i] = Math.min(near[i], Math.hypot(p[0] - at[0], p[1] - at[1], p[2] - at[2]));
     let weights = [...near].map((d) => Math.exp(-((d / 0.13) ** 2) / 2)), none = Math.exp(-((reach2 / 0.13) ** 2) / 2), sum = weights.reduce((s, w) => s + w, none);
     weights.forEach((w, i) => {
       shares2[o + i] = w / sum;
@@ -4594,7 +4601,7 @@ function pigments(stage, colours, { from, except = [], stain = 0.07, reach: reac
     let k = width / stage.width, far = Math.max(...[0, width].flatMap((x) => [0, height].map((y) => Math.hypot(x - from[0] * k, y - from[1] * k))));
     for (let y = 0, i = 0; y < height; y++) for (let x = 0; x < width; x++, i++) map[i] = clamp(Math.hypot(x - from[0] * k, y - from[1] * k) / far * 0.82 + map[i] * 0.3 - 0.06);
   }
-  let layer = null, sprite = null, paper = null, soft2 = (v) => {
+  let layer2 = null, sprite = null, paper = null, soft2 = (v) => {
     let t = clamp(v);
     return t * t * (3 - 2 * t);
   };
@@ -4624,7 +4631,7 @@ function pigments(stage, colours, { from, except = [], stain = 0.07, reach: reac
         for (let j = 0; j < 3; j++) data[o + j] = data[o + j] + (paper[o + j] - data[o + j]) * gone;
       }
     }
-    layer || (layer = core.layer({ w: stage.width, h: stage.height, seed: "pigments" }), sprite = cover.sprite(layer)), layer.clear(), layer.paste({ width, height, data }), sprite.visible = !0;
+    layer2 || (layer2 = core.layer({ w: stage.width, h: stage.height, seed: "pigments" }), sprite = cover.sprite(layer2)), layer2.clear(), layer2.paste({ width, height, data }), sprite.visible = !0;
   }), {
     amounts,
     set(next) {
@@ -4654,6 +4661,775 @@ function strip(stage, { length, height, overlap: overlap2 = length * 0.15, seed 
   }
   let out2 = stage.layer({ w: length, h: height, seed: seed + "/joined" });
   return out2.paste({ width, height: from.height, data }), out2;
+}
+
+// engine/src/film/lay.ts
+var canvasFor = (w, h) => new OffscreenCanvas(Math.max(1, Math.ceil(w)), Math.max(1, Math.ceil(h))).getContext("2d", { willReadFrequently: !0 });
+function pixelsFrom(p) {
+  if (p.pixels) return p.pixels;
+  let c = canvasFor(p.source.width, p.source.height);
+  return c.drawImage(p.source, 0, 0), p.pixels = c.getImageData(0, 0, p.source.width, p.source.height);
+}
+var size = (m) => Math.sqrt(Math.abs(m[0] * m[3] - m[1] * m[2]));
+function bent(from, density, w, h, move, tiles2 = [move]) {
+  let x0 = 1 / 0, y0 = 1 / 0, x1 = -1 / 0, y1 = -1 / 0;
+  for (let f of tiles2) for (let j = 0; j <= 16; j++) for (let i = 0; i <= 24; i++) {
+    let [x, y] = f([w * i / 24, h * j / 16]);
+    x < x0 && (x0 = x), x > x1 && (x1 = x), y < y0 && (y0 = y), y > y1 && (y1 = y);
+  }
+  if (!(x1 > x0 && y1 > y0)) return null;
+  x0 = Math.floor(x0) - 4, y0 = Math.floor(y0) - 4, x1 = Math.ceil(x1) + 4, y1 = Math.ceil(y1) + 4;
+  let c = canvasFor((x1 - x0) * density, (y1 - y0) * density), out2 = c.createImageData(c.canvas.width, c.canvas.height);
+  for (let f of tiles2) warp(from, out2, ([x, y]) => {
+    let q = f([x / density, y / density]);
+    return [(q[0] - x0) * density, (q[1] - y0) * density];
+  }, { cell: Math.max(5, Math.min(w, h) * density / 24) });
+  return c.putImageData(out2, 0, 0), { source: c.canvas, x: x0, y: y0, w: c.canvas.width / density, h: c.canvas.height / density };
+}
+function onLine(line, stretch, anchor) {
+  let p = resample(line, 3).pts, at = [0];
+  for (let i = 1; i < p.length; i++) at.push(at[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]));
+  let length = at.at(-1), k = stretch(length), way = (i) => {
+    let a = p[Math.max(0, i - 3)], b = p[Math.min(p.length - 1, i + 3)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    return [(b[0] - a[0]) / l, (b[1] - a[1]) / l];
+  };
+  return { length, move([x, y]) {
+    let s = (x - anchor[0]) * k, u = Math.min(length, Math.max(0, s)), lo = 0, hi = p.length - 1;
+    for (; hi - lo > 1; ) {
+      let m = lo + hi >> 1;
+      at[m] <= u ? lo = m : hi = m;
+    }
+    let q = (u - at[lo]) / (at[hi] - at[lo] || 1), a = way(lo), b = way(hi), tx = a[0] + (b[0] - a[0]) * q, ty = a[1] + (b[1] - a[1]) * q, l = Math.hypot(tx, ty) || 1, side = y - anchor[1];
+    return [p[lo][0] + (p[hi][0] - p[lo][0]) * q + tx / l * (s - u) - ty / l * side, p[lo][1] + (p[hi][1] - p[lo][1]) * q + ty / l * (s - u) + tx / l * side];
+  } };
+}
+function layer(desk, width, height, base) {
+  let spare = [], deep = 0, sheet = (ctx, use) => {
+    let { width: w, height: h } = ctx.canvas, i = deep++, c = spare[i];
+    (!c || c.canvas.width !== w || c.canvas.height !== h) && (c = spare[i] = canvasFor(w, h)), c.setTransform(1, 0, 0, 1, 0, 0), c.globalAlpha = 1, c.globalCompositeOperation = "source-over", c.clearRect(0, 0, w, h), c.imageSmoothingQuality = "high";
+    try {
+      return use(c);
+    } finally {
+      deep--;
+    }
+  }, trace = (ctx, shapes) => {
+    ctx.beginPath();
+    for (let s of Array.isArray(shapes) ? shapes : [shapes])
+      s.pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)), ctx.closePath();
+  }, bends = /* @__PURE__ */ new WeakMap(), looseOf = (item) => {
+    let l = bends.get(item);
+    return l === void 0 && bends.set(item, l = shapeOf(item)), l;
+  }, shapeOf = (item) => {
+    let p = desk.picture(item.id), [ax, ay] = p.anchor;
+    if (!item.along && !item.bend && !item.soak) return { source: p.source, x: -ax, y: -ay, w: p.w, h: p.h };
+    let from = item.soak ? desk.soaked(item) : pixelsFrom(p), k = from.width / p.w;
+    if (item.along) {
+      if (!item.repeat) {
+        let { move: move2 } = onLine(item.along, (l) => l / p.reach, p.anchor);
+        return bent(from, k, p.w, p.h, move2);
+      }
+      let { length, move } = onLine(item.along, () => 1, [0, ay]), n = Math.ceil(length / p.w), last = length - (n - 1) * p.w;
+      return bent(from, k, p.w, p.h, move, Array.from({ length: n }, (_, i) => ([x, y]) => move([Math.min(x, i === n - 1 ? last : 1 / 0) + i * p.w, y])));
+    }
+    if (item.bend) {
+      let f = item.bend, out2 = bent(from, k, p.w, p.h, f);
+      return out2 && { ...out2, x: out2.x - ax, y: out2.y - ay };
+    }
+    let c = canvasFor(from.width, from.height);
+    return c.putImageData(new ImageData(from.data, from.width, from.height), 0, 0), { source: c.canvas, x: -ax, y: -ay, w: p.w, h: p.h };
+  }, bentGroup = (item, to) => {
+    let [x, y, w, h] = item.box, k = Math.min(2 * base[0], Math.max(0.25, size(compose(to, item.m)))), c = canvasFor(w * k, h * k);
+    c.imageSmoothingQuality = "high", layer(desk, w, h, [k, 0, 0, k, -x * k, -y * k])(c, item.items);
+    let f = item.bend, out2 = bent(c.getImageData(0, 0, c.canvas.width, c.canvas.height), k, w, h, ([a, b]) => {
+      let q = f([a + x, b + y]);
+      return [q[0] - x, q[1] - y];
+    });
+    return out2 && { ...out2, x: out2.x + x, y: out2.y + y };
+  }, lay = (ctx, l, m) => {
+    l && (ctx.setTransform(...m), ctx.drawImage(l.source, l.x, l.y, l.w, l.h));
+  }, cast2 = (ctx, items, lean, fall) => {
+    for (let item of items) {
+      if (item.kind !== "put" && item.kind !== "group") continue;
+      if (item.kind === "group" && !item.bend) {
+        cast2(ctx, item.items, lean, fall);
+        continue;
+      }
+      if (!item.cast) continue;
+      let { cam, ground: g } = item.cast, inv = [1 / cam[0], 0, 0, 1 / cam[3], -cam[4] / cam[0], -cam[5] / cam[3]], m = compose(base, compose(compose(cam, [1, 0, -lean, -fall, lean * g, g * (1 + fall)]), compose(inv, item.m)));
+      ctx.globalAlpha = item.opacity, lay(ctx, item.kind === "put" ? looseOf(item) : bentGroup(item, base), m), ctx.globalAlpha = 1;
+    }
+  };
+  return function draw2(ctx, items) {
+    ctx.imageSmoothingQuality = "high";
+    for (let item of items) {
+      if (item.kind === "shadows") {
+        let { o } = item;
+        sheet(ctx, (c) => {
+          if (cast2(c, items, o.lean, o.fall), c.globalCompositeOperation = "source-in", c.setTransform(1, 0, 0, 1, 0, 0), c.fillStyle = o.color, item.paint) {
+            let p = desk.picture(item.paint), tile2 = c.createPattern(p.source, "repeat"), k = p.w / p.source.width;
+            tile2.setTransform(new DOMMatrix([...compose(compose(base, item.m), [k, 0, 0, k, 0, 0])])), c.fillStyle = tile2;
+          }
+          c.fillRect(0, 0, c.canvas.width, c.canvas.height), ctx.save(), ctx.setTransform(1, 0, 0, 1, 0, 0), ctx.globalAlpha = o.opacity, ctx.globalCompositeOperation = "multiply", o.soft > 0 && (ctx.filter = "blur(" + o.soft * base[0] + "px)"), ctx.drawImage(c.canvas, 0, 0), ctx.restore();
+        });
+        continue;
+      }
+      if (item.kind === "dark") {
+        let { o } = item;
+        sheet(ctx, (c) => {
+          c.fillStyle = o.color, c.globalAlpha = Math.min(1, Math.max(0, o.opacity)), c.fillRect(0, 0, c.canvas.width, c.canvas.height), c.globalAlpha = 1, c.globalCompositeOperation = "destination-out", c.setTransform(...compose(base, item.m));
+          for (let [x, y, r, strength = 1] of o.lights) {
+            if (!(r > 0)) continue;
+            let g = c.createRadialGradient(x, y, 0, x, y, r);
+            g.addColorStop(0, "rgba(0,0,0," + strength + ")"), g.addColorStop(0.45, "rgba(0,0,0," + strength * 0.55 + ")"), g.addColorStop(1, "rgba(0,0,0,0)"), c.fillStyle = g, c.fillRect(x - r, y - r, r * 2, r * 2);
+          }
+          ctx.setTransform(1, 0, 0, 1, 0, 0), ctx.drawImage(c.canvas, 0, 0);
+        });
+        continue;
+      }
+      ctx.save();
+      for (let { m, shapes } of item.clips)
+        ctx.setTransform(...compose(base, m)), trace(ctx, shapes), ctx.clip();
+      let finish = () => {
+        ctx.globalAlpha = item.opacity, item.blend && (ctx.globalCompositeOperation = item.blend);
+      };
+      if (item.kind === "put") {
+        let l = looseOf(item);
+        finish(), lay(ctx, l, compose(base, item.m));
+      } else if (item.bend) {
+        let l = bentGroup(item, base);
+        finish(), lay(ctx, l, compose(base, item.m));
+      } else sheet(ctx, (c) => {
+        draw2(c, item.items), finish(), ctx.setTransform(1, 0, 0, 1, 0, 0), ctx.drawImage(c.canvas, 0, 0);
+      });
+      ctx.restore();
+    }
+  };
+}
+
+// engine/src/film/show.ts
+var idOf = (name, params) => name + JSON.stringify(params ?? {}), KNOWN2 = { put: ["x", "y", "rotation", "scale", "opacity", "light", "blend", "clip", "casts", "along", "repeat", "bend", "soak"], group: ["x", "y", "rotation", "scale", "opacity", "light", "blend", "clip", "casts", "parallax", "bend", "box"], shadows: ["lean", "fall", "color", "opacity", "soft", "paint"], dark: ["color", "opacity", "lights"] };
+function check(kind, o, what) {
+  for (let [k, v] of Object.entries(o))
+    KNOWN2[kind].includes(k) || bad(what + ': unknown option "' + k + '". Options: ' + KNOWN2[kind].join(", ") + (kind === "put" ? ". What the drawing itself needs goes third: put(name, at, params)" : "")), typeof v == "number" && !Number.isFinite(v) && bad(what + ": " + k + " is not a finite number");
+}
+function placed({ x = 0, y = 0, rotation = 0, scale = 1 }) {
+  let [sx, sy] = typeof scale == "number" ? [scale, scale] : scale, c = Math.cos(rotation), s = Math.sin(rotation);
+  return [c * sx, s * sx, -s * sy, c * sy, x, y];
+}
+function tell(story, time, width, height, see, note) {
+  let list = [], into2 = list, stack = see(1), cam = stack, clips = [], shade = null, deep = 0, groundOf = (at) => {
+    let y = typeof at.casts == "number" ? at.casts : at.y ?? 0, x = at.x ?? 0, m = stack;
+    return (m[1] * x + m[3] * y + m[5] - cam[5]) / cam[3];
+  }, common = (at) => {
+    let cast2 = at.casts !== void 0 && at.casts !== !1 ? { cam, ground: groundOf(at) } : shade;
+    return { m: compose(stack, placed(at)), opacity: Math.min(1, Math.max(0, at.opacity ?? 1)), blend: at.blend ?? (at.light ? "screen" : null), clips: at.clip ? [...clips, { m: stack, shapes: at.clip }] : clips, ...cast2 ? { cast: cast2 } : {} };
+  };
+  return story({
+    ...time,
+    put: (name, at = {}, params = {}) => {
+      if (check("put", at, 'put "' + name + '"'), (at.opacity ?? 1) <= 3e-3) return;
+      let id = idOf(name, params);
+      note(id, name, params);
+      let soak2;
+      if (at.soak) {
+        let { at: share, name: other = name, params: next = other === name ? params : {}, ...options } = at.soak, to = idOf(other, next);
+        note(to, other, next), soak2 = { to, at: share, options };
+      }
+      let line = at.along && ("pts" in at.along ? at.along : curve(at.along));
+      into2.push({ kind: "put", id, ...common(at), repeat: at.repeat ?? !1, ...line ? { along: line } : {}, ...at.bend ? { bend: at.bend } : {}, ...soak2 ? { soak: soak2 } : {} });
+    },
+    group: (at, fill2) => {
+      if (check("group", at, "group"), (at.opacity ?? 1) <= 3e-3) return;
+      at.parallax !== void 0 && deep && bad("group: parallax works for a group that is in no other");
+      let old = { into: into2, stack, cam, clips, shade }, whole2 = at.bend || (at.opacity ?? 1) < 1 || at.light || at.blend;
+      at.parallax !== void 0 && (stack = cam = see(at.parallax));
+      let own = common(at);
+      deep++;
+      try {
+        if (whole2) {
+          let items = [];
+          into2.push({ kind: "group", items, box: at.box ?? [0, 0, width, height], ...at.bend ? { bend: at.bend } : {}, ...own }), into2 = items, clips = [], at.bend ? (stack = [1, 0, 0, 1, 0, 0], cam = stack, shade = null) : (stack = own.m, shade = own.cast ?? null);
+        } else
+          stack = own.m, clips = own.clips, shade = own.cast ?? null;
+        fill2();
+      } finally {
+        deep--, { into: into2, stack, cam, clips, shade } = old;
+      }
+    },
+    where(p) {
+      let m = compose([1 / cam[0], 0, 0, 1 / cam[3], -cam[4] / cam[0], -cam[5] / cam[3]], stack);
+      return [m[0] * p[0] + m[2] * p[1] + m[4], m[1] * p[0] + m[3] * p[1] + m[5]];
+    },
+    shadows(o = {}) {
+      check("shadows", o, "shadows");
+      let { paint, ...rest } = o;
+      paint && note(idOf(paint), paint, {}), into2.push({ kind: "shadows", m: cam, o: { lean: 0.9, fall: 0.36, color: "#4b3f63", opacity: 0.55, soft: 1.2, ...rest }, ...paint ? { paint: idOf(paint) } : {} });
+    },
+    dark(o = {}) {
+      check("dark", o, "dark"), into2.push({ kind: "dark", m: stack, o: { color: "#0b0812", opacity: 0.7, lights: [], ...o } });
+    }
+  }), list;
+}
+
+// engine/src/film/sketch.ts
+var listOf2 = (s) => Array.isArray(s) ? s : [s], middles = /* @__PURE__ */ new Map();
+function middle2(color) {
+  let list = colorList(color), id = list.join(), made = middles.get(id);
+  return made || (made = list.reduce((a, b, i) => mix(a, b, 1 / (i + 1))), middles.set(id, made)), made;
+}
+var Print = class {
+  a = 2166136261;
+  b = 2538058380;
+  number(v) {
+    let n = Number.isFinite(v) ? Math.round(v * 1e3) : 7;
+    this.a = Math.imul(this.a ^ (n | 0), 16777619), this.b = Math.imul(this.b << 13 | this.b >>> 19, 5) + (n ^ Math.floor(n / 4294967296)) + 1390208809 | 0;
+  }
+  add(v, probe = []) {
+    if (typeof v == "number") this.number(v);
+    else if (typeof v == "string") {
+      this.number(v.length);
+      for (let i = 0; i < v.length; i++) this.number(v.charCodeAt(i));
+    } else if (typeof v == "function") for (let [x, y] of probe) this.add(v(x, y));
+    else if (Array.isArray(v)) {
+      this.number(v.length);
+      for (let q of v) this.add(q, probe);
+    } else if (v && typeof v == "object") for (let k of Object.keys(v))
+      this.add(k), this.add(v[k], probe);
+    else this.number(v === !0 ? 1 : v === !1 ? 2 : 3);
+  }
+  toString() {
+    return ((this.a >>> 0).toString(36) + (this.b >>> 0).toString(36)).padStart(13, "0");
+  }
+}, Sketch = class {
+  seed;
+  width;
+  height;
+  print = new Print();
+  du;
+  ctx;
+  /** Without a ctx only the print is taken. */
+  constructor(seed, w, h, du, ctx) {
+    this.seed = seed, this.width = w, this.height = h, this.du = du, this.ctx = ctx;
+  }
+  view(options) {
+    return new View(this, options, this.du);
+  }
+  clear() {
+    return this.print.add("clear"), this.ctx && (this.ctx.save(), this.ctx.setTransform(1, 0, 0, 1, 0, 0), this.ctx.clearRect(0, 0, 1e5, 1e5), this.ctx.restore()), this;
+  }
+  trace(shapes) {
+    let c = this.ctx;
+    c.beginPath();
+    for (let s of listOf2(shapes))
+      s.pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)), s.closed && c.closePath();
+  }
+  mark(kind, shapes, given, draw2) {
+    let page = globalThis;
+    page.__daubwrightMarks = (page.__daubwrightMarks ?? 0) + 1, checkOptions(kind, given);
+    let list = kind === "dabs" ? [{ pts: shapes, closed: !1 }] : checkShapes(kind, shapes), b = list[0].pts.length ? bounds2(list) : { x: 0, y: 0, w: 1, h: 1 }, o = { ...given };
+    this.print.add(kind);
+    for (let s of list) {
+      this.print.number(s.closed ? 1 : 0);
+      for (let [x, y] of s.pts)
+        this.print.number(x), this.print.number(y);
+    }
+    this.print.add(given, typeof given.flow == "function" || typeof given.color == "function" || typeof given.angle == "function" ? Array.from({ length: 25 }, (_, i) => [b.x + b.w * (0.5 + i % 5) / 5, b.y + b.h * (0.5 + Math.floor(i / 5)) / 5]) : []);
+    let c = this.ctx;
+    if (!c || !list[0].pts.length) return this;
+    for (let k in SIZES[kind]) o[k] ??= SIZES[kind][k] * this.du;
+    kind === "oil" && (o.width ??= OIL.width.map((v) => v * this.du)), SPANS[kind] && (o.size ??= SPANS[kind].map((v) => v * this.du)), c.save();
+    for (let w of o.within ? "all" in o.within ? o.within.all : [o.within] : [])
+      this.trace(w), c.clip();
+    for (let s of o.without ? listOf2(o.without) : [])
+      this.trace(s), c.rect(-1e5, -1e5, 2e5, 2e5), c.clip("evenodd");
+    return c.globalAlpha = clamp(o.opacity ?? 1), typeof o.color != "function" && (c.fillStyle = c.strokeStyle = middle2(o.color)), c.lineJoin = c.lineCap = "round", draw2(c, o), c.restore(), this;
+  }
+  fill(shapes) {
+    this.trace(shapes), this.ctx.fill();
+  }
+  line(shapes, width) {
+    this.trace(shapes), this.ctx.lineWidth = width, this.ctx.stroke();
+  }
+  wash(shapes, o) {
+    return this.mark("wash", shapes, o, (c, q) => {
+      q.mode === "glaze" && (c.globalCompositeOperation = "multiply"), q.mode === "light" && (c.globalCompositeOperation = "screen"), q.soft > 4 * this.du && (c.filter = "blur(" + (q.soft * 0.5 * c.getTransform().a).toFixed(1) + "px)"), c.globalAlpha *= 1 - 0.4 * clamp(q.dry ?? 0), this.fill(shapes);
+    });
+  }
+  scumble(shapes, o) {
+    return this.mark("scumble", shapes, o, (c) => {
+      c.globalAlpha *= 0.12, this.fill(shapes);
+    });
+  }
+  hatch(shapes, o) {
+    return this.mark("hatch", shapes, o, (c, q) => {
+      c.globalAlpha *= 0.4 * clamp(q.pressure ?? 0.7), this.fill(shapes);
+    });
+  }
+  stroke(shapes, o) {
+    return this.mark("stroke", shapes, o, (c, q) => {
+      c.globalAlpha *= clamp(0.35 + (q.pressure ?? 0.85) * 0.75);
+      let cut = (s) => {
+        let n = s.pts.length;
+        return { closed: s.closed && !(q.from > 0) && !(q.to < 1), pts: s.pts.slice(Math.floor(n * (q.from ?? 0)), Math.max(2, Math.ceil(n * (q.to ?? 1)))) };
+      };
+      this.line(listOf2(shapes).map(cut), q.width * 0.8);
+    });
+  }
+  contour(shapes, o) {
+    return this.mark("contour", shapes, o, (_, q) => this.line(shapes, q.width * 0.8));
+  }
+  dabs(points, o) {
+    return this.mark("dabs", points, o, (c, q) => {
+      let r = (typeof q.size == "number" ? q.size : (q.size[0] + q.size[1]) / 2) / 2, all = colorList(q.color);
+      points.forEach(([x, y], i) => {
+        c.fillStyle = all[i % all.length], c.beginPath(), c.arc(x, y, r, 0, 7), c.fill();
+      });
+    });
+  }
+  oil(shapes, o) {
+    return this.mark("oil", shapes, o, (c, q) => {
+      let list = listOf2(shapes), closed = list.filter((s) => s.closed), open = list.filter((s) => !s.closed), width = typeof q.width == "number" ? q.width : (q.width[0] + q.width[1]) / 2;
+      if ((q.cover ?? 1) < 0.8 && (c.globalAlpha *= clamp(q.cover)), typeof q.color != "function") {
+        closed.length && this.fill(closed), open.length && this.line(open, width);
+        return;
+      }
+      for (let s of open) for (let i = 1; i < s.pts.length; i++)
+        c.strokeStyle = middle2(q.color(s.pts[i][0], s.pts[i][1])), this.line({ closed: !1, pts: [s.pts[i - 1], s.pts[i]] }, width);
+      if (!closed.length) return;
+      this.trace(closed), c.clip();
+      let b = bounds2(closed), step = Math.max(6 * this.du, Math.sqrt(b.w * b.h) / 28);
+      for (let y = b.y; y < b.y + b.h; y += step) for (let x = b.x; x < b.x + b.w; x += step)
+        c.fillStyle = middle2(q.color(x + step / 2, y + step / 2)), c.fillRect(x, y, step + 1, step + 1);
+    });
+  }
+};
+
+// engine/src/film/soak.ts
+var FAR = 1e6;
+function pixelsOf(layer2) {
+  let c = layer2.toCanvas();
+  return c.getContext("2d").getImageData(0, 0, c.width, c.height);
+}
+function paths(sheets, scale, from) {
+  let { width: w, height: h } = sheets[0], far = new Float32Array(w * h).fill(FAR), solid = (i) => sheets.some((s) => s.data[i * 4 + 3] > 8), most = 0, each = (at) => {
+    let least = 1 / 0;
+    for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) if (solid(i)) {
+      let v = at(x / scale, y / scale);
+      far[i] = v, v < least && (least = v), v > most && (most = v);
+    }
+    if (least < 1 / 0) {
+      for (let i = 0; i < far.length; i++) far[i] !== FAR && (far[i] -= least);
+      most -= least;
+    }
+  };
+  if (from === void 0 || typeof from == "number") {
+    let a = from ?? 0, c = Math.cos(a), s = Math.sin(a);
+    return most = -1 / 0, each((x, y) => x * c + y * s), { far, most, way: () => a };
+  }
+  if ("pts" in from) {
+    let line = resample(from, 6).pts;
+    line.length < 2 && bad("soak: the line to run along needs two points");
+    let run2 = [0];
+    for (let i = 1; i < line.length; i++) run2.push(run2[i - 1] + Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]));
+    let near = (x, y) => {
+      let best2 = 1 / 0, at = 0;
+      for (let i = 0; i < line.length; i++) {
+        let d2 = (line[i][0] - x) ** 2 + (line[i][1] - y) ** 2;
+        d2 < best2 && (best2 = d2, at = i);
+      }
+      return at;
+    }, steps = Math.max(1, Math.round(4 * scale)), gw2 = Math.ceil(w / steps) + 1, grid = new Float32Array(gw2 * (Math.ceil(h / steps) + 1));
+    for (let j = 0; j * gw2 < grid.length; j++) for (let i = 0; i < gw2; i++) grid[j * gw2 + i] = run2[near(i * steps / scale, j * steps / scale)];
+    return most = -1 / 0, each((x, y) => {
+      let u = x * scale / steps, v = y * scale / steps, i = Math.floor(u), j = Math.floor(v), p = u - i, q = v - j, k = j * gw2 + i;
+      return (grid[k] * (1 - p) + grid[k + 1] * p) * (1 - q) + (grid[k + gw2] * (1 - p) + grid[k + gw2 + 1] * p) * q;
+    }), { far, most, way: (x, y) => {
+      let i = near(x, y), a = line[Math.max(0, i - 1)], b = line[Math.min(line.length - 1, i + 1)];
+      return Math.atan2(b[1] - a[1], b[0] - a[0]);
+    } };
+  }
+  let C = Math.max(2, Math.round(3.3 * scale)), gw = Math.ceil(w / C), gh = Math.ceil(h / C), inside3 = new Uint8Array(gw * gh), d = new Float32Array(gw * gh).fill(1e9);
+  for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) {
+    let i = Math.min(h - 1, y * C + (C >> 1)) * w + Math.min(w - 1, x * C + (C >> 1));
+    inside3[y * gw + x] = sheets.some((s) => s.data[i * 4 + 3] > 90) ? 1 : 0;
+  }
+  let [sx, sy] = [from[0] * scale / C, from[1] * scale / C], start = -1, best = 1 / 0;
+  for (let i = 0; i < inside3.length; i++) if (inside3[i]) {
+    let k = (i % gw - sx) ** 2 + (Math.floor(i / gw) - sy) ** 2;
+    k < best && (best = k, start = i);
+  }
+  if (start < 0) return { far, most: 0, way: () => 0 };
+  let STEPS = [[1, 0], [0, 1], [1, 1], [2, 1], [1, 2]].flatMap(([a, b]) => [[a, b], [-a, b], [a, -b], [-a, -b]]).map(([a, b]) => [a, b, Math.hypot(a, b)]), buckets = [], spread = (seed, at) => {
+    d[seed] = at, (buckets[Math.floor(at)] ??= []).push(seed);
+    for (let b = Math.floor(at); b < buckets.length; b++) for (let i of buckets[b] ?? []) {
+      if (Math.floor(d[i]) !== b) continue;
+      let x = i % gw, y = Math.floor(i / gw);
+      for (let [dx, dy, l] of STEPS) {
+        let X = x + dx, Y = y + dy, j = Y * gw + X;
+        if (X < 0 || Y < 0 || X >= gw || Y >= gh || !inside3[j]) continue;
+        let n = d[i] + l;
+        n < d[j] - 1e-4 && (d[j] = n, (buckets[Math.floor(n)] ??= []).push(j));
+      }
+    }
+  };
+  spread(start, 0);
+  for (let guard = 0; guard < 40; guard++) {
+    let lost = inside3.findIndex((v, i) => v === 1 && d[i] > 1e8);
+    if (lost < 0) break;
+    let x = lost % gw, y = Math.floor(lost / gw), gap = 1 / 0, at = 0;
+    for (let i = 0; i < d.length; i += 3) if (d[i] < 1e8) {
+      let k = Math.hypot(i % gw - x, Math.floor(i / gw) - y);
+      k < gap && (gap = k, at = d[i]);
+    }
+    buckets.length = 0, spread(lost, at + gap);
+  }
+  let smooth3 = (times, grow) => {
+    for (let t = 0; t < times; t++) {
+      let o = d.slice();
+      for (let y = 1; y < gh - 1; y++) for (let x = 1; x < gw - 1; x++) {
+        let i = y * gw + x;
+        if (d[i] > 1e8 !== grow) continue;
+        let s = grow ? 0 : d[i] * 2, n = grow ? 0 : 2;
+        for (let j of [i - 1, i + 1, i - gw, i + gw]) d[j] < 1e8 && (grow || Math.abs(d[j] - d[i]) < 14) && (s += d[j], n++);
+        n && (o[i] = s / n);
+      }
+      d = o;
+    }
+  };
+  smooth3(6, !0), smooth3(14, !1);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let o = y * w + x;
+    if (!solid(o)) continue;
+    let u = clamp((x - C / 2) / C, 0, gw - 1.01), v = clamp((y - C / 2) / C, 0, gh - 1.01), i = Math.floor(u), j = Math.floor(v), p = u - i, q = v - j, m = j * gw + i, A = d[m], B = d[m + 1], D = d[m + gw], E = d[m + gw + 1], base = Math.min(A, B, D, E);
+    if (base > 1e8) continue;
+    let f = (t) => t > base + 12 ? base : t, z = ((f(A) * (1 - p) + f(B) * p) * (1 - q) + (f(D) * (1 - p) + f(E) * p) * q) * C / scale;
+    far[o] = z, z > most && (most = z);
+  }
+  return { far, most, way: (x, y) => {
+    let i = clamp(Math.round(x * scale / C), 3, gw - 4), j = clamp(Math.round(y * scale / C), 3, gh - 4), m = d[j * gw + i];
+    if (!(m < 1e8)) return 0;
+    let g = (a, b) => (Math.abs(a - m) < 20 ? a : m) - (Math.abs(b - m) < 20 ? b : m);
+    return Math.atan2(g(d[(j + 3) * gw + i], d[(j - 3) * gw + i]), g(d[j * gw + i + 3], d[j * gw + i - 3]));
+  } };
+}
+var brushOf = (o, w, h) => o.brush ?? [Math.min(w, h) * 0.0125, Math.min(w, h) * 0.03];
+function wetSheets(stage, to, w, h, way, o) {
+  let [lo, hi] = brushOf(o, w, h), k = stage.scale, id = String(o.seed ?? "soak"), all = rect(-hi, -hi, w + 2 * hi, h + 2 * hi), hex = (i) => "#" + [0, 1, 2].map((q) => to.data[i + q].toString(16).padStart(2, "0")).join(""), back2 = (by) => (x, y) => {
+    let a = way(x, y);
+    for (let l of [by, by / 2, 0, -by]) {
+      let X = Math.round((x - Math.cos(a) * l) * k), Y = Math.round((y - Math.sin(a) * l) * k);
+      if (X < 0 || Y < 0 || X >= to.width || Y >= to.height) continue;
+      let i = (Y * to.width + X) * 4;
+      if (to.data[i + 3] > 200) return hex(i);
+    }
+    return null;
+  }, sum = [0, 0, 0], n = 0;
+  for (let i = 0; i < to.data.length; i += 388) if (to.data[i + 3] > 200) {
+    for (let q = 0; q < 3; q++) sum[q] += to.data[i + q];
+    n++;
+  }
+  let mean = "#" + sum.map((v) => Math.round(n ? v / n : 128).toString(16).padStart(2, "0")).join(""), near = back2(hi), deep = back2(hi * 1.7), paint = (name, make) => {
+    let l = stage.layer({ w, h, seed: id + name });
+    make(l);
+    let p = pixelsOf(l);
+    return l.dispose(), p;
+  };
+  return {
+    late: paint("late", (s) => s.oil(all, { color: ["#101010", "#707070", "#f0f0f0", "#404040", "#c0c0c0"], flow: way, width: [hi * 0.67, hi * 1.67], length: [hi * 3.6, hi * 9.2], ridge: 0, vary: 1, jitter: 0.1, dry: 0, edge: 0, seed: "late" })),
+    wet: paint("wet", (s) => {
+      s.oil(all, { color: (x, y) => near(x, y) ?? mean, flow: way, width: [lo, hi], length: [hi * 3, hi * 7.2], ridge: 0.45, dry: 0, vary: 0.15, jitter: 0.06, edge: 0, seed: "wet" }), s.oil(all, { color: (x, y) => mix(near(x, y) ?? mean, "#fffdf2", 0.82), flow: way, width: [lo * 0.35, hi * 0.4], length: [hi * 1.7, hi * 4.7], cover: 0.07, under: !1, jitter: 0.05, dry: 0.15, ridge: 0.3, opacity: 0.9, seed: "shine" });
+    }),
+    lip: paint("lip", (s) => s.oil(all, { color: (x, y) => tint(deep(x, y) ?? mean, { l: -0.12, c: 1.15 }), flow: way, width: [lo, hi], length: [hi * 2.5, hi * 5.6], ridge: 0.5, dry: 0, vary: 0.15, jitter: 0.06, edge: 0, seed: "lip" })),
+    stain: paint("stain", (s) => s.oil(all, { color: (x, y) => near(x, y) ?? mean, flow: way, width: [lo, hi * 1.25], length: [hi * 3.3, hi * 8.3], cover: 0.5, under: !1, ridge: 0.25, dry: 0.35, edge: 0, opacity: 0.8, seed: "stain" }))
+  };
+}
+function delay(late, radius) {
+  let { width: w, height: h, data } = late, a = new Float32Array(w * h), b = new Float32Array(w * h);
+  for (let i = 0; i < a.length; i++) a[i] = (data[i * 4] + data[i * 4 + 1] + data[i * 4 + 2]) / 765;
+  let r = Math.max(1, Math.round(radius)), pass = (n, m, by, next) => {
+    for (let l = 0; l < m; l++) {
+      let o = l * next, sum = 0;
+      for (let j = -r; j <= r; j++) sum += a[o + clamp(j, 0, n - 1) * by];
+      for (let i = 0; i < n; i++)
+        b[o + i * by] = sum / (2 * r + 1), sum += a[o + Math.min(n - 1, i + r + 1) * by] - a[o + Math.max(0, i - r) * by];
+    }
+    [a, b] = [b, a];
+  };
+  for (let t = 0; t < 2; t++)
+    pass(w, h, 1, w), pass(h, w, w, 1);
+  return a;
+}
+function soaker(to, sheets, reach2, w, h, scale, o) {
+  let [, hi] = brushOf(o, w, h), u = hi / 36, ragged = (o.ragged ?? 1) * 175 * u, dry = Math.max(1, o.wet ?? 400 * u), late = delay(sheets.late, 4 * u * scale), { far, most } = reach2, ahead = 170 * u, { wet, lip, stain } = sheets;
+  for (let i = 0; i < late.length; i++) late[i] = (late[i] - 0.42) * ragged;
+  let out2 = null;
+  return { at(from, share) {
+    if (share <= 0) return from;
+    if (share >= 1) return to;
+    out2 ??= { width: to.width, height: to.height, data: new Uint8ClampedArray(to.data.length) };
+    let O = out2.data, F = from.data, T2 = to.data, W = wet.data, L = lip.data, S = stain.data, front = -ragged * 0.58 - ahead + (most + ahead + dry + ragged * 1.2) * share;
+    for (let i = 0, p = 0; i < far.length; i++, p += 4) {
+      if (far[i] >= FAR) {
+        O[p + 3] = 0;
+        continue;
+      }
+      let d = front - far[i] + late[i], src = d <= -ahead ? F : d >= dry ? T2 : null;
+      if (src) {
+        O[p] = src[p], O[p + 1] = src[p + 1], O[p + 2] = src[p + 2], O[p + 3] = src[p + 3];
+        continue;
+      }
+      let fa = F[p + 3], ta = T2[p + 3], cover = smoothstep(-5 * u, 6 * u, d), set2 = smoothstep(dry * 0.27, dry, d), rim = 1 - smoothstep(12 * u, 44 * u, d), thin2 = S[p + 3] / 255 * smoothstep(-ahead, -20 * u, d) * 0.9;
+      for (let q = 0; q < 3; q++) {
+        let old = fa ? F[p + q] : T2[p + q], under = old + (S[p + q] - old) * thin2, now = W[p + q];
+        now += (L[p + q] - now) * rim * (L[p + 3] / 255), now += (T2[p + q] - now) * set2, O[p + q] = under + (now - under) * cover;
+      }
+      O[p + 3] = fa + (ta - fa) * cover;
+    }
+    return out2;
+  } };
+}
+function soak(stage, { w, h, a, b, ...o }) {
+  (!(w > 0 && h > 0) || typeof a != "function" || typeof b != "function") && bad("soak: give w, h and two functions, a and b, that paint the two sheets");
+  let id = String(o.seed ?? "soak"), sheet = (paint) => {
+    let l = stage.layer({ w, h, seed: id });
+    paint(l);
+    let p = pixelsOf(l);
+    return l.dispose(), p;
+  }, from = sheet(a), to = sheet(b), reach2 = paths([from, to], stage.scale, o.from), run2 = soaker(to, wetSheets(stage, to, w, h, reach2.way, o), reach2, w, h, stage.scale, o), layer2 = stage.layer({ w, h, seed: id + "show" }), pixels = (share) => run2.at(from, share), show = (share) => {
+    layer2.clear(), layer2.paste(pixels(share));
+  };
+  return show(0), { layer: layer2, show, pixels };
+}
+
+// engine/src/film/film.ts
+var GRAIN = "paper grain", MOST2 = 16e7, breath = () => new Promise((r) => setTimeout(r));
+async function film(options) {
+  let { width: W, height: H, seconds, fps = 24, poses = 12, hand, story, camera: camera2, world, cuts = [], grain = 0.7, paper = "#f4ead8", back: back2 = paper, seed = "film", repeat = !1 } = options, cast2 = options.cast;
+  for (let k of Object.keys(options)) ["width", "height", "seconds", "fps", "poses", "hand", "cast", "story", "camera", "world", "cuts", "back", "grain", "paper", "seed", "repeat"].includes(k) || bad('film: unknown option "' + k + '"');
+  W >= 16 && H >= 16 || bad("film: width and height are required"), (typeof story != "function" || !cast2) && bad("film: cast and story are required"), poses > 0 && poses <= fps || bad("film: poses must be above 0 and at most fps");
+  for (let [name, d] of Object.entries(cast2)) (!(d?.w > 0 && d.h > 0) || typeof d.paint != "function") && bad('film: the drawing "' + name + '" needs w, h and paint(surface, h, params)');
+  let page = globalThis, capture = page.__daubwrightCapture, K = capture?.scale ?? 1, rough = capture?.rough ?? (typeof location < "u" && new URLSearchParams(location.search).has("rough")), frames = frameCount(seconds, fps), du = Math.min(W, H) / 1e3, joins = [...cuts].sort((a, b) => a - b).map((c) => Math.ceil(c * fps - 1e-6)).filter((f) => f > 0 && f < frames), base = [K, 0, 0, K, 0, 0], needs = /* @__PURE__ */ new Map(), lens = (now) => {
+    let { x = W / 2, y = H / 2, zoom: zoom2 = 1 } = camera2?.(now) ?? {};
+    (![x, y, zoom2].every(Number.isFinite) || !(zoom2 > 0)) && bad("film: the camera at " + now.toFixed(2) + " s has no place: x, y and a zoom above 0 are needed");
+    let hold = (v, size2, all) => {
+      let half = size2 / 2 / zoom2;
+      return all === void 0 ? v : half * 2 > all ? all / 2 : Math.min(all - half, Math.max(half, v));
+    }, X = hold(x, W, world?.w), Y = hold(y, H, world?.h);
+    return (p) => {
+      let z = 1 + (zoom2 - 1) * p;
+      return z > 0 || bad("film: parallax " + p + " turns the picture inside out at zoom " + zoom2), [z, 0, 0, z, W / 2 - (W / 2 + (X - W / 2) * p) * z, H / 2 - (H / 2 + (Y - H / 2) * p) * z];
+    };
+  }, itemsAt = (frame) => {
+    let now = frame / fps, step = Math.floor(now * poses + 1e-6) / poses, cut = cuts.reduce((last, c) => c <= now + 1e-9 && c > last ? c : last, 0);
+    return tell(story, { t: Math.max(step, cut), now, frame }, W, H, lens(now), (id, name, params) => {
+      needs.has(id) || (cast2[name] || bad('film: the story puts "' + name + '" at ' + now.toFixed(2) + " s, which is not in the cast. Cast: " + Object.keys(cast2).join(", ")), needs.set(id, { id, name, params, detail: 0 }));
+    });
+  }, soakId = (item) => "soak " + JSON.stringify([item.id, item.soak.to, item.soak.options]), read = !1, readAll = async () => {
+    if (read) return;
+    read = !0;
+    let most = /* @__PURE__ */ new Map(), seen = (id, m) => {
+      let s = Math.sqrt(Math.abs(m[0] * m[3] - m[1] * m[2]));
+      s > (most.get(id) ?? 0) && most.set(id, s);
+    }, walk2 = (items, m) => {
+      for (let i of items) if (i.kind === "group") walk2(i.items, i.bend ? compose(m, i.m) : m);
+      else if (i.kind === "put") {
+        let at2 = compose(m, i.m);
+        if (seen(i.id, at2), i.soak) {
+          seen(i.soak.to, at2);
+          let id = soakId(i);
+          needs.has(id) || needs.set(id, { id, name: "soak", params: {}, detail: 0, soak: { to: i.soak.to, from: i.id, o: i.soak.options } });
+        }
+      } else i.kind === "shadows" && i.paint && seen(i.paint, i.m);
+    }, last = Date.now();
+    for (let f = 0; f < frames; f++)
+      walk2(itemsAt(f), [1, 0, 0, 1, 0, 0]), Date.now() - last > 200 && (page.__daubwrightMarks = (page.__daubwrightMarks ?? 0) + 1, await breath(), last = Date.now());
+    let top = /* @__PURE__ */ new Map();
+    for (let n of needs.values()) n.soak || top.set(n.name, Math.max(top.get(n.name) ?? 0, most.get(n.id) ?? 1));
+    for (let n of needs.values()) if (!n.soak) {
+      let d = cast2[n.name], wanted = d.detail ?? Math.min(2, Math.max(0.5, Math.ceil(top.get(n.name) * 2 - 0.1) / 2));
+      n.detail = Math.min(wanted * K, 8192 / Math.max(d.w, d.h));
+    }
+    for (let n of needs.values()) n.soak && (n.detail = Math.max(needs.get(n.soak.to).detail, needs.get(n.soak.from).detail));
+    needs.set(GRAIN, { id: GRAIN, name: GRAIN, params: {}, detail: K });
+  }, paintGrain = (s) => {
+    let all = rect(-20, -20, W + 40, H + 40);
+    s.wash(all, { color: ["#8d8a86", "#7c7974", "#96918a"], patches: 0, mottle: 1, variation: 1, family: 0, seed: "sheet" }), s.hatch(all, { color: "#a39d92", width: 26 * du, spacing: 30 * du, tooth: 1, pressure: 0.3, seed: "tooth" });
+  }, drawingOf = (n) => n.id === GRAIN ? { w: W, h: H, paint: paintGrain } : cast2[n.soak ? needs.get(n.soak.to).name : n.name], stub = { width: W, height: H, scale: 1, seed: String(seed) }, sketching = hand?.(stub), prints = /* @__PURE__ */ new Map(), pictures = /* @__PURE__ */ new Map(), sketches = /* @__PURE__ */ new Map(), files = /* @__PURE__ */ new Map(), kept = /* @__PURE__ */ new Set(), sketch = (n) => {
+    let p = sketches.get(n.id);
+    if (p) return p;
+    let d = drawingOf(n), k = K, c = canvasFor(d.w * k, d.h * k), s = new Sketch(seed + "/layer" + n.name, d.w, d.h, du, c);
+    return c.scale(k, k), d.paint(s, sketching, n.params), prints.set(n.id, s.print.toString()), sketches.set(n.id, p = framed(n, c.canvas)), p;
+  }, framed = (n, source) => {
+    let d = drawingOf(n), anchor = d.anchor ?? [0, 0];
+    return { source, w: d.w, h: d.h, anchor, reach: d.reach ?? Math.max(1, d.w - 2 * anchor[0]) };
+  }, fileOf = (n) => {
+    let name = files.get(n.id);
+    if (name) return name;
+    let p = new Print();
+    if (p.add([version, String(seed), paper, W, H, n.detail, drawingOf(n).w, drawingOf(n).h]), n.soak)
+      p.add(fileOf(needs.get(n.soak.to))), p.add(fileOf(needs.get(n.soak.from))), p.add(JSON.stringify(n.soak.o));
+    else {
+      if (!prints.has(n.id)) {
+        let d = drawingOf(n), s = new Sketch(seed + "/layer" + n.name, d.w, d.h, du, null);
+        d.paint(s, sketching, n.params), prints.set(n.id, s.print.toString());
+      }
+      p.add(prints.get(n.id));
+    }
+    return files.set(n.id, name = n.name.replace(/[^\w-]+/g, "-") + "-" + p + ".png"), name;
+  }, stages = /* @__PURE__ */ new Map(), studio = (detail) => {
+    let s = stages.get(detail);
+    return s || stages.set(detail, s = createStage({ width: W, height: H, scale: detail / K, seed, paper }).then((stage) => ({ stage, h: hand?.(stage) }))), s;
+  }, paint = async (n) => {
+    let { stage, h } = await studio(n.detail), d = drawingOf(n);
+    if (n.soak) {
+      let { to, way } = await reachOf(n), sheets = wetSheets(stage, to, d.w, d.h, way, { seed: "soak", ...n.soak.o }), c = canvasFor(to.width, to.height * 4);
+      return ["late", "wet", "lip", "stain"].forEach((q, i) => c.putImageData(new ImageData(sheets[q].data, to.width, to.height), 0, to.height * i)), c.canvas;
+    }
+    let l = stage.layer({ w: d.w, h: d.h, seed: n.name });
+    try {
+      return d.paint(l, h, n.params), l.toCanvas();
+    } catch (error) {
+      throw new Error('the drawing "' + n.name + '": ' + (error instanceof Error ? error.message : error));
+    } finally {
+      l.dispose();
+    }
+  }, waiting = /* @__PURE__ */ new Map(), ensure = (id) => {
+    let have = pictures.get(id);
+    if (have)
+      return pictures.delete(id), pictures.set(id, have), Promise.resolve(have);
+    let job = waiting.get(id);
+    return job || (job = (async () => {
+      let n = needs.get(id), source;
+      if (kept.size && kept.has(fileOf(n))) {
+        let r = await fetch("./paint/" + fileOf(n));
+        if (!r.ok) throw new Error("the kept painting " + fileOf(n) + " could not be read");
+        source = await createImageBitmap(await r.blob());
+      } else source = await paint(n);
+      let p = framed(n, source);
+      return pictures.set(id, p), p;
+    })().finally(() => waiting.delete(id)), waiting.set(id, job), job);
+  }, at = (p, detail) => {
+    let w = Math.max(1, Math.round(p.w * detail)), h = Math.max(1, Math.round(p.h * detail));
+    if (p.source.width === w && p.source.height === h) return pixelsFrom(p);
+    let c = canvasFor(w, h);
+    return c.imageSmoothingQuality = "high", c.drawImage(p.source, 0, 0, w, h), c.getImageData(0, 0, w, h);
+  }, reaches = /* @__PURE__ */ new Map(), reachOf = (n) => {
+    let r = reaches.get(n.id);
+    return r || reaches.set(n.id, r = Promise.all([ensure(n.soak.from), ensure(n.soak.to)]).then(([a, b]) => {
+      let from = at(a, n.detail), to = at(b, n.detail);
+      return (a.w !== b.w || a.h !== b.h) && bad("film: a drawing can only soak into another of the same size"), { from, to, ...paths([from, to], n.detail, n.soak.o.from) };
+    })), r;
+  }, soaks = /* @__PURE__ */ new Map(), readySoak = async (id) => {
+    if (soaks.has(id)) return;
+    let n = needs.get(id), { from, to, ...reach2 } = await reachOf(n), p = await ensure(id), all = pixelsFrom(p), size2 = to.width * to.height * 4, cut = (i) => ({ width: to.width, height: to.height, data: all.data.subarray(size2 * i, size2 * (i + 1)) }), d = drawingOf(n);
+    soaks.set(id, { from, run: soaker(to, { late: cut(0), wet: cut(1), lip: cut(2), stain: cut(3) }, reach2, d.w, d.h, n.detail, n.soak.o) }), pictures.delete(id);
+  }, canvas = document.createElement("canvas");
+  canvas.width = Math.round(W * K), canvas.height = Math.round(H * K);
+  let ctx = canvas.getContext("2d", { alpha: !1, willReadFrequently: !!capture }), idsIn = (items) => items.flatMap((i) => i.kind === "group" ? idsIn(i.items) : i.kind === "put" ? [i.id, ...i.soak ? [i.soak.to, soakId(i)] : []] : i.kind === "shadows" && i.paint ? [i.paint] : []), desk = (pick, flat) => ({ picture: pick, soaked(item) {
+    let { to, at: share } = item.soak, s = flat ? null : soaks.get(soakId(item));
+    if (s) return s.run.at(s.from, share);
+    let p = pick(share < 0.5 ? item.id : to);
+    return at(p, p.source.width / p.w);
+  } }), real = layer(desk((id) => pictures.get(id), !1), W, H, base), quick = layer(desk((id) => sketch(needs.get(id)), !0), W, H, base), lay = (items, draw2, sheet) => {
+    ctx.setTransform(1, 0, 0, 1, 0, 0), ctx.globalAlpha = 1, ctx.globalCompositeOperation = "source-over", ctx.fillStyle = back2, ctx.fillRect(0, 0, canvas.width, canvas.height), draw2(ctx, items), sheet && (ctx.setTransform(1, 0, 0, 1, 0, 0), ctx.globalAlpha = Math.min(1, grain), ctx.globalCompositeOperation = "soft-light", ctx.drawImage(sheet.source, 0, 0, canvas.width, canvas.height), ctx.globalAlpha = 1, ctx.globalCompositeOperation = "source-over");
+  }, render = async (frame) => {
+    let items = itemsAt(Math.min(frames - 1, Math.max(0, Math.floor(frame))));
+    if (rough) {
+      lay(items, quick, null);
+      return;
+    }
+    await readAll();
+    let ids = new Set(idsIn(items));
+    grain > 0 && ids.add(GRAIN), await Promise.all([...ids].filter((id) => !needs.get(id).soak).map(ensure));
+    for (let id of ids) needs.get(id).soak && await readySoak(id);
+    lay(items, real, grain > 0 ? pictures.get(GRAIN) : null);
+    let held = 0;
+    for (let p of pictures.values()) held += p.source.width * p.source.height * (p.pixels ? 2 : 1);
+    for (let [id, p] of pictures) {
+      if (held <= MOST2) break;
+      ids.has(id) || (held -= p.source.width * p.source.height * (p.pixels ? 2 : 1), p.source instanceof ImageBitmap && p.source.close(), pictures.delete(id));
+    }
+  }, studioHook = {
+    /** What has to be painted for these frames, or for all of them. */
+    async needs(only2) {
+      await readAll();
+      let ids = only2 ? new Set(only2.flatMap((f) => idsIn(itemsAt(f)))) : new Set(needs.keys()), out2 = [];
+      grain > 0 ? ids.add(GRAIN) : ids.delete(GRAIN);
+      let last = Date.now(), listed = /* @__PURE__ */ new Set();
+      for (let id of ids) {
+        let n = needs.get(id), file = fileOf(n);
+        listed.has(file) || (listed.add(file), out2.push({ file, name: n.soak ? "soak into " + needs.get(n.soak.to).name : n.name, after: !!n.soak })), Date.now() - last > 200 && (await breath(), last = Date.now());
+      }
+      return out2;
+    },
+    /** One painting as PNG, in base64. */
+    async paint(file) {
+      await readAll();
+      let n = [...needs.values()].find((q) => fileOf(q) === file);
+      n || bad("film: no drawing goes by " + file);
+      let c = await paint(n), bytes = new Uint8Array(await (await c.convertToBlob({ type: "image/png" })).arrayBuffer()), s = "";
+      for (let i = 0; i < bytes.length; i += 32768) s += String.fromCharCode(...bytes.subarray(i, i + 32768));
+      return btoa(s);
+    },
+    /** The files that are in the folder `paint` beside the page. */
+    keep(list) {
+      kept = new Set(list);
+    }
+  };
+  document.getElementById("loading")?.remove(), Object.assign(canvas.style, { display: "block", margin: "0 auto", maxWidth: "100vw", maxHeight: "100vh" }), document.body.append(canvas);
+  let hook = { contract: 1, ready: !0, kind: "film", width: canvas.width, height: canvas.height, fps, frames, joins, canvas, hold: !!capture, render, film: studioHook }, shown = -1, playing = !1, origin = null, busy = !1, painted = rough, show = async (f) => {
+    busy = !0;
+    try {
+      painted ? await render(f) : lay(itemsAt(f), quick, null), shown = f;
+    } catch (error) {
+      throw playing = !1, window.__daubwright = { ...hook, error: String(error) }, error;
+    } finally {
+      busy = !1;
+    }
+  };
+  capture ? itemsAt(0) : await show(0), window.__daubwright = hook;
+  let next = (now) => {
+    if (requestAnimationFrame(next), !playing || hook.hold) {
+      origin = null;
+      return;
+    }
+    if (busy) return;
+    origin ??= now - Math.max(0, shown) / fps * 1e3;
+    let due = Math.floor((now - origin) / 1e3 * fps + 1e-6), f = repeat ? due % frames : Math.min(due, frames - 1);
+    f !== shown && show(f);
+  };
+  return capture || (requestAnimationFrame(next), playing = !0, rough || (async () => {
+    try {
+      let r = await fetch("./paint/index.json");
+      r.ok && (kept = new Set(await r.json()));
+    } catch {
+    }
+    await readAll();
+    for (let n of [...needs.values()]) !n.soak && (n.id !== GRAIN || grain > 0) && (await ensure(n.id), await breath());
+    painted = !0, (!playing || shown === frames - 1) && await show(Math.max(0, shown));
+  })().catch((error) => {
+    window.__daubwright = { ...hook, error: String(error) };
+  })), { frames, play() {
+    playing = !0, origin = null;
+  }, pause() {
+    playing = !1;
+  }, async seek(f) {
+    origin = null, await render(f), shown = f;
+  } };
+}
+
+// engine/src/film/keys.ts
+var smooth2 = (t) => t * t * (3 - 2 * t);
+function keys(t, list) {
+  if ((!list.length || !Number.isFinite(t)) && bad("keys: give a time and at least one key"), t <= list[0][0]) return list[0][1];
+  for (let i = 1; i < list.length; i++) {
+    let [at, value, how] = list[i], [from, before] = list[i - 1];
+    if (at < from && bad("keys: the key at " + at + " s comes after the one at " + from + " s"), t >= at) continue;
+    if (typeof how == "string" && how !== "hold" && !(how in ease) && bad('keys: no easing "' + how + '". Easings: hold, ' + Object.keys(ease).filter((n) => n !== "steps").join(", ")), how === "hold") return before;
+    let q = (how === void 0 ? smooth2 : typeof how == "string" ? ease[how] : how)((t - from) / (at - from));
+    return typeof before == "number" && typeof value == "number" ? lerp(before, value, q) : before.map((v, k) => lerp(v, value[k], q));
+  }
+  return list.at(-1)[1];
 }
 
 // engine/src/video/read.ts
@@ -4736,13 +5512,6 @@ async function openVideo(file, options = {}) {
     throw free(), e;
   }
 }
-
-// engine/src/index.ts
-async function createStage(options) {
-  let core = createStageCore(options);
-  return Object.assign(core, attachMotion(core, options));
-}
-var version = "0.2.3";
 export {
   DaubwrightError,
   MAX_STEPS,
@@ -4779,6 +5548,7 @@ export {
   ellipse,
   face,
   figure,
+  film,
   fixedClock,
   follow,
   follower,
@@ -4788,6 +5558,7 @@ export {
   groundPerCycle,
   head,
   inside,
+  keys,
   lerp,
   lettering,
   letters,
@@ -4842,6 +5613,7 @@ export {
   skins,
   slide,
   smoothstep,
+  soak,
   solve,
   speech,
   stepPose,
