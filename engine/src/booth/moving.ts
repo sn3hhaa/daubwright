@@ -40,7 +40,7 @@ export async function movePhoto(createStage: (o: StageOptions) => Promise<Stage>
   if (medium !== "oil" || !o.realistic) {
     const art = paintPhoto(stage, px, seen, medium, { paper: o.paper, detail, seed, close: !!o.realistic });
     if (film) { const x = art.canvas.getContext("2d")!, d = x.getImageData(0, 0, W, H); for (let i = 0; i < d.data.length; i += 4) { const [r, g, b] = faded(d.data[i]!, d.data[i + 1]!, d.data[i + 2]!); d.data[i] = r; d.data[i + 1] = g; d.data[i + 2] = b; } x.putImageData(d, 0, 0); }
-    figure.drawImage(art.canvas, 0, 0); figure.globalCompositeOperation = "destination-in"; figure.drawImage(person.canvas, 0, 0); figure.globalCompositeOperation = "source-over"; ground.drawImage(emptied(art.canvas, person.canvas), 0, 0);
+    figure.drawImage(art.canvas, 0, 0); figure.globalCompositeOperation = "destination-in"; figure.drawImage(person.canvas, 0, 0); figure.globalCompositeOperation = "source-over"; ground.drawImage(emptied(art.canvas, person.canvas), 0, 0); ground.globalCompositeOperation = "destination-over"; ground.drawImage(art.canvas, 0, 0); ground.globalCompositeOperation = "source-over";
   } else {
   const place = createRepainter(stage, { ...look, detail: detail * 0.8, line: false }), back = plane.sprite(place.paint(canvas2pixels(emptied(photo.canvas, person.canvas)), { figure: { width: 1, height: 1, alpha: new Uint8Array([255]) }, ground: false, fresh: true })); stage.render();
   ground.drawImage(stage.canvas, 0, 0, W, H); back.remove(); place.dispose();
