@@ -2,7 +2,7 @@
 
 Made with Daubwright, by asking an agent in plain words.
 
-<p align="center"><a href="#pictures"><b>Pictures</b></a> &nbsp;·&nbsp; <a href="#posters"><b>Posters</b></a> &nbsp;·&nbsp; <a href="#comics"><b>Comics</b></a> &nbsp;·&nbsp; <a href="#films"><b>Films</b></a> &nbsp;·&nbsp; <a href="#clips"><b>Clips</b></a> &nbsp;·&nbsp; <a href="#paint-one-yourself"><b>Paint one yourself</b></a></p>
+<p align="center"><a href="#pictures"><b>Pictures</b></a> &nbsp;·&nbsp; <a href="#posters"><b>Posters</b></a> &nbsp;·&nbsp; <a href="#comics"><b>Comics</b></a> &nbsp;·&nbsp; <a href="#films"><b>Films</b></a> &nbsp;·&nbsp; <a href="#clips"><b>Clips</b></a> &nbsp;·&nbsp; <a href="#photo-strips"><b>Photo strips</b></a> &nbsp;·&nbsp; <a href="#paint-one-yourself"><b>Paint one yourself</b></a></p>
 
 ## Pictures
 
@@ -68,6 +68,14 @@ Made with Daubwright, by asking an agent in plain words.
 <tr>
 <td align="center" valign="top" width="50%"><img src="clips/the-waterfalls-plait/the-waterfalls-plait.gif" alt="A small girl in a blue dress stands on a plank and plaits a waterfall between red cliffs. The plait moves down through a yellow ribbon into a rippling pool." width="430"><br><b>The Waterfall's Plait</b><details><summary>Prompt &nbsp;·&nbsp; <a href="clips/the-waterfalls-plait/main.js">Program</a> &nbsp;·&nbsp; <a href="https://github.com/sn3hhaa/daubwright/raw/main/gallery/clips/the-waterfalls-plait/the-waterfalls-plait.mp4">Download the video</a></summary><br>Make a square painting of a waterfall in a warm pink canyon. A small girl stands on a plank and plaits the falling water like hair, with a ribbon at the end.<br><br>Then, to make it move:<br>a small girl on a plank plaits a waterfall. The water runs down through the plait as she works, the ribbon and the tail sway, mist rises and the pool ripples. A square loop.</details></td>
 <td align="center" valign="top" width="50%"><img src="clips/the-last-bath-of-the-day/the-last-bath-of-the-day.gif" alt="A small painted bathhouse on a snowy hill at night, cut open to show its rooms, where capybaras bathe, drink tea and sleep in a giant slipper. Steam gathers above the roof into a giant white capybara, which settles into the rooftop tub with the smallest capybara on its head." width="430"><br><b>The Last Bath of the Day</b><details><summary>Prompt &nbsp;·&nbsp; <a href="clips/the-last-bath-of-the-day/main.js">Program</a> &nbsp;·&nbsp; <a href="https://github.com/sn3hhaa/daubwright/raw/main/gallery/clips/the-last-bath-of-the-day/the-last-bath-of-the-day.mp4">Download the video</a></summary><br>Make a small isometric bathhouse for capybaras, cut open so I can see inside. It is asleep. When I click a room it wakes up.</details></td>
+</tr>
+</table>
+
+## Photo strips
+
+<table align="center">
+<tr>
+<td align="center" valign="top"><a href="strips/best-friends/best-friends.webp"><img src="strips/best-friends/best-friends.webp" alt="A painted photo booth strip on pink gingham with kawaii stickers: two friends, one with dark curls and gold hoops, one freckled with ginger curls, squeeze up to the camera, slurp noodles, pull faces in a towel turban and a shaving-foam beard, and laugh in heavy rain under one tiny umbrella." width="290"></a><br><b>Best Friends</b><details><summary>Prompt &nbsp;·&nbsp; <a href="strips/best-friends/main.js">Program</a></summary><br>Paint a photo booth strip of two best friends being silly, four pictures, with kawaii stickers.</details></td>
 </tr>
 </table>
 
