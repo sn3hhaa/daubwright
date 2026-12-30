@@ -188,7 +188,7 @@ export function hand(stage) {
     const clean = String(words).replace(/[\u2019\u2018]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[\u2013\u2014]/g, "-").replace(/\u2026/g, "...").toUpperCase().normalize("NFC"), missing = [...new Set(clean.replace(/\s/g, ""))].filter((ch) => { const { g, marks } = glyph(ch); return !g || marks.some((m) => !MARKS[m]); });
     if (missing.length) throw new Error("h.letters: no brush form for " + missing.join(" ") + ". It has " + brushLetters + " and the usual accents. Set other scripts as text in a font.");
     const gap = 0.42, step = weight + spacing, wide = (word) => [...word].reduce((n, ch) => n + glyph(ch).g[0] + step, -step), long = (line) => line.reduce((n, word) => n + wide(word) + gap + weight, -gap);
-    const given = clean.split("\n").map((l) => l.split(/\s+/).filter(Boolean)).filter((l) => l.length), cap = Math.min(size ?? width / Math.max(...given.map(long)), width / Math.max(...given.flat().map(wide))), rows = [];
+    const given = clean.split("\n").map((l) => l.split(/\s+/).filter(Boolean)).filter((l) => l.length), cap = Math.min(size ?? width / Math.max(...given.map(long)), width / Math.max(...given.flat().map((word) => long([word])))), rows = [];
     for (const words of given) { let row = []; for (const word of words) { if (row.length && long([...row, word]) * cap > width * 1.001) { rows.push(row); row = []; } row.push(word); } rows.push(row); }
     const tall = Math.max(...rows.map(long)) * cap, r = makeRng((s.seed ?? stage.seed) + "/letters/" + seed), first = x + (align === "center" ? (width - tall) / 2 : align === "right" ? width - tall : 0), box = { x: first, y, w: tall, h: cap * (1 + (rows.length - 1) * leading), size: cap, lines: rows.length };
     if (!paint) return box;
