@@ -21,6 +21,7 @@ Choose your agent when asked, then start it in this folder. The [README](../../R
 - Start a new chat after adding the Skill. An old one may not see it.
 - If your agent doesn't mention Daubwright, start your request with "Use Daubwright to".
 - With a photo, say what must stay the same, such as the face, the pose or the clothes.
+- Use a photo in which the faces are large. Small ones are painted closer to the photo by themselves, and the agent should tell you when one is too small to paint well. A closer crop helps most.
 - For a video, ask for a still first. When you like it, ask for it to move.
 
 The README lists the [limits](../../README.md#limits). One to know before you start: lettering is best in capitals. For words that must keep their small letters, ask for a font.
@@ -57,5 +58,6 @@ Ask for the folder as well as the picture. With `main.js` you or another agent c
 |---|---|
 | a prompt for an image generator | "Paint it with the skill's scripts." |
 | the subject is hard to recognise | "Show me only the silhouette first." |
+| a painted face is weak | "Paint the faces better. Do not use the real photo." or send a closer crop |
 | too neat, like vector art | "Rougher: more brush patches and crayon, fewer closed outlines." |
 | it says it cannot see images | open the look sheets yourself and describe what is wrong |

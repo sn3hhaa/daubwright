@@ -55,7 +55,7 @@ piece and the program behind it, so you can change one leaf and keep everything 
 </table>
 <!-- /showcase:pieces -->
 
-<p align="center"><a href="gallery/README.md"><b>See the gallery</b></a></p>
+<p align="center"><a href="gallery/README.md"><b>See the gallery</b></a> · <a href="docs/daubwright-guide.pdf"><b>Read the full guide (PDF)</b></a></p>
 
 <a id="install"></a>
 
@@ -110,6 +110,7 @@ A Skill is a folder of instructions and tools that your AI agent reads. You add 
 
 - [Tutorials](docs/tutorials/README.md): five small projects to follow step by step.
 - [Paint with code](docs/paint-with-code.md): a quick start for people who want to write the paint code themselves, without an agent.
+- [The full guide (PDF)](docs/daubwright-guide.pdf): what the Skill does, prompts to copy, and how to build a Skill of your own.
 - [All documents](docs/README.md), in reading order.
 
 ## How it works
@@ -143,7 +144,7 @@ flowchart LR
 | Paper and grain | [`tiles.ts`](engine/src/tiles.ts) builds the paper tooth, edge grit and brush bristles from fixed seeds, so the same program paints the same picture again on your computer. |
 | Movement | [`motion`](engine/src/motion) has the rigs, walks, cameras and cuts, and [`film`](engine/src/film) makes a whole film from a cast of drawings and a story. It moves finished paintings, so the paint doesn't flicker. |
 | 3D | [`space`](engine/src/space) builds places you can walk into, made of paint. |
-| Your own video and photos | [`repaint`](engine/src/repaint) paints your video again from its shapes, frame by frame. [`photo-clip.mjs`](skills/daubwright/scripts/photo-clip.mjs) paints one photo in the house look, chalk, pencil, watercolour or oil: as a picture, a clip that gently moves, or a film in which the real photo turns into its painting. The [flipbook](skills/daubwright/assets/flipbook) and [photobooth](skills/daubwright/assets/photobooth) pages open with a double click, and your files stay on your computer. |
+| Your own video and photos | [`repaint`](engine/src/repaint) paints your video again from its shapes, frame by frame. [`photo-clip.mjs`](skills/daubwright/scripts/photo-clip.mjs) paints one photo in the house look, chalk, pencil, watercolour or oil: as a picture, a clip that gently moves, or a film in which the real photo turns into its painting. [`photobooth.mjs`](skills/daubwright/scripts/photobooth.mjs) makes a painted photo strip. Both paint small faces closer to the photo by themselves, and say when a face is too small to paint well. The [flipbook](skills/daubwright/assets/flipbook) and [photobooth](skills/daubwright/assets/photobooth) pages open with a double click, and your files stay on your computer. |
 | Checking and saving | [`look.mjs`](skills/daubwright/scripts/look.mjs) helps the agent judge a picture. [`capture.mjs`](skills/daubwright/scripts/capture.mjs) saves the files. |
 
 More detail is in [How the engine works](docs/how-the-engine-works.md).
@@ -164,8 +165,8 @@ The installed Skill has no packages to download and paints without a network. On
 
 ## Limits
 
-- **A painted photo is simpler than the photo.** People can be recognised by hair, glasses, beard, pose and colours, not by every feature, and an eye behind glasses or a small, dark or half-hidden face can come out wrong. Ask for a realistic painting, or to keep the real photo, if that matters more.
-- **Small faces and hands are simple.**
+- **A painted photo is simpler than the photo.** People can be recognised by hair, glasses, beard, pose and colours, not by every feature, and an eye behind glasses or a dark or half-hidden face can come out wrong. Ask for a realistic painting, or to keep the real photo, if that matters more.
+- **Small faces and hands are simple.** In a photo or a photo strip, a small face is painted closer to the photo by itself, and you are told when one is too small to paint well. A closer crop helps most. Small hands, and the clothes of people who are small in the photo, stay loose.
 - **Lettering is best in capitals.** The painted alphabets have no small letters; for words that need them, ask for a font.
 - **It can come out too neat.** Asking for "rougher, fewer outlines" helps.
 - **It takes time.** A picture takes several rounds of painting and fixing. A film takes much longer. Both use your agent's plan or credits. Exporting a 5-second 1280x720 video at 24 fps took about a minute on one Windows PC, not counting the agent's painting and fixing rounds.

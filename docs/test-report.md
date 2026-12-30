@@ -19,6 +19,14 @@ Machine: Ubuntu 24.04, x86-64, 2 processors, no graphics card. Chrome, FFmpeg 6.
 
 - **Changed limit:** the browser test that drops a film on the flipbook page now waits up to six minutes for the painting. It takes about a minute and a half here on its own, before and after 0.2.1, but passed the old two-minute limit when the machine was busy.
 
+## 0.2.5, small faces in photos
+
+2026-12-30. A small check of the new parts only, on a 4-core cloud computer without a graphics card. The counts above are from 0.2.1 and were not repeated in full.
+
+- `photo-clip.mjs --still` on a photo with two small faces, each about 7% of its height: both faces were named in the warning, painted from an enlarged part, and could be recognised. Their clothes stayed loose, without the pattern. With `--closer off` the picture was the same, byte for byte, as before the change.
+- A photo with two large faces came out the same, byte for byte, as before the change, with no warning.
+- `photobooth.mjs` made one strip of both photos, and one of the first photo with `--realistic`.
+
 ## Install
 
 | way | result |
