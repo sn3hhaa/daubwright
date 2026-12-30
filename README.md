@@ -163,13 +163,13 @@ The installed Skill has no packages to download and paints without a network. On
 - **Small faces and hands are simple.**
 - **Lettering is best in capitals.** The painted alphabets have no small letters.
 - **It can come out too neat.** Asking for "rougher, fewer outlines" helps.
-- **It takes time.** A picture takes several rounds of painting and fixing. A film takes much longer. Both use your agent's plan or credits.
+- **It takes time.** A picture takes several rounds of painting and fixing. A film takes much longer. Both use your agent's plan or credits. Exporting a 5-second 1280x720 video at 24 fps took about a minute on one Windows PC, not counting the agent's painting and fixing rounds.
 - **You won't get the same picture twice.** An agent paints the same request differently each time. Keep the program it gives you if you want to make that picture again.
 - **There is no sound.** Add it in a video editor.
 - **Everything looks painted or drawn.** You can ask for any style and it will be made with the same engine, but a photoreal picture will look like a careful painting, not a photograph.
 - **A photo that moves, moves gently.** Breath, hair, a small tilt of the head, a held camera. It cannot turn a head to the side or make someone walk.
 - **Finger frames are tested on computer-made hands only**, not yet on a real person's. They need good light and a one-time 17 MB hand-tracking download ([how](skills/daubwright/references/finger-frame.md)).
-- **It is tested mainly on Linux.** On Windows there has been one small test, on one laptop: installing, starting a piece and saving a picture worked. It has not been tested on a Mac.
+- **It is tested mainly on Linux.** On Windows there have been two small tests. On one laptop, installing, starting a piece and saving a picture worked. On one Windows 11 PC, the commands in tutorials 1 to 4 worked in Git Bash, except `serve.mjs`, which was not run. In PowerShell, only setting `$S` and running `look.mjs --help` was tried. It has not been tested on a Mac.
 
 The [test report](docs/test-report.md) has the details.
 

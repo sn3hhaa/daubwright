@@ -31,9 +31,11 @@ Machine: Ubuntu 24.04, x86-64, 2 processors, no graphics card. Chrome, FFmpeg 6.
 
 These were run on 2026-12-29 with version 0.2.0; the files that installing depends on have not changed since.
 
-## Windows, a first small test
+## Windows, two small tests
 
-2026-12-29, one Windows laptop with Node.js 26. Installing the Skill, starting a new piece and saving a picture all worked. Nothing else was tried there: no GIF, MP4, game, 3D piece or automated tests.
+2026-12-29, one Windows laptop with Node.js 26. Installing the Skill, starting a new piece and saving a picture all worked. Nothing else was tried in that test: no GIF, MP4, game, 3D piece or automated tests.
+
+2026-12-30, one Windows 11 PC with Node.js 26.13. The commands in tutorials 1 to 4 were run in Git Bash and worked, except `serve.mjs`, which was not run. In PowerShell, only setting `$S` and running `look.mjs --help` with it was tried.
 
 ## Documents
 
