@@ -1,6 +1,6 @@
 # With an agent
 
-You write a request. The agent plans, paints, looks and corrects. This page follows one real run: a fresh Claude agent, given only the installed Skill and the plain request below.
+You write a request. The agent plans, paints, looks and corrects. This page follows one real run: a fresh agent, given only the installed Skill and the plain request below.
 
 ## Install the Skill in a project
 

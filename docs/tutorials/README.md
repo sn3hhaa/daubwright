@@ -4,7 +4,7 @@ Five small projects to follow step by step.
 
 ## With an agent
 
-**Start here if you don't write code.** [Ask an agent for a picture](5-with-an-agent.md): add the Skill, ask in plain words, then say what to change. The page follows one real run with a Claude agent.
+**Start here if you don't write code.** [Ask an agent for a picture](5-with-an-agent.md): add the Skill, ask in plain words, then say what to change. The page follows one real run.
 
 ## For people who code
 
