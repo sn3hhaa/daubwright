@@ -159,7 +159,7 @@ The installed Skill has no packages to download and paints without a network. On
 
 ## Limits
 
-- **Small features in a photo soften in paint.** Faces stay recognisable in every look, but an eye behind glasses or a small, dark or half-hidden face loses detail. Ask to keep the real faces if that matters more than paint.
+- **A painted photo is simpler than the photo.** People can be recognised by hair, glasses, beard, pose and colours, not by every feature, and an eye behind glasses or a small, dark or half-hidden face can come out wrong. Ask for a realistic painting, or to keep the real photo, if that matters more.
 - **Small faces and hands are simple.**
 - **Lettering is best in capitals.** The painted alphabets have no small letters; for words that need them, ask for a font.
 - **It can come out too neat.** Asking for "rougher, fewer outlines" helps.

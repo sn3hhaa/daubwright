@@ -19,13 +19,13 @@ export const inkOf = (o: string): Hex => { const v = ({ chalk: "#fbf6ea", pencil
 export interface Art { study: Study; coats: Coat[]; paper: Hex; canvas: OffscreenCanvas; paint(seed: string, draw: (l: Layer) => void): OffscreenCanvas }
 
 /** The whole photo painted in one look, and its coats one by one. */
-export function paintPhoto(stage: Stage, photo: ImageData, seen: Found, look: Look, o: { paper?: string | undefined; detail: number; seed: string }): Art {
+export function paintPhoto(stage: Stage, photo: ImageData, seen: Found, look: Look, o: { paper?: string | undefined; detail: number; seed: string; close: boolean }): Art {
   const { width: W, height: H } = photo, cover = (c: OffscreenCanvas | null): Alpha | null => { if (!c) return null; const x = canvas(W, H); x.drawImage(c, 0, 0, W, H); const d = x.getImageData(0, 0, W, H).data, alpha = new Uint8Array(W * H); for (let i = 0; i < alpha.length; i++) alpha[i] = d[i * 4 + 3]!; return { width: W, height: H, alpha }; };
-  const mask = cover(seen.mask)!, skin = cover(seen.skin), hair = cover(seen.hair), s = study(photo, { mask, skin, hair, faces: seen.faces }, o.seed), paper = paperOf(o.paper, look);
+  const mask = cover(seen.mask)!, skin = cover(seen.skin), hair = cover(seen.hair), s = study(photo, { mask, skin, hair, worn: cover(seen.worn), faces: seen.faces }, o.seed), paper = paperOf(o.paper, look);
   const paint = (seed: string, draw: (l: Layer) => void) => { const l = stage.layer({ w: W, h: H, seed: o.seed + seed }); try { draw(l); return l.toCanvas(); } finally { l.dispose(); } };
   let coats: Coat[];
-  if (look === "oil") { const p = createRepainter(stage, { width: W, height: H, sight: 700, seed: o.seed, detail: o.detail, line: "own" }); coats = [{ name: "strokes", canvas: p.paint(photo, { figure: mask, fresh: true, ...(skin && { fine: skin, faces: seen.faces }), ...(hair && { hair }) }).toCanvas(), when: brushed(s, o.seed) }]; p.dispose(); }
-  else coats = drawn(s, W, H, paint, { look, paper, detail: o.detail, seed: o.seed, line: "own" });
+  if (look === "oil" && o.close) { const p = createRepainter(stage, { width: W, height: H, sight: 700, seed: o.seed, detail: o.detail, line: "own" }); coats = [{ name: "strokes", canvas: p.paint(photo, { figure: mask, fresh: true, ...(skin && { fine: skin, faces: seen.faces }), ...(hair && { hair }) }).toCanvas(), when: brushed(s, o.seed) }]; p.dispose(); }
+  else coats = drawn(s, W, H, paint, { look, paper, detail: o.detail, seed: o.seed, line: "own", close: o.close });
   const all = canvas(W, H); all.drawImage(paint("sheet", (l) => { l.wash({ closed: true, pts: [[-60, -60], [W + 60, -60], [W + 60, H + 60], [-60, H + 60]] }, { color: paper, patches: 0, mottle: 0.35, variation: 0.3, pooling: 0, rough: 0, opacity: 1, seed: "sheet" }); }), 0, 0); const sheet = canvas(W, H); sheet.fillStyle = paper; sheet.fillRect(0, 0, W, H); sheet.drawImage(all.canvas, 0, 0); all.drawImage(sheet.canvas, 0, 0);
   for (const c of coats) all.drawImage(c.canvas, 0, 0);
   return { study: s, coats: [{ name: "wash", canvas: sheet.canvas, when: coats[0]!.when }, ...coats], paper, canvas: all.canvas, paint };
@@ -57,11 +57,11 @@ const PLAN = { trace: [0.08, 0.36], paper: [0.28, 0.68], wash: [0.28, 0.68], str
 const early = ([a, b]: readonly [number, number]): readonly [number, number] => { const f = (v: number) => (0.07 + (v - 0.28) * 1.66); return [f(a), f(b)]; };
 
 export async function revealPhoto(createStage: (o: StageOptions) => Promise<Stage>, s: Sitting, o: MovingOptions): Promise<Moving> {
-  const { seconds = 9, fps = 12, size = 1280, camera = "still", keep = "none", detail = 0.85, seed = "moving", look = "oil", reveal = false, outline, dust = false, glow = false } = o;
+  const { seconds = 9, fps = 12, size = 1280, camera = "still", keep = "none", detail = 0.85, seed = "moving", look = "gouache", realistic: close = false, reveal = false, outline, dust = false, glow = false } = o;
   const k = Math.min(1.5, size / Math.max(s.width, s.height)), W = Math.round((s.width * k) / 2) * 2, H = Math.round((s.height * k) / 2) * 2, u = Math.min(W, H) / 1000, frames = reveal ? Math.max(2, Math.round(seconds * fps)) : 1, notes: string[] = [];
   if (o.film || o.blink || o.loop) bad("film, blink and loop are for a photo that moves, not for one that turns into its painting");
   const photo = canvas(W, H); photo.drawImage(s.frames[0]!, 0, 0, W, H); const px = photo.getImageData(0, 0, W, H), seen = find({ people: createPeopleFinder(), any: () => createFinder() }, s.frames[0]!, s.width, s.height, s.marks, null);
-  const stage = await createStage({ width: W, height: H, seed, paper: paperOf(o.paper, look) }), art = paintPhoto(stage, px, seen, look, { paper: o.paper, detail, seed }), st = art.study;
+  const stage = await createStage({ width: W, height: H, seed, paper: paperOf(o.paper, look) }), art = paintPhoto(stage, px, seen, look, { paper: o.paper, detail, seed, close }), st = art.study;
   const line = outline ? traced(st, art.paint, inkOf(outline), seed) : null, gold = o.accents ? accents(st, art.paint, o.accents, seed) : null;
   // What is kept as the photo has it lies over the paint, with soft edges.
   let kept: OffscreenCanvas | null = null;

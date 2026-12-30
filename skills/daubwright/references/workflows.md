@@ -20,7 +20,20 @@ With a plain request from someone who does not code, do everything yourself, sho
 
 ## From a photo
 
-To keep the photo as it is, painted, use `photobooth.mjs` ([photobooth.md](photobooth.md)), one photo or several; for one photo in chalk, pencil, watercolour, oil or the house look, as a picture, a moving clip or a film that paints over the real photo, `photo-clip.mjs` ([photo-clip.md](photo-clip.md)). For anything else, such as another pose, a cuter or simpler version or a new place, look at it and draw it anew with the engine; do not paste or filter it. If the person wants the real photo kept, leave it untouched and paint round it: a border, a ground, words.
+Whatever is made from a photo, a picture, film, moving clip, comic, poster, card or game, **the photo is painted in Daubwright's hand**. It stays real only when their words say so: keep it real, don't change it, or add to it, draw on it, put something around it.
+
+To keep the photo as it is, painted, use `photobooth.mjs` ([photobooth.md](photobooth.md)), one photo or several; for one photo in chalk, pencil, watercolour, oil or the house look, as a picture, a moving clip or a film that paints over the real photo, `photo-clip.mjs` ([photo-clip.md](photo-clip.md)). For anything else, such as another pose, a cuter or simpler version or a new place, look at it and draw it anew with the engine; do not paste or filter it.
+
+**Drawing on a photo that stays real:** put the photo on a back plane and paint the new things on a plane above it, off the eyes and mouths. A line draws itself with `to`. In a video the doodles keep moving to the end: each line is drawn again about eight times a second, so it wobbles.
+
+```js
+const picture = await createImageBitmap(await (await fetch("./photo.jpg")).blob()), photo = stage.layer({ w: W, h: H });
+const { width, height } = photo.toCanvas(), c = new OffscreenCanvas(width, height).getContext("2d"); c.drawImage(picture, 0, 0, width, height);   // give the stage the photo's proportions
+photo.paste(c.getImageData(0, 0, width, height)); stage.plane("photo", { depth: 0 }).sprite(photo);
+const doodles = stage.plane("doodles", { depth: 1 });
+doodles.live((s, { seconds: t }) => s.stroke(line, { color: "#fffaf0", width: 9, wobble: 4, to: Math.min(1, t / 0.6), seed: "sun" + (Math.floor(t * 8) % 4) }));
+stage.loop({ seconds: 5, fps: 24, once: true }).play();
+```
 
 1. `look.mjs photo.png --colors 8` for colour, and `--out` for the squint: note the three or four value shapes.
 2. Write down the proportions that make it this person or place: ratios and angles, in fractions of the frame.
