@@ -15,13 +15,13 @@ node "$S/scripts/look.mjs" out.png --out face.png --crop 400,180,160,120  # area
 node "$S/scripts/look.mjs" out.png --beside guide.png --out both.png
 ```
 
-The guide goes on the left, your picture on the right, at the same size, then three crops of each covering the same share of the frame. The guide is the person's style image if they gave one; for the house look, use a render of `examples/still-soup-ferry`, or `still-tailor-of-fog` if yours has a person or animal in it. Compare how the marks behave, never the subject, the colours or the layout. Keep a private guide and every comparison made from it out of anything you publish.
+The guide goes on the left, your picture on the right, at the same size, then three crops of each covering the same share of the frame. The guide is the person's style image if they gave one; for the house look, use a render of `examples/still-umbrella-weather`, or `still-goose-on-duty` if yours is a figure on a plain ground. Compare how the marks behave, never the subject, the colours or the layout. Keep a private guide and every comparison made from it out of anything you publish.
 
 **The question:** could this be a photograph of a painting somebody made with gouache, chalk and crayon? For the house look each line must hold at full size **and** in the crops:
 
 | look at | passes | fails |
 |---|---|---|
-| fills | blotchy, visible overlaps, some paint pooled at edges | an even gradient, or one flat colour |
+| fills | blotchy, visible brush strokes that follow the thing, some paint pooled at edges | an even gradient, or one flat colour |
 | chalk and crayon | a smeared film with flecks on it; pressure changes along a stroke; direction can be read | even speckle, solid lines, or hatching used as a pattern |
 | subject's line | swells, thins, lifts, doubles somewhere, misses the fill by under its own width | the same width all round; outlines on everything |
 | figures | plain silhouettes with a handful of inner marks; hands are mittens that grow out of the arm, or hidden | cartoon faces, glossy eyes, fine detail in every part; separate fingers, a break at the wrist |

@@ -7,7 +7,7 @@ import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { readPng, writePng } from "../skills/daubwright/scripts/lib/png.mjs";
 import { bird, bounds, camera, curve, drift, face, inside, lettering, limb, panels, place, poly, quadruped, scatter, toLab } from "../skills/daubwright/assets/engine/index.js";
-import { ownLine } from "../skills/daubwright/assets/engine/hand.js";
+import { brushLetters, hand, ownLine } from "../skills/daubwright/assets/engine/hand.js";
 import { validate } from "./validate-skill.mjs";
 
 const SOURCE = path.join(path.dirname(fileURLToPath(import.meta.url)), "../skills/daubwright");
@@ -96,13 +96,13 @@ test("loop exports GIF and MP4 with every frame", { skip: !hasFfmpeg && "ffmpeg 
 });
 
 test("the example game can be won and restarted, and bundles into one file", () => {
-  const dir = path.join(skill, "examples/world-sleeping-cat"), html = path.join(tmp, "one file.html");
+  const dir = path.join(skill, "examples/world-catching-apples"), html = path.join(tmp, "one file.html");
   ok(node("bundle.mjs", dir, "--out", html));
   assert.ok(!/from\s+["']\.\//.test(readFileSync(html, "utf8")));
-  const win = "right:77,stroke:76" + ",right:93,stroke:76".repeat(3) + ",right:82,stroke:76";
-  assert.match(ok(node("capture.mjs", html, "--play", win, "--out", path.join(tmp, "won.png"))), /"combed":5,"won":true/);
-  assert.match(ok(node("capture.mjs", dir, "--play", "at 900 330:30,stroke+right:5", "--out", path.join(tmp, "p.png"), "--twice")), /match byte for byte/);
-  assert.match(ok(node("capture.mjs", html, "--play", win + ",wait:70,again:2", "--out", path.join(tmp, "again.png"))), /"combed":0,"won":false/);
+  const win = "at 380 500:170,at 650 500:150,at 210 500:150,at 520 500:150,at 850 500:150,wait:20";
+  assert.match(ok(node("capture.mjs", html, "--play", win, "--out", path.join(tmp, "won.png"))), /"caught":5,"won":true/);
+  assert.match(ok(node("capture.mjs", dir, "--play", "at 900 330:30,right:5", "--out", path.join(tmp, "p.png"), "--twice")), /match byte for byte/);
+  assert.match(ok(node("capture.mjs", html, "--play", win + ",wait:30,again:2", "--out", path.join(tmp, "again.png"))), /"caught":0,"won":false/);
 });
 
 test("scumble, halo and chalk dabs paint, and stay inside their shape", () => {
@@ -143,7 +143,7 @@ test("look puts a picture beside a guide", () => {
 });
 
 test("every example paints", () => {
-  for (const name of ["still-soup-ferry", "loop-hung-sea"]) { const dir = path.join(tmp, "ex " + name); ok(node("new-study.mjs", dir, "--example", name)); ok(node("capture.mjs", dir, "--out", path.join(tmp, name + ".png"))); }
+  for (const name of ["still-umbrella-weather", "still-noon-in-the-river", "still-goose-on-duty", "loop-robin-in-snow"]) { const dir = path.join(tmp, "ex " + name); ok(node("new-study.mjs", dir, "--example", name)); ok(node("capture.mjs", dir, "--out", path.join(tmp, name + ".png"))); }
 });
 
 test("small dabs are painted, not lost", () => {
@@ -196,4 +196,12 @@ test("a Chromium kept by Playwright is found when none is on PATH", { skip: proc
 test("the ZIP holds the skill folder and nothing else, within its limits", () => {
   const out = path.join(tmp, "daubwright.zip"), r = spawnSync(process.execPath, [path.join(SOURCE, "../../tools/zip.mjs"), out], { encoding: "utf8" });
   assert.match(ok(r), /daubwright\.zip/); const raw = readFileSync(out); assert.equal(raw.readUInt32LE(0), 0x04034b50); assert.ok(raw.includes("daubwright/SKILL.md"));
+});
+
+test("poster letters fit their width, wrap, take accents and currency, and name what they cannot paint", () => {
+  const h = hand({ width: 1000, height: 1000, seed: "t" }), size = (words, o) => h.letters({ seed: "t" }, words, { x: 50, width: 900, paint: false, ...o });
+  for (const ch of "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,!?:;'\"-+=/&()#*$%@€£₹") assert.ok(brushLetters.includes(ch), ch);
+  const one = size("jazz night"); assert.ok(Math.abs(one.w - 900) < 1 && one.lines === 1); assert.equal(size("Crème brûlée, it’s 5% off – £3").lines, 1);
+  const two = size("one two three four", { size: 200 }); assert.ok(two.lines > 1 && two.w <= 901 && two.h > 400); assert.throws(() => size("नमस्ते"), /no brush form/);
+  assert.equal(lettering("IT'S 20% OFF, $5").lines, 1);
 });

@@ -12,6 +12,26 @@ Start with the calls in `hand.js`; they already hold these habits. Read on when 
 | steam, wind, a rope, a far edge | `h.loose` | `press`, `width` |
 | petals, sparks, crumbs, lit windows | `h.touches` | `count` under 20 for a page |
 
+## Thick paint
+
+What makes a picture read as painted at first glance is strokes you can count. `h.ground` and `h.subject` leave some by themselves; add the ones that matter with `h.brush` and `h.model`.
+
+- **Follow the form.** Along a back, down a neck, round a chest, level on water. For a body that turns, give `angle` as a function: `(x) => (x < 330 ? -1 : x < 860 ? 0.1 : 0.8)`. A bent animal is easiest drawn straight and laid along a line with `bend(spine, length)`.
+- **Three or four neighbours, one surprise.** The coat's own colours, a step darker, a step lighter, and a little of the light's colour on the side it comes from: warm sky on a dark back, water on a belly.
+- **Three sizes.** Wide wet strokes first (`dry: 0.1`), longer thinner ones over them (`dry: 0.3`, `taper: true`), a few dragged last (`dry: 0.55`). Strokes of one size look like tiles.
+- **Leave some of the ground.** Strokes laid side by side with the colour below showing between them are livelier than a filled shape. `examples/still-noon-in-the-river` does this everywhere.
+- **Keep the face, the eye and the silhouette clear.** Fewer, smaller strokes there; then `h.edge` round the outside, broken, in one light or one dark colour.
+- **Few strokes on small things.** Under about 90 px, `h.subject` or `h.thing` is enough.
+
+## Large words
+
+`h.letters` paints capitals with the same wide brush, for posters, covers and titles. Use exactly the words given.
+
+- Decide where the words go before the picture: a calm band of sky, water or wall, or a colour of their own. Measure with `paint: false`.
+- Strong contrast in light, not only in colour; `under` a dark glow if the place is lively. Two sizes at most.
+- One line fills the width when `size` is left out; short words on two lines read further than one long line.
+- Small print (a date, a place, a price) below about 40 px goes in `lettering`, or `h.letters` at one size with a calm ground.
+
 ## Washes
 
 - Give a wash two or three close colours. One flat colour is for small opaque things only.

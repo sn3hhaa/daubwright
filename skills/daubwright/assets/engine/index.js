@@ -3018,8 +3018,10 @@ var GLYPHS = {
   ",": [0.12, ".08 .93 .02 1.14"],
   "!": [0.12, ".06 0 .06 .68", ".05 .97 .07 1"],
   "?": [0.46, "~.02 .18 .22 0 .45 .18 .24 .46 .22 .68", ".21 .97 .23 1"],
-  "'": [0.1, ".06 0 .04 .22"],
-  '"': [0.26, ".05 0 .04 .22", ".2 0 .19 .22"],
+  "'": [0.14, ".1 -.04 .03 .32"],
+  '"': [0.32, ".1 -.04 .05 .32", ".28 -.04 .23 .32"],
+  $: [0.52, "~.5 .14 .26 0 .03 .2 .14 .42 .4 .54 .5 .78 .28 1 0 .86", ".3 -.16 .22 1.16"],
+  "%": [0.78, "~.18 0 .02 .12 .04 .36 .18 .44 .33 .3 .32 .1 .18 0", ".66 0 .12 1", "~.6 .56 .45 .7 .47 .92 .6 1 .75 .86 .74 .66 .6 .56"],
   "-": [0.34, "0 .55 .34 .53"],
   ":": [0.1, ".04 .4 .06 .43", ".04 .94 .06 .97"],
   "&": [0.6, "~.58 1 .1 .3 .24 0 .4 .2 .06 .66 .16 1 .42 .9 .58 .56"],
@@ -3059,7 +3061,7 @@ function lettering(text2, { x = 0, y = 0, size = 24, width = 1 / 0, align = "cen
     }
   }), { strokes, w, h: size + (lines.length - 1) * size * leading, lines: lines.length };
 }
-function say(sheet, text2, { x, y, to, within, kind = "speech", size = 20, width = size * 13, line = "#0d4b8c", fill: fill2 = "#fffaf0", seed = text2 }) {
+function say(sheet, text2, { x, y, to, within, kind = "speech", size = 20, width = size * 13, line = "#43302c", fill: fill2 = "#fffaf0", seed = text2 }) {
   let pad = size * 0.8, m = lettering(text2, { size, width: Math.min(width, within ? within.w - size * 4 : 1 / 0) });
   if (within) {
     let gap = size * 0.7;
@@ -4502,7 +4504,7 @@ async function createStage(options) {
   let core = createStageCore(options);
   return Object.assign(core, attachMotion(core, options));
 }
-var version = "0.2.1";
+var version = "0.2.2";
 export {
   DaubwrightError,
   MAX_STEPS,
