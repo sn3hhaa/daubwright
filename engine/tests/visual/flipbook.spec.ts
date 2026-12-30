@@ -38,7 +38,10 @@ test("a dropped film is painted, flipped by dragging and saved as MP4, GIF and P
   const save = async (name: string) => { const [d] = await Promise.all([page.waitForEvent("download", { timeout: 90_000 }), page.getByRole("button", { name, exact: true }).click()]), file = path.join(dir, d.suggestedFilename()); await d.saveAs(file); return file; };
   const mp4 = await save("Save MP4"), v = probe(mp4); expect(["h264", "vp9"]).toContain(v.codec_name); expect(v.width % 2 + v.height % 2).toBe(0); expect(Number(v.nb_read_frames)).toBeGreaterThan(60); expect(path.basename(mp4)).toBe("ball-flipbook.mp4");
   expect(JSON.parse(execFileSync("ffprobe", ["-v", "error", "-show_streams", "-of", "json", mp4], { encoding: "utf8" })).streams).toHaveLength(1);
-  const gif = probe(await save("Save GIF")); expect([gif.codec_name, Number(gif.nb_read_frames)]).toEqual(["gif", 31]);
+  const gifFile = await save("Save GIF"), gif = probe(gifFile); expect([gif.codec_name, Number(gif.nb_read_frames)]).toEqual(["gif", 29]);
+  // Both end on the last picture, not on the bare last page: the middle of the frame is green field or pale ball, never cream paper.
+  const still = (of: string) => { const rgb = execFileSync("ffmpeg", ["-loglevel", "error", "-i", of, "-vf", "scale=64:48", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], { maxBuffer: 1e9 }).subarray(-64 * 48 * 3), at = (38 * 64 + 30) * 3; return rgb[at]! - rgb[at + 2]!; };
+  expect(still(mp4)).toBeGreaterThan(50); expect(still(gifFile)).toBeGreaterThan(50);
   await page.locator("#paper").selectOption("letter"); const pdf = readFileSync(await save("Save PDF to print"), "latin1"); expect(pdf).toMatch(/^%PDF-1\.4/); expect(pdf).toMatch(/MediaBox \[0 0 612 792\]/); expect(pdf.match(/DCTDecode/g)).toHaveLength(16); expect(pdf).toMatch(/\/Count 3/);
   const one = readFileSync(await save("One sheet, 8 best"), "latin1"); expect(one.match(/DCTDecode/g)).toHaveLength(8); expect(one).toMatch(/\/Count 1 /);
   expect(asked).toEqual([]); expect(errors).toEqual([]);
