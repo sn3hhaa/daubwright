@@ -4,12 +4,12 @@ description: Makes pictures, animations and games with code that look hand-paint
 license: Apache-2.0
 compatibility: Needs Node.js 22 or newer and Chrome, Chromium or Edge to render. MP4 also needs FFmpeg installed by the user. No packages to install.
 metadata:
-  version: "0.2.1"
+  version: "0.2.2"
 ---
 
 # Daubwright
 
-Paint with code: opaque uneven gouache, chalk and crayon rubbed over it, one loose broken line in a darker shade of the thing's own colour. The result should pass for a photograph of a painting made by hand.
+Paint with code: thick gouache with the brush strokes left in it, chalk and crayon rubbed over, one loose broken line in a darker shade of the thing's own colour. Anyone should see at first glance that it was painted by hand. The result should pass for a photograph of a painting made by hand.
 
 **That look is the default for every request**, however short, and the person need not know any style words. Subject, place, colours, mood, size and format come from their request. Another style only if they ask for one. Any subject is welcome.
 
@@ -36,7 +36,7 @@ To turn a film into a hand-painted flipbook, read [references/flipbook.md](refer
    ```
    Look at both images, with whatever your tools offer for viewing a picture. If a stranger could not name the subject from its silhouette, redraw it now; no texture will save it.
 5. **Paint** in the order below, then stop early. Unfinished looks better than tidy.
-6. **Look rounds.** Ask of each render: could this be a photograph of a painting on paper? Put it beside a render of the worked example (`new-study.mjs guide --example still-soup-ferry`, or `still-tailor-of-fog` if yours has a person or animal in it, then capture it), and beside the person's own style image if they gave one: `look.mjs out.png --beside other.png --out both.png`. Write the three largest problems as "problem -> change", fix the largest first, render again. Expect at least three rounds. Zoom on faces, hands and joins with `--crop x,y,w,h`.
+6. **Look rounds.** Ask of each render: could this be a photograph of a painting on paper? Put it beside a render of the worked example (`new-study.mjs guide --example still-umbrella-weather`, or `still-goose-on-duty` if yours is a figure on a plain ground, then capture it), and beside the person's own style image if they gave one: `look.mjs out.png --beside other.png --out both.png`. Write the three largest problems as "problem -> change", fix the largest first, render again. Expect at least three rounds. Zoom on faces, hands and joins with `--crop x,y,w,h`.
 7. **Check and export** with [references/evaluation.md](references/evaluation.md) and [references/export.md](references/export.md). First read the request once more: is everything it names there, and nothing it did not ask for? Tell the person what it is, what you chose where they had not said, where the files are, and what still falls short.
 
 If you cannot view images, say so in the handover: the numbers do not replace looking.
@@ -48,21 +48,24 @@ If you cannot view images, say so in the handover: the numbers do not replace lo
 | order | what | call |
 |---|---|---|
 | 1 | paper, bare at a torn corner or two | `const paper = h.bare()`, passed as `without: paper` |
-| 2 | the place: two or three big areas that run off the page | `h.ground(s, shape, [three to five neighbouring colours], { angle })`: a calm blotchy wash. `busy: 0.6` for ground underfoot, foliage, rough water |
+| 2 | the place: two or three big areas that run off the page | `h.ground(s, shape, [three to five neighbouring colours], { angle })`: a blotchy wash with brush strokes in it. `busy: 0.6` for ground underfoot, foliage, rough water. Then `h.brush` for the strokes that make it this place: bars of cloud, swell, light on a road |
 | 3 | dust, mist, a dark patch under the hero; light, above all yellow light on blue | `h.rub(s, shape, color)`; `h.light(s, shape, color)` |
 | 4 | the few other things, no outline | `h.thing(s, shapes, colors)` |
-| 5 | the hero: a few simple shapes joined with `union`, one loose line, shade on one side | `h.subject(s, shapes, { color, shade, inner })` |
+| 5 | the hero: a few simple shapes joined with `union`. Large, it is painted thick: coat, strokes that follow the form, a dark side, chalk where light falls, a broken line | large: `h.model(s, shape, { coat, strokes, angle, shade, lit })`, then `h.edge(s, shape, color)`; small: `h.subject(s, shapes, { color, shade, inner })` |
 | 6 | its few inner marks: eyes as dabs, a cheek, a fold | `s.dabs`, `h.rub`, `inner` |
 | 7 | two or three free lines, each standing for something | `h.loose(s, line, color)` |
 | 8 | one or two clumps of thick touches | `h.touches(s, line, count, colors)` |
 | 9 | chalk dragged across finished shapes and their edges | `h.sweep(s, line, colors, { keep: face })` |
+| 10 | large words, only those asked for: posters, covers, titles | `h.letters(s, "WILD\nWEATHER", { x, y, width, colors })` |
 
 ## What the good pieces have in common
 
-- **A few large areas**, two to four, that run off the page. Walls, skies, mist and still water stay calm; only one or two places are worked over.
-- **One pale, simple figure** against them, nearly empty inside.
+- **A few large areas**, two to four, that run off the page, in strong clear colours that belong together.
+- **Thick strokes that follow the form**: along a back, round a chest, with the water, across a sky. Three or four neighbouring colours, some strokes dry, some of the paint below left showing.
+- **One large, simple figure**, its silhouette readable from across a room, light against dark or dark against light. Calm animals and one clear joke, when the request is funny.
 - **A broken outline**, heavy on the shaded side, gone where light falls.
 - **Bare paper** at a corner or along an edge.
+- **A lit edge**: one broken light or dark line, missing the paint a little.
 - **Chalk that follows a form**: down a fold, along a back, with the wind. Never an even patch.
 
 ## Rules that hold the look together
@@ -104,7 +107,7 @@ If the brief asks for another style, keep the workflow, choose which rules to dr
 | every painting call, shapes, people and animal scaffolds | [references/painting.md](references/painting.md) |
 | engine calls and what works today | [references/engine-api.md](references/engine-api.md) |
 
-Worked examples, to read or start from with `new-study.mjs my-piece --example <name>`: `still-soup-ferry` (the look in full: start here), `still-tailor-of-fog` (how loose a large person should be, on a calm wall), `still-whale-village` (plain marks, a scene with one movement), `loop-hung-sea` (held poses, seamless), `world-sleeping-cat` (a small game with an ending). Take their methods, never their places, colours or layouts.
+Worked examples, to read or start from with `new-study.mjs my-piece --example <name>`: `still-umbrella-weather` (the look in full, thick paint on a large animal: start here), `still-goose-on-duty` (one figure on a plain ground), `still-noon-in-the-river` (strokes laid side by side with the ground left between them), `loop-robin-in-snow` (held poses, seamless), `world-catching-apples` (a small game with an ending). Take their methods, never their places, colours or layouts.
 
 Not in this version: sound. Say so if asked; do not imitate it.
 

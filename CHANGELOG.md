@@ -6,9 +6,21 @@ Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic V
 
 ### Added
 
+- Thick, visible brushwork: `h.brush` lays separate loaded strokes, `h.model` paints a large form in layers along its shape, and `h.edge` draws one broken line round it. `h.ground` and `h.subject` now leave brush strokes by themselves; `strokes: 0` turns them off.
+- `h.letters`: large words painted with a wide brush for posters, covers and titles, with every letter, digits, punctuation, currency signs and accents. A guide to large words and thick paint.
+- `$` and `%` in the hand lettering.
 - Films, clips, a flipbook and a photo strip in the gallery, and the prompt behind every piece.
 - More pictures, clips and a film in the gallery, and a section for soft pictures. The first eight pictures now show the request as it was recorded.
 - Moving previews in the gallery are small WebP files, and the videos are in the [gallery-videos release](https://github.com/sn3hhaa/daubwright/releases/tag/gallery-videos), so the repository stays light.
+
+### Changed
+
+- New worked examples: `still-umbrella-weather`, `still-noon-in-the-river`, `still-goose-on-duty`, `loop-robin-in-snow` and `world-catching-apples`. They replace the five earlier ones.
+- Speech balloons are outlined in a warm dark brown unless you give a `line`; it was blue.
+
+### Fixed
+
+- Apostrophes and quotation marks in the hand lettering no longer shrink to dots.
 
 ## [0.2.1](https://github.com/sn3hhaa/daubwright/releases/tag/v0.2.1), 2026-12-30
 

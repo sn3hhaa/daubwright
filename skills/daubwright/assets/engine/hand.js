@@ -36,6 +36,43 @@ export function ownLine(colors) {
 /** How strongly a colour may cloud: pale paint takes little, or its darker clouds look like dirt. */
 const cloudy = (colors) => clamp(1.55 - list(colors).reduce((n, c) => n + lab(c), 0) / list(colors).length, 0.25, 1);
 
+/** A shape bent along a line: x runs 0 to length along it, y is the distance to its right-hand side. Returns a function for lists of points. */
+export function bend(spine, length) {
+  const p = resample(spine, 2).pts, n = p.length - 1;
+  return (pts) => pts.map(([x, y, corner]) => {
+    const t = (x / length) * n, i = Math.max(0, Math.min(n - 1, Math.floor(t))), a = p[Math.max(0, i - 6)], b = p[Math.min(n, i + 7)], l = Math.hypot(b[0] - a[0], b[1] - a[1]), dx = (b[0] - a[0]) / l, dy = (b[1] - a[1]) / l, f = t - i, step = Math.hypot(p[i + 1][0] - p[i][0], p[i + 1][1] - p[i][1]);
+    const q = [p[i][0] + dx * f * step - dy * y, p[i][1] + dy * f * step + dx * y];
+    return corner ? [...q, corner] : q;
+  });
+}
+
+/** A long sliver with pointed ends, for a wave, a glint or light on water. r: a makeRng. */
+export function sliver(x, y, w, h, r, lean = 0) {
+  const k = r.range(0.25, 0.7), a = r.range(0.5, 1), b = r.range(0.2, 0.8);
+  return blob([[x - w / 2, y + lean, 1], [x - w * 0.22, y - h * a * 0.6], [x + w * (k - 0.5), y - h * 0.5], [x + w / 2, y - lean, 1], [x + w * 0.2, y + h * b * 0.6], [x - w * 0.15, y + h * 0.4]]);
+}
+
+// Capitals as strokes of a wide brush, in a box 1 by 1; w: width as a share of the height. Each stroke is laid on its own, so overlaps and dry ends show.
+const BRUSH = {
+  A: [0.78, "52 -2 28 50 -2 103", "48 0 76 50 103 102", "18 68 50 65 84 68"], B: [0.68, "8 -2 10 50 6 102", "-2 5 60 0 92 20 72 44 10 50", "10 50 80 52 102 76 70 99 -2 97"],
+  C: [0.72, "97 17 60 -2 16 12 0 52 16 92 60 103 99 83"], D: [0.76, "6 0 9 50 5 102", "-4 6 55 3 98 28 96 72 50 100 -4 97"], E: [0.6, "6 -2 10 50 5 102", "-2 5 50 2 98 4", "4 50 45 47 82 49", "-2 97 50 99 102 95"],
+  F: [0.58, "8 -2 10 50 6 104", "-2 5 50 2 102 4", "4 50 45 47 84 49"], G: [0.78, "96 16 60 -2 14 14 0 52 16 92 60 103 98 84", "52 58 80 56 103 57", "97 55 98 78 96 100"], H: [0.74, "5 -2 9 50 5 103", "94 -3 90 50 96 102", "4 50 50 46 96 49"],
+  I: [0.2, "50 -2 54 50 48 103"], J: [0.52, "88 -2 90 40 84 80 48 103 2 84"], K: [0.72, "7 -2 10 50 6 103", "96 -2 56 34 12 58", "38 42 68 72 104 103"], L: [0.56, "8 -2 10 50 7 100", "-2 97 50 99 102 94"],
+  M: [0.94, "5 103 8 50 12 0", "11 0 30 38 50 76", "50 76 70 38 90 -1", "90 0 93 50 97 103"], N: [0.76, "6 102 10 50 7 0", "4 0 50 52 94 102", "96 100 92 50 98 -4"], O: [0.82, "56 0 10 14 0 54 14 92 52 102", "44 1 90 12 100 50 86 90 46 101"],
+  P: [0.64, "8 -2 10 50 6 104", "-4 6 60 0 100 18 90 46 50 58 6 56"], Q: [0.84, "56 0 10 14 0 54 14 92 52 102", "44 1 90 12 100 50 86 90 46 101", "58 68 80 90 104 112"], R: [0.7, "8 -2 10 50 6 104", "-4 6 60 0 98 18 88 44 50 54 6 54", "38 52 68 76 104 103"],
+  S: [0.62, "94 15 58 -2 14 9 8 32 50 49 92 66 88 92 44 103 2 85"], T: [0.72, "-4 6 50 2 104 5", "50 0 53 50 49 104"], U: [0.74, "5 -2 6 50 18 90 50 103 82 90 94 50 95 -3"], V: [0.76, "-2 -2 24 50 50 102", "49 102 76 50 102 -3"], W: [1.08, "0 0 12 50 27 102", "26 100 40 55 50 14", "50 14 61 55 74 102", "73 100 88 50 102 -2"],
+  X: [0.74, "0 -2 50 50 100 103", "98 -3 50 50 0 103"], Y: [0.74, "-2 -2 24 26 50 54", "102 -3 76 26 50 54", "50 50 52 76 49 103"], Z: [0.7, "0 5 50 3 97 5", "95 6 50 52 4 96", "2 96 50 98 102 94"],
+  0: [0.7, "56 0 10 14 0 54 14 92 52 102", "44 1 90 12 100 50 86 90 46 101"], 1: [0.36, "-2 24 34 12 64 -2", "62 -2 66 50 60 103"], 2: [0.62, "4 22 26 0 76 0 94 24 74 52 38 76 4 97", "2 97 50 98 102 95"], 3: [0.62, "4 10 48 -3 90 12 82 38 40 48", "40 48 92 54 98 80 58 103 2 88"], 4: [0.7, "68 -2 32 36 0 68", "0 69 50 67 102 68", "72 30 74 66 70 103"],
+  5: [0.62, "92 3 50 2 14 4", "14 4 12 24 9 46", "9 46 56 36 98 60 82 96 40 103 2 88"], 6: [0.66, "80 0 34 20 6 58 20 95 54 103", "12 62 48 42 92 56 92 88 54 103"], 7: [0.62, "0 5 50 3 98 4", "96 5 66 50 42 103"], 8: [0.66, "50 -1 14 8 18 36 50 48 86 34 82 8 50 -1", "50 48 6 60 6 92 50 103 96 92 94 60 50 48"], 9: [0.66, "88 42 52 58 8 44 8 12 46 -3", "46 -3 80 5 94 42 66 80 20 103"],
+  ".": [0.18, "44 97 56 98"], ",": [0.18, "60 94 54 106 34 118"], "!": [0.2, "50 -2 54 34 50 70", "46 98 55 98"], "?": [0.56, "2 20 24 -1 76 0 92 26 60 48 48 70", "46 98 52 98"], ":": [0.18, "46 36 55 36", "46 88 55 88"], ";": [0.18, "46 36 55 36", "60 88 54 100 34 112"], "'": [0.16, "56 -4 52 14 42 30"], '"': [0.36, "24 -4 22 14 18 30", "78 -4 76 14 70 30"],
+  "-": [0.42, "0 54 50 51 100 53"], "+": [0.56, "0 54 50 51 100 53", "50 26 52 54 49 80"], "=": [0.54, "0 40 50 37 100 39", "0 68 50 66 100 68"], "/": [0.5, "98 -8 50 50 0 110"], "&": [0.86, "100 102 60 66 24 28 34 2 60 4 62 26 22 50 0 78 26 103 66 90 92 56"], "(": [0.3, "90 -8 28 20 14 54 30 88 92 114"], ")": [0.3, "10 -8 72 20 86 54 70 88 8 114"], "#": [0.7, "38 -2 32 50 24 103", "80 -2 74 50 66 103", "4 34 50 32 100 33", "0 70 50 68 96 69"], "*": [0.42, "50 0 50 24 50 46", "8 12 50 24 92 36", "92 12 50 24 8 36"],
+  $: [0.62, "94 17 58 2 14 13 8 34 50 49 92 65 88 88 44 99 2 83", "52 -14 53 50 48 116"], "%": [0.9, "22 0 2 10 2 34 22 44 42 34 42 10 22 0", "86 -2 50 50 14 103", "80 58 60 68 60 92 80 102 99 92 99 68 80 58"], "@": [0.96, "70 34 40 28 30 54 46 72 72 60 74 32", "74 32 74 66 98 62 98 24 60 -2 10 14 0 60 28 100 80 98"], "\u20ac": [0.7, "99 14 62 -2 26 14 16 52 28 90 66 103 101 86", "-4 40 34 38 68 39", "-4 62 34 60 64 61"], "\u00a3": [0.64, "92 14 62 -2 34 14 32 50 28 84 4 98", "2 98 50 96 102 97", "4 50 40 48 74 49"], "\u00b7": [0.18, "46 52 55 52"], "\u20b9": [0.62, "0 4 50 2 102 4", "0 27 50 25 102 27", "20 4 66 6 74 28 40 48 4 48", "10 49 44 76 80 103"],
+};
+// Marks over or under a letter, in the letter's box: \u00c9 is E and an acute.
+const MARKS = { "\u0301": "44 -18 58 -26 74 -36", "\u0300": "26 -36 42 -26 56 -18", "\u0302": "20 -16 50 -34 80 -16", "\u030c": "20 -34 50 -16 80 -34", "\u0303": "14 -20 36 -30 62 -20 86 -30", "\u0304": "18 -26 50 -27 82 -26", "\u0308": ["24 -24 32 -24", "68 -24 76 -24"], "\u030a": "50 -38 34 -28 50 -16 66 -28 50 -38", "\u0327": "52 104 62 116 40 126" };
+/** The characters h.letters can paint. */
+export const brushLetters = Object.keys(BRUSH).join("");
+
 /** hand(stage) gives the calls below, sized for that stage. Each takes the surface to paint on first. */
 export function hand(stage) {
   const u = Math.min(stage.width, stage.height) / 1000, W = stage.width, H = stage.height;
@@ -88,8 +125,9 @@ export function hand(stage) {
 
   /** A large painted area, in layers: coat, patches, then chalk over the dry paint. colors: three to five neighbours.
    *  busy: below 0.5 a calm blotchy wash with dried edges, for walls, skies, mist and still water; from 0.5 up the brush
-   *  strokes and drags show, for ground underfoot, rough water, foliage. angle: the way the brush went. */
-  function ground(s, shape, colors, { seed = "ground", angle = 0, busy = 0.25, chalk = busy < 0.5 ? 0.3 : 0.5, within, without } = {}) {
+   *  strokes and drags show, for ground underfoot, rough water, foliage. angle: the way the brush went.
+   *  strokes: how many loaded brush strokes stay visible on top; 0 for none, 1 for a page worked with a wide brush. */
+  function ground(s, shape, colors, { seed = "ground", angle = 0, busy = 0.25, chalk = busy < 0.5 ? 0.3 : 0.5, strokes = 0.6, within, without } = {}) {
     const c = list(colors), b = bounds(shape), big = Math.max(b.w, b.h), low = Math.min(b.w, b.h), calm = busy < 0.5, r = rngOf(s, seed), clip = without ? { without } : {}, inner = within ? { within: { all: [list(shape), list(within)] } } : { within: list(shape) };
     const sorted = [...c].sort((p, q) => lab(p) - lab(q)), dark = tint(sorted[0], { l: -0.09, c: 1.12 }), pale = tint(sorted.at(-1), { l: 0.06 });
     const middle = mix(sorted[0], sorted.at(-1), 0.5);
@@ -103,6 +141,7 @@ export function hand(stage) {
       s.scumble(shape, { color: c, count: Math.round(7 + busy * 8), size: [low * 0.4, Math.min(big * 0.5, low * 1.3)], softness: 0.85, dry: 0.7, angle, spread: 0.3, opacity: 0.85, seed: seed + "melt", ...clip, ...inner });
       s.scumble(shape, { color: [mix(sorted[0], dark, 0.5), pale, ...c], count: Math.round(8 + busy * 20), size: [low * 0.12, low * 0.4], softness: 0.5, dry: 0.85, angle, spread: 0.45, opacity: 0.7, seed: seed + "patch", ...clip, ...inner });
     }
+    if (strokes) brush(s, shape, [...c, mix(sorted[0], dark, 0.4), mix(sorted.at(-1), pale, 0.7)], { seed: seed + "strokes", n: Math.round(strokes * (calm ? 26 : 54) * Math.min(2.4, Math.max(1, big / low))), len: [low * 0.18, Math.min(big * 0.5, low * 0.46)], wid: [low * 0.016, low * (calm ? 0.032 : 0.036)], angle, jitter: calm ? 0.12 : 0.18, dry: calm ? 0.5 : 0.35, opacity: calm ? 0.55 : 0.75, taper: true, groups: 2, ...clip, ...(within && { within }) });
     const spots = scatter({ pts: shape.pts, closed: true }, Math.round(chalk * (7 + busy * 16)), { gap: low * 0.2, seed: stage.seed + seed + "chalk" });
     spots.forEach(([x, y], i) => {
       const long = low * r.range(0.25, 0.62), wide = long * r.range(0.2, 0.5), a = angle + r.range(-0.5, 0.5), q = Math.cos(a), k = Math.sin(a), near = [...c].sort(() => r() - 0.5)[0];
@@ -110,6 +149,76 @@ export function hand(stage) {
       rub(s, blob([at(-0.6, -0.2), at(-0.1, -0.6), at(0.6, -0.3), at(0.5, 0.4), at(-0.2, 0.5)]), i % 3 === 0 ? mix(near, dark, 0.7) : mix(near, pale, 0.75), { seed: seed + "rub" + i, angle: a + r.range(-0.25, 0.25), press: r.range(0.4, 0.62), film: 0.14, ...inner, ...clip });
     });
     return s;
+  }
+
+  /** Separate loaded brush strokes that stay in a shape, with some of the paint below left between them: the thick, visible brushwork.
+   *  colors: neighbours of what is below, a few lighter or darker. n: how many. len, wid: [low, high]. angle: the way they run, or (x, y) => angle to follow a form.
+   *  dry: 0.1 wet, 0.6 dragged. taper: pointed ends, for water, hide and hair. bow: how much each bends. */
+  function brush(s, shape, colors, { seed = "brush", n = 40, len = [50 * u, 120 * u], wid = [15 * u, 34 * u], angle = 0, jitter = 0.25, dry = 0.1, bow = 0.12, within, without, clip = true, gap = 0, groups = 6, opacity = 1, taper = false } = {}) {
+    const r = makeRng(s.seed + "/brush/" + seed), shapes = list(shape), room = shapes.map((p) => { const b = bounds(p); return b.w * b.h; }), total = room.reduce((p, q) => p + q, 0), pts = shapes.flatMap((p, i) => scatter(p, Math.max(1, Math.round((n * room[i]) / total)), { gap, seed: s.seed + seed + (i || "") })), c = list(colors), sets = Array.from({ length: groups * c.length }, () => []);
+    pts.forEach(([x, y]) => {
+      const a = (typeof angle === "function" ? angle(x, y) : angle) + r.range(-jitter, jitter), l = r.range(...len) / 2, w = r.range(...wid), q = Math.cos(a), k = Math.sin(a), b = r.range(-bow, bow) * l * 2;
+      sets[Math.floor(r() * groups) * c.length + Math.floor(r() * c.length)].push(limb([[x - q * l, y - k * l], [x - k * b, y + q * b], [x + q * l, y + k * l]], taper ? [w * r.range(0.05, 0.4), w, w * r.range(0.05, 0.3)] : [w * r.range(0.8, 1), w, w * r.range(0.6, 1)], { cap: 0 }));
+    });
+    sets.forEach((g, i) => g.length && s.wash(g, { color: [c[i % c.length], tint(c[i % c.length], { l: 0.025 })], variation: 0.8, mottle: 0.35, patches: 0, family: 0.05, pooling: 0.12, rough: 0.5, wobble: 2, dry, opacity, seed: seed + i, ...(clip && { within: within ? { all: [shapes, list(within)] } : shapes }), ...(without && { without }) }));
+    return s;
+  }
+
+  /** A large form painted thick: a pooled coat, loaded strokes along the form, a dark side, then chalk where the light falls.
+   *  coat, strokes: colours. angle: the way the form runs, or (x, y) => angle. shade, lit: shapes on the dark and the light side; dark, light: their colours. */
+  function model(s, shape, { coat, strokes, light, dark, angle = 0, n = 30, len = [58 * u, 134 * u], wid = [13 * u, 30 * u], lit, shade, seed = "model", press = 0.6, dry = 0.25 } = {}) {
+    if (!coat) throw new Error("h.model: coat is required");
+    const level = typeof angle === "number", tones = [...list(coat)].sort((p, q) => lab(p) - lab(q));
+    s.wash(shape, { color: coat, patches: 0.6, pooling: 0.7, mottle: 1, variation: 1, family: 0.3, rough: 0.5, wobble: 2.6, angle: level ? angle : 0.2, seed: seed + "coat" });
+    brush(s, shape, strokes ?? [...tones, tint(tones[0], { l: -0.05 }), tint(tones.at(-1), { l: 0.07 })], { seed: seed + "strokes", n, len, wid, angle, jitter: 0.2, dry, opacity: 0.85 });
+    if (shade) { const c = dark ?? tint(tones[0], { l: -0.1 }); s.wash(shade, { color: c, soft: 16, opacity: 0.55, patches: 0, mottle: 1, within: shape, seed: seed + "shade" }); rub(s, shade, c, { seed: seed + "shade chalk", press: 0.5, film: 0.1, within: shape, angle: level ? angle + 0.3 : -0.7 }); }
+    if (lit) rub(s, lit, light ?? tint(tones.at(-1), { l: 0.14, c: 0.8 }), { seed: seed + "light chalk", press, film: 0.2, within: shape, angle: level ? angle : 0.1 });
+    return s;
+  }
+
+  /** One hand-drawn line round a thing painted with model or brush: broken, heavier and lighter, missing the paint a little. A light colour makes a lit edge. */
+  const edge = (s, shape, color, o = {}) => s.contour(shape, { color, width: 4.2 * u, vary: 1.5, tooth: 0.6, breaks: 0.3, slip: 4.2 * u, wobble: 3.3 * u, overshoot: 25 * u, ...o });
+
+  /** Large words painted with a wide brush, for a poster, a cover or a title: capitals, digits and punctuation, every stroke laid on its own.
+   *  x, y: top left of the box. width: of the box; words wrap there. size: height of a capital; leave it out and the longest line fills the width; a word too long for the width makes it smaller.
+   *  "\n" breaks a line. weight: brush width as a share of the size. colors: two or three neighbours. light, chalk: the dry drags and the crayon on top.
+   *  under: a dark or pale glow behind the letters, to lift them off a busy place. paint: false, to measure only. Returns { x, y, w, h, size, lines }. */
+  function letters(s, words, { x = 0, y = 0, width = W - 2 * x, size, align = "center", leading = 1.24, weight = 0.22, spacing = 0.09, loose: play = 1, colors = ["#f3b63a", "#f9cf62"], light, chalk, under, seed = "letters", paint = true, ...clip } = {}) {
+    const glyph = (ch) => { const [base, ...marks] = ch.normalize("NFD"); return { ch, base, marks, g: BRUSH[base] }; };
+    const clean = String(words).replace(/[\u2019\u2018]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[\u2013\u2014]/g, "-").replace(/\u2026/g, "...").toUpperCase().normalize("NFC"), missing = [...new Set(clean.replace(/\s/g, ""))].filter((ch) => { const { g, marks } = glyph(ch); return !g || marks.some((m) => !MARKS[m]); });
+    if (missing.length) throw new Error("h.letters: no brush form for " + missing.join(" ") + ". It has " + brushLetters + " and the usual accents. Set other scripts as text in a font.");
+    const gap = 0.42, step = weight + spacing, wide = (word) => [...word].reduce((n, ch) => n + glyph(ch).g[0] + step, -step), long = (line) => line.reduce((n, word) => n + wide(word) + gap + weight, -gap);
+    const given = clean.split("\n").map((l) => l.split(/\s+/).filter(Boolean)).filter((l) => l.length), cap = Math.min(size ?? width / Math.max(...given.map(long)), width / Math.max(...given.flat().map((word) => long([word])))), rows = [];
+    for (const words of given) { let row = []; for (const word of words) { if (row.length && long([...row, word]) * cap > width * 1.001) { rows.push(row); row = []; } row.push(word); } rows.push(row); }
+    const tall = Math.max(...rows.map(long)) * cap, r = makeRng((s.seed ?? stage.seed) + "/letters/" + seed), first = x + (align === "center" ? (width - tall) / 2 : align === "right" ? width - tall : 0), box = { x: first, y, w: tall, h: cap * (1 + (rows.length - 1) * leading), size: cap, lines: rows.length };
+    if (!paint) return box;
+    const tones = list(colors), high = light ?? tint([...tones].sort((p, q) => lab(q) - lab(p))[0], { l: 0.09 }), dust = chalk ?? mix(high, "#fffdf6", 0.6); let n = 0;
+    rows.forEach((row, line) => {
+      let px = x + (align === "center" ? (width - long(row) * cap) / 2 : align === "right" ? width - long(row) * cap : 0) + (weight / 2) * cap;
+      for (const word of row) {
+        for (const ch of word) {
+          const { base, marks, g } = glyph(ch), brushWide = cap * weight * (base === "*" ? 0.5 : "@%#\u20b9&".includes(base) ? 0.72 : 1), [share, ...lines] = g, lw = share * cap, turn = r.range(-0.035, 0.035) * play, top = y + line * leading * cap + r.range(-0.025, 0.025) * cap * play, k = Math.cos(turn), m = Math.sin(turn), id = seed + n + base;
+          const inset = weight * 0.42, put = (str) => { const v = str.split(" ").map(Number), pts = []; for (let i = 0; i < v.length; i += 2) { const p = (v[i] / 100 - 0.5) * lw, q = (inset + (v[i + 1] / 100) * (1 - 2 * inset) - 0.5) * cap; pts.push([px + lw / 2 + p * k - q * m, top + cap / 2 + p * m + q * k]); } return curve(pts); };
+          const run = [...lines, ...marks.flatMap((q) => list(MARKS[q]))].map((l) => resample(put(l), Math.max(3, cap * 0.05)).pts);
+          const along = (pts, off, from, to) => { const c = pts.length, a = Math.floor(c * from); return pts.slice(a, Math.max(a + 3, Math.ceil(c * to))).map(([X, Y], j, all) => { const q = all[Math.min(all.length - 1, j + 1)], o = all[Math.max(0, j - 1)], l = Math.hypot(q[0] - o[0], q[1] - o[1]) || 1; return [X - ((q[1] - o[1]) / l) * off, Y + ((q[0] - o[0]) / l) * off]; }); };
+          const touch = run.map((pts, i) => { const [p, q] = [pts[0], pts.at(-1)], run = pts.reduce((n, a, j) => n + (j ? Math.hypot(a[0] - pts[j - 1][0], a[1] - pts[j - 1][1]) : 0), 0); if (run < cap * weight * 0.6) return ellipse((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, brushWide * 0.56, brushWide * 0.5, 0.2); const press = r.range(0.92, 1.08), c = Math.max(1, pts.length - 1); return limb(pts, pts.map((_, j) => { const t = j / c; return brushWide * press * (0.9 + 0.14 * Math.sin(t * 4 + i * 2 + n) + (t < 0.14 ? 0.08 : 0) - (t > 0.85 ? (t - 0.85) * 1.1 : 0)); }), { cap: 0.14 }); });
+          const tone = tones.map((_, i) => tones[(i + n) % tones.length]);
+          if (under) s.wash(touch, { color: under, soft: cap * 0.09, opacity: 0.6, patches: 0, family: 0, seed: id + "under", ...clip });
+          const edges = { rough: 0.4, wobble: Math.min(3.4 * u, cap * 0.012) };
+          s.wash(touch, { color: tone[0], family: 0, variation: 0.3, mottle: 0.2, pooling: 0, patches: 0, ...edges, seed: id + "coat", ...clip });   // a first coat, so that nothing shows through
+          s.wash(touch, { color: tone, family: 0, variation: 1, mottle: 0.45, pooling: 0.4, patches: 0.35, ...edges, angle: 1.4, seed: id + "coat", ...clip });
+          run.forEach((pts, i) => {
+            if (pts.length < 5 || pts.length * cap * 0.05 < cap * weight) return;
+            const drag = along(pts, r.range(-0.12, 0.12) * brushWide, r.range(0, 0.1), r.range(0.72, 0.96));
+            s.wash(limb(drag, drag.map((_, j) => brushWide * (0.62 - (0.3 * j) / drag.length)), { cap: 0 }), { color: high, dry: 0.55, opacity: 0.85, pooling: 0, patches: 0, family: 0, rough: 1, wobble: Math.min(4 * u, cap * 0.02), seed: id + "drag" + i, within: touch });
+            if (cap > 50 * u) s.stroke({ closed: false, pts: along(pts, r.pick([-1, 1]) * brushWide * r.range(0.2, 0.36), r.range(0.05, 0.3), r.range(0.6, 0.95)) }, { color: dust, width: brushWide * r.range(0.14, 0.24), pressure: 0.6, tooth: 1, taper: 0.5, wobble: 2 * u, seed: id + "crayon" + i, ...clip });
+          });
+          px += lw + step * cap; n++;
+        }
+        px += (gap - spacing) * cap;
+      }
+    });
+    return box;
   }
 
   /** Paint for one thing: an opaque value brushed along the form, laid a little off its drawn place. */
@@ -120,6 +229,7 @@ export function hand(stage) {
     if (plain || low <= 40 * u) return;
     const pale = light || tint([...c].sort((p, q) => lab(q) - lab(p))[0], { l: 0.07, c: 0.7 });
     s.scumble(laid, { color: [pale, ...c], count: 7, size: [low * 0.18, low * 0.75], dry: 0.95, softness: 0.25, angle, spread: 0.4, opacity: 0.8, seed: seed + "brush", ...clip, within: laid });
+    if (low > 90 * u) brush(s, laid, [...c, pale, tint([...c].sort((p, q) => lab(p) - lab(q))[0], { l: -0.05 })], { seed: seed + "strokes", n: Math.round(clamp((b.w * b.h) / (low * low), 1, 3) * 14), len: [low * 0.22, low * 0.6], wid: [low * 0.035, low * 0.09], angle, jitter: 0.22, dry: 0.35, opacity: 0.7, taper: true, groups: 1, ...clip });
     if (light === false) return;
     const top = blob([[b.x + b.w * 0.18, b.y + b.h * 0.05], [b.x + b.w * 0.7, b.y], [b.x + b.w * 0.8, b.y + b.h * 0.24], [b.x + b.w * 0.3, b.y + b.h * 0.34]]);
     rub(s, top, pale, { seed: seed + "light", angle, press: 0.6, film: 0.25, ...clip, within: laid });
@@ -189,5 +299,5 @@ export function hand(stage) {
     return s.dabs(at, { color, size, tooth: 0.22, seed: seed + "dabs", ...clip });
   }
 
-  return { u, bare, ground, rub, light, thing, subject, arm, loose, touches, sweep };
+  return { u, bare, ground, brush, model, edge, letters, rub, light, thing, subject, arm, loose, touches, sweep };
 }

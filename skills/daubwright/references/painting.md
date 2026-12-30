@@ -14,7 +14,12 @@ Each takes the surface first: the stage, a plane, a layer, a view, or the surfac
 
 | call | paints | options, with defaults |
 |---|---|---|
-| `h.ground(s, shape, colors, o)` | one large shape (not a list). By default calm: a blotchy wash, pools with dried edges, a little chalk. `colors`: 3 to 5 neighbours | `angle 0` way of the brush; `busy 0.25`: below 0.5 calm, for walls, skies, mist, still water; 0.5 to 1 the strokes and drags show, for ground underfoot, foliage, rough water; `chalk` how much is rubbed on top, 0.3 calm, 0.5 busy; `within`, `without` |
+| `h.ground(s, shape, colors, o)` | one large shape (not a list). By default calm: a blotchy wash, pools with dried edges, a little chalk. `colors`: 3 to 5 neighbours | `angle 0` way of the brush; `busy 0.25`: below 0.5 calm, for walls, skies, mist, still water; 0.5 to 1 the strokes and drags show, for ground underfoot, foliage, rough water; `chalk` how much is rubbed on top, 0.3 calm, 0.5 busy; `strokes 0.6` how many loaded brush strokes stay visible, 0 for none, 1 for a page worked with a wide brush; `within`, `without` |
+| `h.brush(s, shape, colors, o)` | separate loaded brush strokes that stay in a shape, with the paint below left between them: the thick, visible brushwork | `n 40`; `len [50, 120]`, `wid [15, 34]`; `angle 0`, or `(x, y) => angle` to follow a form; `jitter 0.25`; `dry 0.1` wet to 0.6 dragged; `taper: true` pointed, for water, hide and hair; `bow 0.12`; `opacity`; `within`, `without`. `colors`: neighbours of what is below, one or two lighter or darker |
+| `h.model(s, shape, o)` | one large form painted thick: a pooled coat, strokes along the form, a dark side, chalk where light falls. No line: add `h.edge` | `coat` colours, required; `strokes` colours; `angle` as in `h.brush`; `n 30`, `len`, `wid`, `dry 0.25`; `shade` and `lit` shapes, `dark` and `light` their colours |
+| `h.edge(s, shape, color, o)` | one broken line round such a form, missing the paint a little. A light colour makes a lit edge | `width 4.2`, `breaks 0.3`, `slip`, `tooth 0.6`, `without` |
+| `h.letters(s, words, o)` | large words painted with a wide brush: capitals, digits, punctuation, currency signs, accents. Returns `{ x, y, w, h, size, lines }` | `x`, `y`, `width` the box; `size` capital height, left out: the longest line fills the width; given: a line too long for `width` wraps, so read `lines` and `h` before placing what comes below; `"\n"` breaks a line; `align "center"`; `colors` two or three neighbours; `under` a glow behind; `weight 0.22`; `leading 1.24`; `paint: false` only measures |
+| `bend(spine, length)`, `sliver(x, y, w, h, r)` from `hand.js` | a body drawn straight, then bent along a line; a long pointed shape for a wave or a glint | |
 | `h.rub(s, shape, color, o)` | chalk or crayon rubbed over: a smeared film with broken strokes on it | `angle -0.6`; `press 0.5` 0.3 dusty to 0.8 leaned on; `film 0.3`; `width` of the stick; `within`, `without`. On a narrow shape it breaks into flecks: put a `wash` under it |
 | `h.light(s, shape, color, o)` | light falling on a surface, a glow, a beam: an opaque warm coat, then chalk in `color`. Stays clean over blue, where a thin yellow turns green | `angle -0.6`, `press 0.6`, `soft` edge, `within`, `without` |
 | `h.thing(s, shapes, colors, o)` | everything that is not the hero: furniture, houses, cars, trees, passers-by. Solid paint and a little chalk, **no outline** | `angle -0.5`; `light` chalk colour, `false` for none; `within`, `without` |
@@ -99,7 +104,7 @@ h.subject(s, near, { color });
 
 ## Pages and words
 
-`panels`, `balloon`, `lettering`, `say`: see [stories.md](stories.md). `text`, `button`: see [interactive.md](interactive.md).
+Large words on a poster, a cover or a title are `h.letters`. Small words are `lettering`, thin pen capitals: `panels`, `balloon`, `lettering`, `say` are in [stories.md](stories.md). `text`, `button`: see [interactive.md](interactive.md).
 
 ## Stage
 

@@ -13,7 +13,7 @@ You get it by painting with `hand.js` in the order of the template. This page sa
 
 ## Real gouache
 
-- Opaque in one place, thin in the next. Drags of the brush are visible and follow the thing painted.
+- Thick and opaque in one place, thin in the next. Single strokes of a loaded brush can be counted, and they follow the thing painted.
 - Later patches overlap earlier ones; some edges dried hard and slightly darker, some melted while wet.
 - Water marks, blooms, colours that mixed on the paper. Never one flat fill, never an even gradient.
 - Paint stops where the hand stopped: a torn corner of paper, a sliver between two areas.
@@ -25,7 +25,7 @@ You get it by painting with `hand.js` in the order of the template. This page sa
 - Very few marks inside: a fold, an ear, a cheek. Eyes are dabs. No glossy eyes, eyelashes, highlights or buttons unless the story needs them.
 - Shade is scribbled in the line's own colour on one side only.
 - Two or three free chalk lines, each standing for something.
-- Large calm areas. If every part of the page is worked, nothing is loose.
+- Calm areas beside worked ones: a sky or road can keep its strokes long, few and close in colour. If every part of the page is worked as hard, nothing stands out.
 
 ## What it is not
 
@@ -35,6 +35,7 @@ You get it by painting with `hand.js` in the order of the template. This page sa
 | a pattern of hatching | `hatch` used to fill shapes | use `h.rub` once on the shaded side, and leave the rest |
 | digital speckle | chalk at one pressure, no film below | `h.rub`, not a bare `hatch` with high `tooth` |
 | a sticker on a backdrop | nothing touches the subject | `h.rub` a dark neighbour under it; let one shape cross its foot |
+| a clean, flat, vector look | shapes filled evenly, edges all alike | `h.model` or `h.brush` on every large form, `h.edge` instead of an even outline |
 | flat colour behind fine drawing | a plain `wash` for the background | `h.ground` with three to five neighbouring colours |
 | camouflage | too many hard patches | `busy: 0.1`, or colours closer together |
 | cartoon face | big glossy eyes, lashes, teeth | two dabs, one short line, one rubbed cheek |
