@@ -1,6 +1,6 @@
 ---
 name: daubwright
-description: Makes pictures, animations and games with code that look hand-painted in gouache, chalk and crayon. Use whenever someone asks for an illustration, poster, card, cover, comic, storybook, portrait, character, animal, landscape, looping GIF, short video or animation, flipbook, small browser game, 3D place to walk through, or pictures for a website, in plain words and without naming a style ("make a poster for our jazz night", "draw my dog", "a video of a boat at sea"). Also when they bring a photo, sketch, video or screenshot to be redrawn, turned into an animation or comic, or made into a flipbook, painted film or photo booth strip, or a clip of fingers framing a view. The result always looks painted by hand, at any size and in any colours, unless they ask for another drawn style. Not for photoreal pictures or photo retouching, pixel art, flat vector logos and icons, charts and diagrams, or building an ordinary website or app.
+description: Makes pictures, animations and games with code that look hand-painted in gouache, chalk and crayon. Use whenever someone asks for an illustration, poster, card, cover, comic, storybook, portrait, character, animal, landscape, looping GIF, short video or animation, flipbook, small browser game, 3D place to walk through, or pictures for a website, in plain words and without naming a style ("make a poster for our jazz night", "draw my dog", "a video of a boat at sea"). Also when they bring a photo, sketch, video or screenshot to be redrawn, turned into an animation or comic, or made into a flipbook, painted film or photo booth strip (with kawaii stickers, a border or words if they ask), or a clip of fingers framing a view. The result always looks painted by hand, at any size and in any colours, unless they ask for another drawn style. Not for photoreal pictures or photo retouching, pixel art, flat vector logos and icons, charts and diagrams, or building an ordinary website or app.
 license: Apache-2.0
 compatibility: Needs Node.js 22 or newer and Chrome, Chromium or Edge to render. MP4 also needs FFmpeg installed by the user. No packages to install.
 metadata:
@@ -19,7 +19,7 @@ Paint with code: opaque uneven gouache, chalk and crayon rubbed over it, one loo
 
 ## Someone brings a video or photos of themselves
 
-To turn a film into a hand-painted flipbook, read [references/flipbook.md](references/flipbook.md): `scripts/flipbook.mjs` makes it, or the person opens `assets/flipbook/flipbook.html` and drops the film there. It works offline and is painted by the engine. For a photobooth strip from photos, read [references/photobooth.md](references/photobooth.md).
+To turn a film into a hand-painted flipbook, read [references/flipbook.md](references/flipbook.md): `scripts/flipbook.mjs` makes it, or the person opens `assets/flipbook/flipbook.html` and drops the film there. It works offline and is painted by the engine. For a photo booth strip, with or without stickers, read [references/photobooth.md](references/photobooth.md): `scripts/photobooth.mjs` paints their own photos, whole and in order, and adds only what they asked for.
 
 ## Make something
 
@@ -96,7 +96,7 @@ If the brief asks for another style, keep the workflow, choose which rules to dr
 | interactive scenes and games | [references/interactive.md](references/interactive.md) |
 | a real 3D world to walk into, or a film with a travelling camera | [references/space.md](references/space.md) |
 | starting from a photo, sketch, painting or screenshot; series; revisions | [references/workflows.md](references/workflows.md) |
-| photos of a person or pet into a painted photobooth strip: page, script, a world from words | [references/photobooth.md](references/photobooth.md) |
+| photos into a painted photo booth strip: stickers, borders, words, or another place if asked | [references/photobooth.md](references/photobooth.md) |
 | turning someone's own video into a painted flipbook: page, script, printing | [references/flipbook.md](references/flipbook.md) |
 | a video of a finger frame, all painted, with another world inside | [references/finger-frame.md](references/finger-frame.md) |
 | judging the result | [references/evaluation.md](references/evaluation.md) |

@@ -44,7 +44,7 @@ async function take(file: File | undefined): Promise<void> {
   try {
     const next = await openClip(file); if (turn !== opening) return next.close();
     clip?.close(); clip = next; keep = []; $("forget").hidden = true; each = 0; title = file.name.replace(/\.[^.]+$/, "") || "flipbook";
-    range("start").value = "0"; range("length").max = String(next.seconds); range("length").value = String(filming() ? next.seconds : Math.min(30, next.seconds)); chosen = false; suggest(); $<HTMLInputElement>("title").value = title.replace(/[-_]+/g, " ").slice(0, 40);
+    range("start").value = "0"; range("length").max = String(next.seconds); range("length").value = String(filming() ? next.seconds : Math.min(30, next.seconds)); chosen = false; suggest(); $<HTMLInputElement>("title").value = "";
     $("about").textContent = `${file.name}: ${clock(next.seconds)}, ${next.width} × ${next.height}.` + (next.seconds > 30 ? " A flipbook uses up to 30 seconds and a painted video up to 60, so choose where it starts." : "");
     show("plan"); tell(); await look();
   } catch (e) { if (turn === opening) { say(words(e)); if (!clip) show("open"); } }
