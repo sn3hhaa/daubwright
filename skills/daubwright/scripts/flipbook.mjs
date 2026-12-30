@@ -24,7 +24,7 @@ const HELP = `flipbook: repaint a video as a hand-painted flipbook, or whole as 
   --seconds <s>     how long it is, up to 30 for a book, 60 for --film. Default: all of it, to that limit
   --pages <n>       14 to 118, without the cover and last page. Default fills whole sheets: up to 62
   --title <text>    on the cover. None unless given
-  --ending <text>   on the last page. None unless given
+  --ending <text>   on the last page. None unless given: the video then ends on the last picture
   --colours <c>     own (default), a palette such as lamplight-room, or a list: "#0d4b8c,#fcd4b5,..."
   --detail <0-1>    loose to fine brushwork. Default 0.6
   --keep <x,y,size,at,for>  a spot to keep clear, such as a hand or an animal's face, from a second of the film on: shares

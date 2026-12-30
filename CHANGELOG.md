@@ -38,6 +38,7 @@ Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic V
 
 - Video: the reader could take the old picture just after a seek, and an export could draw its first frame before the picture had arrived.
 - Photo strip: it now shows the person's own photos, whole and in order, with stickers, a border, words or another place only if they ask. Everyone is found and painted with their features, at any angle, and the tool says when a face is missed and how to mark it.
+- Video: a flipbook video or GIF ends by holding its last picture instead of turning to an empty page. The printed book keeps its bare last page.
 - Video: the flipbook writes no title or last words unless asked, outlines take each thing's own colour, and a figure no longer flickers between light and dark.
 
 ## 0.2.0, 2026-12-29
