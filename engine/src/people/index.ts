@@ -3,13 +3,14 @@
 import { openNets } from "./net.ts";
 import nets from "./nets.bin";
 import { clamp, lerp, smoothstep } from "../math.ts";
+import { fill } from "../repaint/see.ts";
 import type { Alpha } from "../repaint/see.ts";
 import type { Pixels } from "../../../skills/daubwright/assets/engine/engine-api.d.ts";
 
 type Pt = readonly [number, number];
 /** In shares of the photo's width and height, except size: the face's height as a share of the photo's height. turn: radians, clockwise, 0 upright. */
-export interface FoundFace { x: number; y: number; size: number; turn: number; /** How far down it shows, in shares of the height: a hand or a scarf may hide the rest. */ low: number; /** 478 places on the face, by MediaPipe's numbers. None if only skin was seen, as when most of the face is covered. */ points: Pt[] | null }
-export interface People { /** 255 where a person is, with what they wear and hold. */ alpha: Alpha; /** 255 on the skin of faces. */ skin: Alpha; faces: FoundFace[] }
+export interface FoundFace { x: number; y: number; size: number; turn: number; /** How far down it shows, in shares of the height: a hand or a scarf may hide the rest. */ low: number; /** 478 places on the face, by MediaPipe's numbers. None if only skin was seen, as when most of the face is covered. */ points: Pt[] | null; /** false: the eyes are not to be drawn from points. They could not be made out, or do not agree. */ eyes: boolean }
+export interface People { /** 255 where a person is, with what they wear and hold. */ alpha: Alpha; /** 255 on the skin of faces. */ skin: Alpha; /** 255 on hair, and not on a hat, a hood or a scarf. */ hair: Alpha; faces: FoundFace[] }
 /** Someone or some face the user pointed out: centre and height as shares of the photo. */
 export interface Mark { x: number; y: number; size: number }
 export interface PeopleFinder { /** rough: what stands out in the photo, from createFinder(), to fill in bodies this one misses, as in a dark dress. */ find(photo: Pixels, marks?: readonly Mark[], rough?: Alpha): People | null }
@@ -117,20 +118,43 @@ export function createPeopleFinder(): PeopleFinder {
       for (const c of people) { let own = 0; for (const i of c.at) if (kind[i] === HAIR || kind[i] === BODY || kind[i] === FACE) own++; if (own > c.at.length * 0.03 && c.at.length > Math.max(n * 0.002, most * 0.06)) for (const i of c.at) keep[i] = 1; }
       for (const f of best) if (f.marked && flesh(f) < 0.25) for (let y = 0, i = 0; y < gh; y++) for (let x = 0; x < gw; x++, i++) if (Math.hypot((x / g - f.x) * 1.25, y / g - f.y) < f.size * 0.55) { keep[i] = 1; all[i * KINDS] = 0; all[i * KINDS + FACE] = 1; }
       let sum = 0; for (const v of keep) sum += v; if (sum < n * 0.004 || (!best.length && !kind.some((k, i) => keep[i] && (k === HAIR || k === BODY)))) return null;
-      const alpha = new Uint8Array(n), skin = new Uint8Array(n); for (let i = 0; i < n; i++) if (keep[i]) { alpha[i] = Math.round(255 * smoothstep(0.25, 0.75, 1 - all[i * KINDS]!)); skin[i] = kind[i] === FACE ? 255 : Math.round(255 * smoothstep(0.2, 0.6, all[i * KINDS + FACE]!)); }
+      const alpha = new Uint8Array(n), skin = new Uint8Array(n), hair = new Uint8Array(n); for (let i = 0; i < n; i++) if (keep[i]) { alpha[i] = Math.round(255 * smoothstep(0.25, 0.75, 1 - all[i * KINDS]!)); skin[i] = kind[i] === FACE ? 255 : Math.round(255 * smoothstep(0.2, 0.6, all[i * KINDS + FACE]!)); hair[i] = Math.round(255 * smoothstep(0.3, 0.6, all[i * KINDS + HAIR]!)); }
+      // A speck of hair far from any head is a fold or a fringe on a scarf.
+      for (const c of pieces(hair, gw, gh, (v) => v > 100)) if (best.length && !best.some((f) => { const s = f.size * g, x = clamp(f.x * g, c.x0, c.x1), y = clamp(f.y * g, c.y0, c.y1); return c.at.length > 0.02 * s * s && Math.hypot(x - f.x * g, y - f.y * g) < s * 1.1; })) for (const i of c.at) hair[i] = 0;
       // Glasses, a hat, whatever is held to the face: painted nearly as finely.
       for (const f of best) for (let y = Math.max(0, Math.floor((f.y - f.size) * g)); y < Math.min(gh, (f.y + f.size * 0.8) * g); y++) for (let x = Math.max(0, Math.floor((f.x - f.size) * g)); x < Math.min(gw, (f.x + f.size) * g); x++) { const i = y * gw + x; if (keep[i] && kind[i] === WORN) skin[i] = Math.max(skin[i]!, 130); }
       const low = (f: Seen) => { let y = Math.min(gh - 1, Math.round((f.y + f.size * 0.6) * g)); for (; y > f.y * g - f.size * g * 0.3; y--) { let on = 0; for (let x = Math.max(0, Math.round((f.x - f.size * 0.4) * g)); x < Math.min(gw, (f.x + f.size * 0.4) * g); x++) if (kind[y * gw + x] === FACE) on++; if (on > f.size * g * 0.12) break; } return (y + 1) / gh; };
-      return { alpha: { width: gw, height: gh, alpha }, skin: { width: gw, height: gh, alpha: skin }, faces: best.map((f) => ({ x: f.x / w, y: f.y / h, size: f.size / h, turn: f.turn, low: low(f), points: f.points && f.points.map(([x, y]) => [x / w, y / h] as const) })) };
+      return { alpha: { width: gw, height: gh, alpha }, skin: { width: gw, height: gh, alpha: skin }, hair: { width: gw, height: gh, alpha: hair }, faces: best.map((f) => ({ eyes: !!f.points && placeEyes(photo, f.points), x: f.x / w, y: f.y / h, size: f.size / h, turn: f.turn, low: low(f), points: f.points && f.points.map(([x, y]) => [x / w, y / h] as const) })) };
     },
   };
 }
-/** Every cell inside a closed outline. */
-function fill(pts: readonly Pt[], w: number, h: number, each: (i: number) => void): void {
-  for (let y = Math.max(0, Math.floor(Math.min(...pts.map((p) => p[1])))); y < Math.min(h, Math.max(...pts.map((p) => p[1]))); y++) {
-    const at: number[] = []; pts.forEach(([x0, y0], k) => { const [x1, y1] = pts[(k + 1) % pts.length]!; if (y0 <= y + 0.5 !== y1 <= y + 0.5) at.push(x0 + ((y + 0.5 - y0) / (y1 - y0)) * (x1 - x0)); }); at.sort((a, b) => a - b);
-    for (let k = 0; k + 1 < at.length; k += 2) for (let x = Math.max(0, Math.round(at[k]!)); x < Math.min(w, at[k + 1]!); x++) each(y * w + x);
-  }
+/** Round each eye, its corners from left to right, its middle above and below, and the first of its five iris places. */
+const EYES = [
+  { rim: [33, 246, 161, 160, 159, 158, 157, 173, 133, 155, 154, 153, 145, 144, 163, 7], left: 33, right: 133, up: 159, down: 145, iris: 468 },
+  { rim: [362, 398, 384, 385, 386, 387, 388, 466, 263, 249, 390, 373, 374, 380, 381, 382], left: 362, right: 263, up: 386, down: 374, iris: 473 },
+] as const;
+/**
+ * The network's iris places can lie well off the eye, so each iris is looked for in the photo: the dark disc between the lids.
+ * Both get one size and the places in points are put right. False if either is unclear, or the two look different ways.
+ */
+export function placeEyes(p: Pixels, points: Pt[]): boolean {
+  const light = (x: number, y: number) => { const o = (clamp(Math.round(y), 0, p.height - 1) * p.width + clamp(Math.round(x), 0, p.width - 1)) * 4; return (0.3 * p.data[o]! + 0.59 * p.data[o + 1]! + 0.11 * p.data[o + 2]!) / 255; };
+  const eyes = EYES.map((e) => { const a = points[e.left]!, b = points[e.right]!, wide = Math.hypot(b[0] - a[0], b[1] - a[1]), up = points[e.up]!, down = points[e.down]!; return { e, wide, open: Math.hypot(up[0] - down[0], up[1] - down[1]) / Math.max(1e-6, wide), cx: (a[0] + b[0]) / 2, cy: (up[1] + down[1] + a[1] + b[1]) / 4, ux: (b[0] - a[0]) / wide, uy: (b[1] - a[1]) / wide }; });
+  // Shut or laughing eyes are a line, and there is nothing to place.
+  if (eyes.every((q) => q.open < 0.16)) return true;
+  const [one, two] = eyes as [typeof eyes[0], typeof eyes[0]], alike = Math.min(one.wide, two.wide) / Math.max(one.wide, two.wide), mean = (one.wide + two.wide) / 2; if (mean < 7) return true;
+  const found = eyes.map(({ e, wide, cx, cy, ux, uy }) => {
+    const r = 0.21 * (alike > 0.75 ? mean : wide), cells: { x: number; y: number; L: number }[] = [], step = Math.max(0.5, wide / 40); fill(e.rim.map((i) => [(points[i]![0] - cx) / step + 64, (points[i]![1] - cy) / step + 64] as const), 128, 128, (i) => { const x = cx + (i % 128 - 63.5) * step, y = cy + (((i / 128) | 0) - 63.5) * step; if (x >= 0 && y >= 0 && x < p.width && y < p.height) cells.push({ x, y, L: light(x, y) }); });
+    if (cells.length < 40) return null; const sorted = cells.map((c) => c.L).sort((a, b) => a - b), pale = sorted[Math.floor(sorted.length * 0.8)]!; let best = { u: 0, v: 0, gap: -1 };
+    for (let u = -0.32; u <= 0.321; u += 0.02) for (let v = -0.14; v <= 0.141; v += 0.02) {
+      const X = cx + (u * ux - v * uy) * wide, Y = cy + (u * uy + v * ux) * wide; let I = 0, i = 0, O = 0, o = 0; for (const c of cells) { const d = Math.hypot(c.x - X, c.y - Y); if (d < r) { I += Math.min(pale, c.L); i++; } else if (d > r * 1.12) { O += Math.min(pale, c.L); o++; } }
+      if (i < cells.length * 0.18 || o < cells.length * 0.1) continue; const gap = O / o - I / i - 0.04 * Math.hypot(u, v); if (gap > best.gap) best = { u, v, gap };
+    }
+    return { ...best, r, X: cx + (best.u * ux - best.v * uy) * wide, Y: cy + (best.u * uy + best.v * ux) * wide, sure: best.gap > 0.1 };
+  });
+  const [l, r] = found; if (!l?.sure || !r?.sure || alike < 0.55 || Math.min(one.open, two.open) < 0.6 * Math.max(one.open, two.open) || Math.abs(l.u - r.u) > 0.16 || Math.abs(l.v - r.v) > 0.12) return false;
+  found.forEach((q, i) => { const n = EYES[i]!.iris; points[n] = [q!.X, q!.Y]; [[1, 0], [0, -1], [-1, 0], [0, 1]].forEach(([a, b], j) => { points[n + 1 + j] = [q!.X + a! * q!.r, q!.Y + b! * q!.r]; }); });
+  return true;
 }
 const bend = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 function pieces(kind: Uint8Array, w: number, h: number, on: (k: number) => boolean): { at: number[]; x0: number; x1: number; y0: number; y1: number }[] {
