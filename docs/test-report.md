@@ -53,7 +53,9 @@ What the third round found wrong, and what was done: grey-olive stains on pale p
 
 After that round the outline was changed again: it is now a darker shade of the thing's own colour unless a program gives one. This was checked on a brown bear, the brown hedgehog, a pale figure and a black cat and a white figure at night. No fresh agent has worked with it yet, nor with the rule to make what was asked and nothing extra.
 
-The film guidance and the film starter are new in 0.2.1. The starter's cut was checked with `--joins`; no fresh agent has made a film with them yet.
+The film guidance and the film starter are new in 0.2.1. The starter's cut was checked with `--joins`; no fresh agent had made a film with them then.
+
+**0.2.4, a film by a fresh agent.** One agent with a clean copy of the Skill got "Make me a 20 second film about a heron and a snail who both want to cross the same puddle". It used `film()` and wrote no player, and was done in about 15 minutes: 20 seconds at 1920 x 1080, six shots, each cut checked with `--joins`. Weak: both animals turn round too suddenly, one cut is carried by a look alone, and the heron walks stiffly. It judged the film from still frames.
 
 ## Known weak spots
 

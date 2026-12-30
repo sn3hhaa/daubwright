@@ -3,7 +3,7 @@
 import type { DaubwrightError as ContractError, Hex, Plane, Point, Rect, Seed, Shape, Shapes, Stage, StageOptions, Surface, Time } from "../../skills/daubwright/assets/engine/engine-api.d.ts";
 
 export type {
-  Actor, ActorOptions, Camera, CameraOptions, Clip, Collider, Color, ContourOptions, DabOptions, HatchOptions, Hex, InputState, LoopOptions,
+  Actor, ActorOptions, Pixels, Camera, CameraOptions, Clip, Collider, Color, ContourOptions, DabOptions, HatchOptions, Hex, InputState, LoopOptions,
   MarkOptions, OilOptions, PageHook, PlaceOptions, Plane, PlaneOptions, Point, PoseSheet, Rect, Scene, ScumbleOptions, Seed, Shape, Shapes, Stage, StageOptions, StrokeOptions,
   Surface, TextBox, Time, ViewOptions, WashOptions, World, WorldOptions,
 } from "../../skills/daubwright/assets/engine/engine-api.d.ts";

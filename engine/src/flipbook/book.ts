@@ -12,6 +12,8 @@ export interface BookView {
   bound?: "left" | "top";
   /** Colour behind the book, or null to leave it clear. */
   ground?: string | null;
+  /** Colour of the cloth strip that holds the leaves together. Default a warm brown. */
+  tape?: string;
 }
 
 /** A picture with its rows and columns exchanged. A book bound at the top is a book bound at the left seen in that mirror, so one way of turning serves both. The last few are kept. */
@@ -41,11 +43,14 @@ export function drawBook(ctx: Ctx, book: BookView, position: number): void {
   for (let s = sheets; s > 0; s--) { const d = (left * s) / sheets; ctx.fillStyle = s % 2 ? "#efe4cf" : "#dccfb8"; ctx.fillRect(at.x + d * 0.4, at.y + d, at.w + d * 0.6, at.h); }
   const under = leaf(t > 0 ? i + 1 : i), top = t > 0 ? leaf(i) : null;
   if (under) ctx.drawImage(under, at.x, at.y, at.w, at.h); else { ctx.fillStyle = "#fff6e6"; ctx.fillRect(at.x, at.y, at.w, at.h); }
+  // The cloth strip lies over a leaf that is lifting, and under one that has come over to the other side.
+  const strip = at.w * 0.035, passed = t > 0.5, tape = () => {
+    ctx.fillStyle = book.tape ?? "#7a3b2e"; ctx.fillRect(at.x - strip * 0.55, at.y - 1, strip, at.h + left + 2);
+    ctx.fillStyle = "rgba(255,255,255,.16)"; ctx.fillRect(at.x - strip * 0.35, at.y - 1, strip * 0.18, at.h + left + 2);
+  };
+  if (passed) tape();
   if (t > 0 && t < 1) turn(ctx, top, at, t);
-  // The cloth strip that holds it together.
-  const strip = at.w * 0.035;
-  ctx.fillStyle = "#0d4b8c"; ctx.fillRect(at.x - strip * 0.55, at.y - 1, strip, at.h + left + 2);
-  ctx.fillStyle = "rgba(255,255,255,.16)"; ctx.fillRect(at.x - strip * 0.35, at.y - 1, strip * 0.18, at.h + left + 2);
+  if (!passed) tape();
   ctx.restore();
 }
 
