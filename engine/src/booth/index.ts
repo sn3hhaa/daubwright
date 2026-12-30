@@ -33,7 +33,7 @@ export const STRIP = { width: 1200, most: 8, world: { width: 1080, height: 780 }
 const PHASES = 3, breath = () => new Promise((r) => setTimeout(r));
 
 /** Who is in a picture: a mask, their faces, and the box they fill with the edges of the photo they run off. notes: what the person should know. */
-interface Found { mask: OffscreenCanvas; skin: OffscreenCanvas | null; faces: FoundFace[]; box: { x0: number; x1: number; y0: number; y1: number }; cut: { left: boolean; right: boolean; top: boolean; foot: boolean; /** The sides cut across at the height of the faces, not only at the shoulders. */ beside: boolean }; people: boolean }
+interface Found { mask: OffscreenCanvas; skin: OffscreenCanvas | null; hair: OffscreenCanvas | null; faces: FoundFace[]; box: { x0: number; x1: number; y0: number; y1: number }; cut: { left: boolean; right: boolean; top: boolean; foot: boolean; /** The sides cut across at the height of the faces, not only at the shoulders. */ beside: boolean }; people: boolean }
 function find(tools: { people: PeopleFinder; any: () => Finder }, image: CanvasImageSource, width: number, height: number, marks: readonly Mark[] = [], name: string | null = ""): Found {
   const k = Math.min(1, 1200 / Math.max(width, height)), w = Math.max(8, Math.round(width * k)), h = Math.max(8, Math.round(height * k)), c = new OffscreenCanvas(w, h), ctx = c.getContext("2d", { willReadFrequently: true })!; ctx.imageSmoothingQuality = "high"; ctx.drawImage(image, 0, 0, w, h);
   // People first, whatever else is in the picture. Without any, whatever stands out: a dog, a teapot.
@@ -41,7 +41,7 @@ function find(tools: { people: PeopleFinder; any: () => Finder }, image: CanvasI
   for (let y = 0, i = 0; y < N; y++) for (let x = 0; x < n; x++, i++) if (m.alpha[i]! > 128) { cols[x]!++; rows[y]!++; sum++; if (y < 2) north++; if (y > N - 3) south++; if (x < 2) west++; if (x > n - 3) east++; if (y < chin && (x < 2 || x > n - 3)) beside++; }
   if (name !== null && sum < n * N * (seen ? 0.004 : 0.02)) throw new Error(name + "The booth cannot tell who this picture is of. Mark the face, or use a picture where a person or a pet stands out from the background.");
   const span = (a: number[], across: number): [number, number] => { const on = a.map((v) => v > across * 0.012), from = Math.max(0, on.indexOf(true)), to = on.lastIndexOf(true); return [from / a.length, (to < 0 ? a.length : to + 1) / a.length]; }, [x0, x1] = span(cols, N), [y0, y1] = span(rows, n);
-  return { mask: canvasOfMask(m), skin: seen && canvasOfMask(seen.skin), faces: seen?.faces ?? [], people: !!seen, box: { x0, x1, y0, y1 }, cut: { left: west > N * 0.12, right: east > N * 0.12, top: north > n * 0.1, foot: south > n * 0.06, beside: beside > N * 0.2 } };
+  return { mask: canvasOfMask(m), skin: seen && canvasOfMask(seen.skin), hair: seen && canvasOfMask(seen.hair), faces: seen?.faces ?? [], people: !!seen, box: { x0, x1, y0, y1 }, cut: { left: west > N * 0.12, right: east > N * 0.12, top: north > n * 0.1, foot: south > n * 0.06, beside: beside > N * 0.2 } };
 }
 function canvasOfMask(m: Alpha): OffscreenCanvas { const c = new OffscreenCanvas(m.width, m.height), x = c.getContext("2d")!, px = x.createImageData(m.width, m.height); for (let i = 0; i < m.width * m.height; i++) { px.data[i * 4] = px.data[i * 4 + 1] = px.data[i * 4 + 2] = 255; px.data[i * 4 + 3] = m.alpha[i]!; } x.putImageData(px, 0, 0); return c; }
 
@@ -71,9 +71,9 @@ export async function makeStrip(createStage: (o: StageOptions) => Promise<Stage>
         const at = world ? placing(seen, s, spot, W, H, world.floor?.[i % 4] ?? 0.88, world.side ?? 0, several) : { x: W / 2, y: H / 2, w: W, h: H, turn: 0, flip: false }, lay = (src: CanvasImageSource) => { const c = new OffscreenCanvas(W, H), x = c.getContext("2d", { willReadFrequently: true })!; x.translate(at.x, at.y); x.rotate(at.turn); x.scale(at.flip ? -1 : 1, 1); x.imageSmoothingQuality = "high"; x.drawImage(src, -at.w / 2, -at.h / 2, at.w, at.h); return x.getImageData(0, 0, W, H); };
         if (!phase && i < sittings.length) notes.push(...remarks(seen, name, !!world));
         const px = lay(image), cover = (c: OffscreenCanvas): Alpha => { const d = lay(c).data, alpha = new Uint8Array(W * H); for (let q = 0; q < alpha.length; q++) alpha[q] = d[q * 4 + 3]!; return { width: W, height: H, alpha }; }, mask = cover(seen.mask);
-        const move = ([x, y]: readonly [number, number]): readonly [number, number] => { const u = (x - 0.5) * at.w * (at.flip ? -1 : 1), v = (y - 0.5) * at.h, c = Math.cos(at.turn), q = Math.sin(at.turn); return [(at.x + u * c - v * q) / W, (at.y + u * q + v * c) / H]; }, faces = seen.faces.map((f) => { const [x, y] = move([f.x, f.y]); return { x, y, size: (f.size * at.h) / H, points: f.points && f.points.map(move) }; });
+        const move = ([x, y]: readonly [number, number]): readonly [number, number] => { const u = (x - 0.5) * at.w * (at.flip ? -1 : 1), v = (y - 0.5) * at.h, c = Math.cos(at.turn), q = Math.sin(at.turn); return [(at.x + u * c - v * q) / W, (at.y + u * q + v * c) / H]; }, faces = seen.faces.map((f) => { const [x, y] = move([f.x, f.y]); return { x, y, eyes: f.eyes, size: (f.size * at.h) / H, points: f.points && f.points.map(move) }; });
         if (place && (!phase || s.frames.length > 1)) { const all = place.paint(px, { figure: whole, ground: false, fresh: true }); if (!phase) plane.sprite(all); }
-        const layer = painter.paint(px, { figure: mask, ...(seen.skin && { fine: cover(seen.skin), faces }), ground: false, fresh: s.frames.length === 1 }), moment = { w: W, h: H, u: Math.min(W, H), i: i % 4, phase, seed: seed + i + "-" + phase };
+        const layer = painter.paint(px, { figure: mask, ...(seen.skin && { fine: cover(seen.skin), faces }), ...(seen.hair && { hair: cover(seen.hair) }), ground: false, fresh: s.frames.length === 1 }), moment = { w: W, h: H, u: Math.min(W, H), i: i % 4, phase, seed: seed + i + "-" + phase };
         figure?.remove(); over?.remove(); if (world) { back!.clear(); world.behind({ ...moment, layer: back! }); } figure = plane.sprite(layer); if (world) { front!.clear(); world.before({ ...moment, layer: front! }); over = plane.sprite(front!); }
         stage.render(); const c = new OffscreenCanvas(W, H); c.getContext("2d")!.drawImage(stage.canvas, 0, 0, W, H); drawings.push(c); o.onPicture?.(c, i * PHASES + phase + 1, count * PHASES); await breath();
         if (!phase) placed.push({ ...frame, faces: faces.map((f) => ({ x: frame.x + f.x * W, y: frame.y + f.y * H, r: f.size * H * 0.62 })), person: (x, y) => { const X = Math.round(x - frame.x), Y = Math.round(y - frame.y); return X < 0 || Y < 0 || X >= W || Y >= H ? 0 : mask.alpha[Y * W + X]! / 255; } });
@@ -87,7 +87,8 @@ const lazy = <T>(make: () => T) => { let it: T | null = null; return () => (it ?
 function remarks(f: Found, name: string, world: boolean): string[] {
   if (!f.people) return [`${name}: no person was found${world ? ", so what stands out most was painted" : ""}. If someone is in it, mark their face.`];
   if (!f.faces.length) return [`${name}: no face was found. If one shows, mark it.`];
-  const bare = f.faces.filter((q) => !q.points && q.size > 0.06).length; return bare ? [`${name}: the eyes and mouth of ${bare === 1 ? "one face" : bare + " faces"} could not be made out. If they show, mark the face.`] : [];
+  const bare = f.faces.filter((q) => !q.points && q.size > 0.06).length, odd = f.faces.filter((q) => q.points && !q.eyes && q.size > 0.12).length, out = bare ? [`${name}: the eyes and mouth of ${bare === 1 ? "one face" : bare + " faces"} could not be made out. If they show, mark the face.`] : [];
+  if (odd) out.push(`${name}: the eyes of ${odd === 1 ? "one face" : odd + " faces"} were hard to place, so they are kept close to the photo. Look at them.`); return out;
 }
 /**
  * Where the photo goes in the picture. Everyone is shown whole if the photo has them whole, standing above what is in front;

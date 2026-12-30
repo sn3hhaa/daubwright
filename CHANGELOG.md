@@ -4,6 +4,13 @@ Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic V
 
 ## Unreleased
 
+### Fixed
+
+- Photo strip: hair is painted in locks and strands of its own colour, not as one flat cap. A hijab, a scarf or a hood stays cloth.
+- Photo strip: each iris is looked for in the photo, and both eyes get one size and one colour. Eyes the tool cannot place, or that look different ways, are kept close to the photo, and it says so.
+
+## [0.2.2](https://github.com/sn3hhaa/daubwright/releases/tag/v0.2.2), 2026-12-30
+
 ### Added
 
 - Thick, visible brushwork: `h.brush` lays separate loaded strokes, `h.model` paints a large form in layers along its shape, and `h.edge` draws one broken line round it. `h.ground` and `h.subject` now leave brush strokes by themselves; `strokes: 0` turns them off.

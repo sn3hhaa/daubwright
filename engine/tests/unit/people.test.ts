@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 import { test } from "node:test";
 registerHooks({ load: (url, context, next) => (/\.(bin|wasm)$/.test(url) ? { format: "module", shortCircuit: true, source: `export default Uint8Array.from(atob("${readFileSync(new URL(url)).toString("base64")}"), (c) => c.charCodeAt(0));` } : next(url, context)) });
-const { createPeopleFinder } = await import("../../src/people/index.ts"), finder = createPeopleFinder();
+const { createPeopleFinder, placeEyes } = await import("../../src/people/index.ts"), finder = createPeopleFinder();
 
 /** A plain drawn face with shoulders, turned about the middle of its head. */
 function drawn(turn: number) {
@@ -27,4 +27,16 @@ test("a face is found with its features, upright and lying on its side", () => {
 test("a bare wall has no one, and a face marked by hand is kept", () => {
   const wall = { width: 200, height: 160, data: new Uint8ClampedArray(200 * 160 * 4).fill(150) }; assert.equal(finder.find(wall), null);
   const seen = finder.find(wall, [{ x: 0.3, y: 0.5, size: 0.4 }]); assert.ok(seen); const { alpha: a, width: w, height: h } = seen.alpha, at = (x: number, y: number) => a[Math.floor(y * h) * w + Math.floor(x * w)]!; assert.ok(at(0.3, 0.5) > 200); assert.ok(at(0.85, 0.5) < 50);
+});
+
+test("wrong iris places are put right from the photo, alike in size, and eyes that disagree are not trusted", () => {
+  const RIMS = [[33, 246, 161, 160, 159, 158, 157, 173, 133, 155, 154, 153, 145, 144, 163, 7], [362, 398, 384, 385, 386, 387, 388, 466, 263, 249, 390, 373, 374, 380, 381, 382]];
+  const eyes = (looks: readonly number[]) => {
+    const w = 300, h = 120, data = new Uint8ClampedArray(w * h * 4).fill(255), points = Array.from({ length: 478 }, (): readonly [number, number] => [0, 0]);
+    for (let i = 0; i < w * h; i++) { const x = i % w, y = (i / w) | 0; let q = [210, 160, 135]; for (const [n, cx] of [90, 210].entries()) if (((x - cx) / 30) ** 2 + ((y - 60) / 13) ** 2 < 1) q = Math.hypot(x - cx - looks[n]!, y - 60) < 12 ? [60, 40, 30] : [235, 232, 228]; data.set(q, i * 4); }
+    RIMS.forEach((rim, n) => rim.forEach((id, k) => { const a = Math.PI + (k / 16) * 2 * Math.PI; points[id] = [90 + 120 * n + 30 * Math.cos(a), 60 + 13 * Math.sin(a)]; })); for (let k = 468; k < 478; k++) points[k] = [k < 473 ? 62 : 185, 50];
+    return { ok: placeEyes({ width: w, height: h, data }, points), points };
+  };
+  const { ok, points: p } = eyes([6, 6]); assert.ok(ok); for (const [id, x] of [[468, 96], [473, 216]] as const) assert.ok(Math.hypot(p[id]![0] - x, p[id]![1] - 60) < 3, `iris ${id} at ${p[id]}`);
+  const wide = (id: number) => Math.hypot(p[id + 1]![0] - p[id + 3]![0], p[id + 1]![1] - p[id + 3]![1]); assert.ok(Math.abs(wide(468) - wide(473)) < 0.5); assert.equal(eyes([-9, 9]).ok, false);
 });
