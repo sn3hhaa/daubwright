@@ -86,9 +86,18 @@ A Skill is a folder of instructions and tools that your AI agent reads. You add 
    - A short clip: "Paint a four-second looping GIF of a paper lantern swinging in the rain."
 6. **Look at what it made and say what to change.** For example: "Make the fox bigger and the wall darker." Do this as often as you like.
 
+**Before you ask**
+
+- **Start a new chat after adding the Skill.** An old chat may not see it.
+- **Check that it is being used.** If your agent doesn't mention Daubwright, start your request with "Use Daubwright to".
+- **Say what matters:** the subject, the mood, the size, the length of a video, and any words to show. Leave out what you don't mind, and the agent chooses.
+- **Name a style only if you want one.** Your agent works out what it means, and Daubwright paints it. With no style, you get the hand-painted look on this page.
+- **With a photo, say what must stay the same,** such as the face, the pose or the clothes. The Skill uploads nothing, but your agent sees any photo you give it.
+- **For a video, ask for a still first.** When you like it, ask for it to move.
+
 **If something goes wrong**
 
-- **The agent doesn't use the Skill:** close it and start it again in the same folder. You never have to name the Skill: any request for something to look at should open it.
+- **The agent still doesn't use the Skill:** close it and start it again in the folder where you added it.
 - **No browser found:** install Chrome, Chromium or Edge. If you have one already, tell your agent where it is.
 - **FFmpeg is missing:** install it, or ask for a GIF. Pictures and GIFs work without it.
 
@@ -150,12 +159,14 @@ The installed Skill has no packages to download and paints without a network. On
 
 ## Limits
 
+- **Photos of people can come out blotchy.** The ready-made photo tool paints in thick oil only, and faces suffer most. Other looks, such as chalk or pencil, take the agent more work.
 - **Small faces and hands are simple.**
+- **Lettering is best in capitals.** The painted alphabets have no small letters.
 - **It can come out too neat.** Asking for "rougher, fewer outlines" helps.
 - **It takes time.** A picture takes several rounds of painting and fixing. A film takes much longer. Both use your agent's plan or credits.
 - **You won't get the same picture twice.** An agent paints the same request differently each time. Keep the program it gives you if you want to make that picture again.
 - **There is no sound.** Add it in a video editor.
-- **Everything looks painted or drawn.** You can name any style; it is painted in Daubwright's own hand, unless you ask for the exact style, and a photoreal picture will look like a careful painting, not a photograph.
+- **Everything looks painted or drawn.** You can name any style, and it is painted in Daubwright's own hand unless you ask for the exact style. A photoreal picture will look like a careful painting, not a photograph.
 - **A photo that moves, moves gently.** Breath, hair, a small tilt of the head, a held camera. It cannot turn a head to the side or make someone walk.
 - **Finger frames are tested on computer-made hands only**, not yet on a real person's. They need good light and a one-time 17 MB hand-tracking download ([how](skills/daubwright/references/finger-frame.md)).
 - **It is tested mainly on Linux.** On Windows there has been one small test, on one laptop: installing, starting a piece and saving a picture worked. It has not been tested on a Mac.
