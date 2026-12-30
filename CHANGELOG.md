@@ -7,7 +7,7 @@ Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic V
 ### Added
 
 - Films, clips, a flipbook and a photo strip in the gallery, and the exact prompt behind every piece.
-- More pictures and clips in the gallery, and a section for soft pictures. Prompts show the words recorded at the time.
+- More pictures, clips and a film in the gallery, and a section for soft pictures. The first eight pictures now show the request as it was recorded.
 
 ## [0.2.1](https://github.com/sn3hhaa/daubwright/releases/tag/v0.2.1), 2026-12-30
 
