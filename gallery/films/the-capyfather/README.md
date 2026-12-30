@@ -8,6 +8,8 @@ cp gallery/films/the-capyfather/*.js gallery/films/the-capyfather/index.html ../
 node skills/daubwright/scripts/capture.mjs ../the-capyfather --out ../the-capyfather/film.mp4 --timeout 1800
 ```
 
+To see the story quickly without the paint, add `--rough`.
+
 | file | |
 |---|---|
 | `story.js` | what is where in every frame, and the cuts |
