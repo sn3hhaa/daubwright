@@ -47,6 +47,15 @@ You get it by painting with `hand.js` in the order of the template. This page sa
 
 Subject's line 0.4 to 0.6 %, thinning to half and swelling to 1.5 times. Free lines 0.7 to 1.1 %. Crayon strokes 0.6 to 1.2 %. Touches 1 to 3 %, most of them small. Bare paper 2 to 6 % of the page. The line covers about 0.5 % of the page and the hottest accent 0.3 %: they look strong because they are scarce.
 
-## Another style
+## A named style
 
-The person's style wins, and the same engine paints it. Name what makes that style and give each part a call: thick strokes `s.oil`; thin see-through layers `s.wash` with `mode: "glaze"`; flat printed areas `s.wash` with `patches: 0, mottle: 0.1, variation: 0.1, pooling: 0`; a graded print, the same with a soft darker wash `within` the shape; line `s.contour`, `s.stroke` or, for ink of changing width, `limb` shapes filled with a wash; dots `s.dabs`; pastel `h.rub` and `s.hatch`. Leave out the calls whose look the style does not have. Write the choice in `BRIEF.md`, keep one paper for everything, and paint shapes before lines. "Without outlines" in [brushwork.md](brushwork.md) covers flat and angular work.
+**You interpret the style; this Skill has no recipes for any.** Work out what the name means for this subject, then paint that with this painter's hand. Two lists, both in every picture:
+
+- **The hand stays:** soft layered washes, loose strokes you can see, simple clear shapes, the grain of the paper, and thin broken outlines in a darker shade of each thing's own colour.
+- **The style brings** its colours, the way its strokes move, its light, its materials and its composition, so strongly that anyone names it at once.
+
+Write those five in `BRIEF.md` in your own words, and beside each the brushes, washes and settings that make it: [painting.md](painting.md) has them all. Where hand and style pull apart, keep some of both.
+
+Check: with the request covered up, would somebody say the style's name? Beside a picture in no named style, would they say it is the same painter? Both must be yes.
+
+The person's words still win. If they plainly ask for an exact or pure style, give them that, and leave out whatever the style does not have. "Without outlines" in [brushwork.md](brushwork.md) covers flat and angular work.

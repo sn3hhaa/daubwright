@@ -9,6 +9,7 @@
 | `src/stage.ts` | paper, planes, layers, sprites, camera, export |
 | `src/library/` | people, animals, places, comic pages; drawn only when called |
 | `src/motion/` | actors, loops, films, worlds, input, rigs, words |
+| `src/film/` | `film()`: each drawing painted once and kept, a flat rough version of the same, the compositor; `soak()` |
 | `src/video/` | reads the person's own video, frame by frame |
 | `src/space/` | optional 3D, built to a separate `space.js` |
 | `tests/scenes/` | pictures painted by the look test and the benchmark |

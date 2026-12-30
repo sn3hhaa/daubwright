@@ -4,6 +4,29 @@ Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic V
 
 ## Unreleased
 
+## [0.2.4](https://github.com/sn3hhaa/daubwright/releases/tag/v0.2.4), 2026-12-30
+
+### Added
+
+- `film()`: a whole film from a cast of drawings and a story that says what is where at each moment. Each drawing is painted once and kept until it changes. Joints, bending, long shadows, darkness and lamps, near and far, camera, cuts and paper grain are part of it. `keys()` gives values between moments.
+- `capture.mjs --rough` shows a film flat, from the same drawings and story, in seconds. Also `--sheet-every`, `--part`, `--jobs`, and `--scale` for films.
+- `soak`: colour runs through a painted subject and turns it into another, in a film or a loop.
+- The turning book takes a `tape` colour.
+
+### Changed
+
+- A named style is painted in Daubwright's own hand. The agent works out the style's colours, strokes, light, materials and composition; the washes, loose strokes, paper grain and broken outlines stay. Ask for the exact style to get it without them.
+- The film guide and the film starter show one running scene with camera cuts, made with `film()`.
+- `--sheet` paints only the frames it shows. Films are written to MP4 frame by frame, so length no longer fills the memory.
+- Guide to thick paint: how much oil to lay on fur and faces.
+
+### Fixed
+
+- Flipbook: the binding no longer lies over the back of a page that has turned, and is brown, not always blue.
+- `beast`: outlines are a darker shade of the coat, and feet and hooves are brown. They were blue and violet.
+- Lines from about 13 px wide stay one line. They used to split into thin threads.
+- Broken colour no longer turns cream and yellow paint green.
+
 ## [0.2.3](https://github.com/sn3hhaa/daubwright/releases/tag/v0.2.3), 2026-12-30
 
 ### Added

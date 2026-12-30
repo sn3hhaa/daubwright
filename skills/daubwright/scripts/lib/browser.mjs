@@ -65,7 +65,7 @@ export function serve(root, port = 0) {
   });
 }
 
-export async function openPage(url, { width = 1280, height = 900, timeout = 120000, scale = 1, args: more = [] } = {}) {
+export async function openPage(url, { width = 1280, height = 900, timeout = 120000, scale = 1, rough = false, args: more = [] } = {}) {
   if (typeof WebSocket === "undefined") throw new Error("Node 22 or newer is required (this is " + process.version + ")");
   const profile = mkdtempSync(path.join(tmpdir(), "daubwright-"));
   const args = ["--headless=new", "--enable-unsafe-swiftshader", "--remote-debugging-port=0", "--user-data-dir=" + profile, "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--hide-scrollbars", "--mute-audio", "--force-color-profile=srgb", "--force-device-scale-factor=1", "--window-size=" + width + "," + height];
@@ -113,7 +113,7 @@ export async function openPage(url, { width = 1280, height = 900, timeout = 1200
       if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text);
       return r.result.value;
     };
-    await send("Page.addScriptToEvaluateOnNewDocument", { source: "globalThis.__daubwrightCapture = { scale: " + scale + " };" });
+    await send("Page.addScriptToEvaluateOnNewDocument", { source: "globalThis.__daubwrightCapture = " + JSON.stringify({ scale, rough }) + ";" });
     await send("Page.navigate", { url });
     const until = Date.now() + timeout;
     let info, quiet = Date.now(), marks = -1;
@@ -121,12 +121,12 @@ export async function openPage(url, { width = 1280, height = 900, timeout = 1200
       const asked = Date.now(), page = await evaluate("({ marks: globalThis.__daubwrightMarks ?? 0, loaded: document.readyState === 'complete' })");
       // A page that is painting makes marks, or is too busy to answer. One that does neither for a while will never be ready.
       if (!page.loaded || loading.size || page.marks !== marks || Date.now() - asked > 1000) { quiet = Date.now(); marks = page.marks; }
-      info = await evaluate("(() => { const h = " + HOOK + "; return h && { ready: h.ready, error: h.error, kind: h.kind, width: h.width, height: h.height, frames: h.frames, fps: h.fps, joins: h.joins }; })()");
+      info = await evaluate("(() => { const h = " + HOOK + "; return h && { ready: h.ready, error: h.error, kind: h.kind, width: h.width, height: h.height, frames: h.frames, fps: h.fps, joins: h.joins, cast: Boolean(h.film) }; })()");
       if (info?.error) throw new Error("page failed: " + info.error);
       if (info?.ready) break;
       if (errors.length) throw new Error("page failed: " + errors.join("\n"));
-      if (Date.now() - quiet > QUIET) throw new Error(marks ? "the page stopped painting but never said it was ready. End main.js with one of stage.render(), stage.loop({ ... }).play(), stage.pages([...]) or stage.world({ ... }), and check that no await before it is still waiting." : "the page loaded but nothing was painted with the engine. In main.js, import createStage from \"./engine/index.js\", paint, and end with stage.render(), stage.loop({ ... }).play(), stage.pages([...]) or stage.world({ ... }). A page that draws in some other way cannot be saved with this script.");
-      if (Date.now() > until) throw new Error("page was not ready after " + timeout + " ms. It must call stage.render(), loop, world or pages. For a long painting job raise --timeout.");
+      if (Date.now() - quiet > QUIET) throw new Error(marks ? "the page stopped painting but never said it was ready. End main.js with one of film({ ... }), stage.render(), stage.loop({ ... }).play(), stage.pages([...]) or stage.world({ ... }), and check that no await before it is still waiting." : "the page loaded but nothing was painted with the engine. In main.js, import createStage from \"./engine/index.js\", paint, and end with film({ ... }), stage.render(), stage.loop({ ... }).play(), stage.pages([...]) or stage.world({ ... }). A page that draws in some other way cannot be saved with this script.");
+      if (Date.now() > until) throw new Error("page was not ready after " + timeout + " ms. It must call film, or stage.render, loop, world or pages. For a long painting job raise --timeout.");
       await new Promise((r) => setTimeout(r, 60));
     }
     const png = async () => Buffer.from((await evaluate("" + HOOK + ".canvas.toDataURL('image/png')")).split(",")[1], "base64");

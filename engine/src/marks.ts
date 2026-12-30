@@ -73,8 +73,8 @@ function passes(path: Path, width: number, seed: string, du: number): Path[] {
   const n = Math.min(9, Math.round(width / (6.4 * du)));
   if (width < 13 * du || n < 2) return [path];
   const rng = makeRng(seed + "side"), { pts } = path, at = lengths(pts), len = at[at.length - 1]!, each = (width / n) * 1.45;
-  // The side of the stick smears a thin film first; the passes sit on it.
-  const film: Path = { ...path, press: path.press.map((p) => p * 0.36) };
+  // The side of the stick smears a film first; the passes sit on it. Under a line it is nearly the whole mark, so that a brow or a mouth stays one line from far off.
+  const body = lerp(0.9, 0.36, smoothstep(20, 60, width / du)), film: Path = { ...path, press: path.press.map((p) => p * body) };
   return [film, ...Array.from({ length: n }, (_, k) => {
     const off = ((k + 0.5) / n - 0.5) * (width - each * 0.3), lift = lineNoise(seed + "lift" + k), late = rng() * width * 0.9, early = rng() * width * 1.5, hard = rng.range(0.72, 1.16), out: Path = { pts: [], width: [], press: [], tone: path.tone, shade: path.shade + rng.range(-0.05, 0.05), over: { path: 0, from: late / (len || 1), to: Math.max(0, 1 - early / (len || 1)) } }, line = out.pts as Pt[];
     for (let i = 0; i < pts.length; i++) {

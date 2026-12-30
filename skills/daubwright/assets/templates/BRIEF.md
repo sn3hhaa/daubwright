@@ -12,7 +12,7 @@ One short line each; for a small request two minutes is enough. Copy the person'
 - Subject, and what it is doing:
 - The one thing seen first:
 - Feeling, in three words:
-- Style: the engine's own look, or the one asked for, with the call that makes each part of it:
+- Style: the engine's own hand; and if a style is named, its colours, strokes, light, materials and composition, with the call for each:
 - The first palette that came to mind, crossed out:
 - Colours: three to five neighbours for each big area, the accent (lines are each thing's own colour, darker, unless there is a reason):
 - Starting material: (words, photo, sketch, painting, screenshot) and what is taken from it:
