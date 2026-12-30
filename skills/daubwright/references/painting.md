@@ -79,6 +79,8 @@ A shape is `{ pts, closed }`.
 
 ## People
 
+To paint the people of a photo as they are, use `photo-clip.mjs` ([photo-clip.md](photo-clip.md)) or `photobooth.mjs` ([photobooth.md](photobooth.md)): both paint small faces closer to the photo by themselves. What follows is for people you draw.
+
 `head({ x, y, size, turn, tilt, nod, jaw, cheeks })` returns `skull` (shape) and landmarks: `eyes.left/right/width/farScale/far`, `brows`, `nose.bridge/tip/base`, `mouth.centre/left/right`, `cheeks`, `ears.left/right/hidden`, `crown`, `hairline`, `chin`, `nape`, and `at(u, v)`: a point in head units, where the head is 1 tall and `(0, 0)` its centre. `turn` runs from -0.8 (towards frame left) through 0 (facing us) to 0.8 (right). `tilt` is in degrees, clockwise on screen: above 0 a head facing right looks down and one facing left looks up. `nod` runs from -1 (up) to 1 (down). Left and right are the viewer's.
 
 `figure({ x, y, height, heads, build, lean, turn, tilt, nod, shoulders, hips, armL, armR, legL, legR, seat })` returns `joints` (`neck, shL, shR, elL, elR, wrL, wrR, pelvis, hipL, hipR, knL, knR, anL, anR`), `head`, `headSize`, and shapes `neck, torso, armL, armR, handL, handR, legL, legR, footL, footR`. Angles in degrees. See [characters.md](characters.md).

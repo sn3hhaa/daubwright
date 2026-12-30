@@ -2958,7 +2958,7 @@ async function createStage(options) {
 }
 
 // engine/src/version.ts
-var version = "0.2.4";
+var version = "0.2.5";
 
 // engine/src/palettes.ts
 var palettes = {

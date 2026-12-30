@@ -31,7 +31,7 @@ const canvas = (w: number, h: number) => new OffscreenCanvas(w, h).getContext("2
 const fit = (m: Alpha | null, w: number, h: number): Float32Array => { const out = new Float32Array(w * h); if (m) for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) out[i] = m.alpha[Math.min(m.height - 1, Math.floor(((y + 0.5) / h) * m.height)) * m.width + Math.min(m.width - 1, Math.floor(((x + 0.5) / w) * m.width))]! / 255; return out; };
 
 /** Take the photo apart: its colours, who and what is where, which places need care, and in what order it is drawn. */
-export function study(photo: ImageData, seen: Seen, seed: string): Study {
+export function study(photo: ImageData, seen: Seen, seed: string, /** When each place is painted, 0 to 1, if this is a part of a larger picture: x and y in pixels of the photo. */ due?: (x: number, y: number) => number): Study {
   const { width: W, height: H } = photo, k = Math.max(1, Math.min(W, H) / 900), w = Math.round(W / k), h = Math.round(H / k), n = w * h, { picture } = see(photo, w, h, null), s = Math.min(w, h);
   const skin = blur(fit(seen.skin, w, h), w, h, 2), hair = blur(fit(seen.hair, w, h), w, h, 1), figure = blur(fit(seen.mask, w, h), w, h, 1), care = new Float32Array(n), glass = new Float32Array(n);
   const spot = (to: Float32Array, x: number, y: number, rx: number, ry: number, turn: number, most = 1) => { const c = Math.cos(turn), q = Math.sin(turn), R = Math.max(rx, ry) * 1.5; for (let v = Math.max(0, Math.floor(y - R)); v < Math.min(h, y + R); v++) for (let u = Math.max(0, Math.floor(x - R)); u < Math.min(w, x + R); u++) { const X = ((u - x) * c + (v - y) * q) / rx, Y = ((v - y) * c - (u - x) * q) / ry, i = v * w + u; to[i] = Math.max(to[i]!, most * (1 - smoothstep(0.8, 1.45, Math.hypot(X, Y)))); } };
@@ -59,6 +59,7 @@ export function study(photo: ImageData, seen: Seen, seed: string): Study {
   const soon = blur(Float32Array.from(care, (v, i) => Math.max(v, glass[i]!)), w, h, Math.round(s * 0.02)); for (let i = 0; i < n; i++) order[i] = clamp(order[i]! / far) * (1 - 0.75 * soon[i]!);
   // An even pace: as much of the picture is painted in each moment as in the next.
   const count = new Float64Array(1025); for (let i = 0; i < n; i++) count[Math.floor(order[i]! * 1023) + 1]!++; for (let i = 1; i < 1025; i++) count[i]! += count[i - 1]!; for (let i = 0; i < n; i++) { const v = order[i]! * 1023, a = Math.floor(v); order[i] = clamp(lerp(count[a]!, count[a + 1]!, v - a) / n); }
+  if (due) for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) order[i] = due((x + 0.5) * k, (y + 0.5) * k);
   return { w, h, k, picture, skin, hair, figure, care, order, glass, face: features(picture, seen.faces, skin, hair, worn) };
 }
 
@@ -104,7 +105,7 @@ function arrival(s: Study, marks: readonly Mark[], long = 0.06): Float32Array {
   return out;
 }
 
-export interface DrawnOptions { look: Look; paper: Hex; detail: number; seed: string; /** What to show outlines in: a colour of their own, or each thing's own, darker. */ line: Hex | "own" | false; /** As close to the photo as the material goes, instead of a painting of it. */ close: boolean }
+export interface DrawnOptions { look: Look; paper: Hex; detail: number; seed: string; /** What to show outlines in: a colour of their own, or each thing's own, darker. */ line: Hex | "own" | false; /** As close to the photo as the material goes, instead of a painting of it. */ close: boolean; /** A part of a larger picture, with no bare corners of its own. */ part?: boolean }
 /** Paint the photo. The coats lie on bare paper, first to last. */
 export function drawn(s: Study, W: number, H: number, paint: Paint, o: DrawnOptions): Coat[] {
   const { w, h, k, skin, hair, figure, order } = s, { care, picture } = s, { look, paper, detail, seed } = o, n = w * h, short = Math.min(w, h), dark = toLab(paper)[0] < 0.5, rng = makeRng(seed + look), coats: Coat[] = [], unit = short / 760;
@@ -121,7 +122,7 @@ export function drawn(s: Study, W: number, H: number, paint: Paint, o: DrawnOpti
   const now = canvas(W, H); now.fillStyle = paper; now.fillRect(0, 0, W, H);
   const put = (name: Coat["name"], c: OffscreenCanvas, when: Float32Array) => { c = trim(c); now.drawImage(c, 0, 0); coats.push({ name, canvas: c, when }); }, state = (): Picture => soften(see(now.getImageData(0, 0, W, H), w, h, null).picture, Math.max(1, Math.round(1.6 * unit)));
   // Loose paint stops short of a corner or two, well away from any face.
-  const bare = o.close ? null : corners(s, W, H, paint, seed), trim = (c: OffscreenCanvas): OffscreenCanvas => { if (!bare) return c; const x = canvas(W, H); x.drawImage(c, 0, 0); x.globalCompositeOperation = "destination-out"; x.drawImage(bare, 0, 0); return x.canvas; };
+  const bare = o.close || o.part ? null : corners(s, W, H, paint, seed), trim = (c: OffscreenCanvas): OffscreenCanvas => { if (!bare) return c; const x = canvas(W, H); x.drawImage(c, 0, 0); x.globalCompositeOperation = "destination-out"; x.drawImage(bare, 0, 0); return x.canvas; };
   const off = (p: Picture, q: Picture, i: number) => Math.sqrt((p.L[i]! - q.L[i]!) ** 2 + 3.2 * ((p.a[i]! - q.a[i]!) ** 2 + (p.b[i]! - q.b[i]!) ** 2));
 
   /** Washes in the shapes the photo falls into, large and calm first. */

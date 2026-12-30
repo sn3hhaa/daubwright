@@ -24,6 +24,8 @@ Whatever is made from a photo, a picture, film, moving clip, comic, poster, card
 
 To keep the photo as it is, painted, use `photobooth.mjs` ([photobooth.md](photobooth.md)), one photo or several; for one photo in chalk, pencil, watercolour, oil or the house look, as a picture, a moving clip or a film that paints over the real photo, `photo-clip.mjs` ([photo-clip.md](photo-clip.md)). For anything else, such as another pose, a cuter or simpler version or a new place, look at it and draw it anew with the engine; do not paste or filter it.
 
+Both scripts paint faces that are too small for the brush closer to the photo by themselves and say so in a `look:` line. Pass that on with the first picture. A weak painted face is improved with their options, or a closer crop, not swapped for the real photo.
+
 **Drawing on a photo that stays real:** put the photo on a back plane and paint the new things on a plane above it, off the eyes and mouths. A line draws itself with `to`. In a video the doodles keep moving to the end: each line is drawn again about eight times a second, so it wobbles.
 
 ```js

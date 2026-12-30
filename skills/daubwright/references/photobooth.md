@@ -19,6 +19,7 @@ node $B 1.jpg 2.jpg 3.jpg 4.jpg --stickers kawaii --out strip.png --out strip.pd
 | plain, checked, striped, dotted | `--pattern plain`, `gingham`, `stripes`, `dots` |
 | words, a date, names | `--words "Goa, 2026"`, exactly as they wrote it |
 | two columns, side by side | `--across 2` |
+| realistic, exact, lifelike | `--realistic`: every picture painted close to its photo. The paint then holds still in an MP4 |
 | "put us on the moon", another place | `--world`, below |
 
 One to eight photos. For someone who would rather do it by hand, `assets/photobooth/photobooth.html` opens with a double click and has the same choices.
@@ -74,6 +75,7 @@ export default ({ curve, rect }) => ({
 - Open the strip beside the photos. Everyone there? Eyes, nose and mouth, glasses and beard as they are? Did they ask for everything you see that is not in a photo?
 - A line starting `look:` names a face the tool missed. Mark it and paint again: `--face 2:0.4,0.3,0.2` is a face in photo 2, its middle 40% across and 30% down, a fifth of the photo tall. On the page, press on the middle of the face and drag to its edge. A line about eyes kept close to the photo needs no fix, only a look: they are not drawn, but taken from the photo with soft edges.
 - Very dark photos, silhouettes and backs of heads have no face to paint. People who are small in a photo have small faces in the strip.
+- A face too small to paint well is painted closer to the photo by itself, and a `look:` line says which and how small. Tell the person. `--closer off` paints it like the rest. If it is still weak: a photo cropped closer round the people, one picture across, or `--realistic`. All of it is in this tool, so paint no picture elsewhere, and never put the real photo in its place unless they asked to keep it real.
 - With a video, look at its frames yourself and pass times with a clear face: `--at 1.2,3,4.8,7`.
 - Photos stay on the computer. Ask before you publish a picture of someone else.
 - Four photos took 80 to 130 seconds on a 4-core cloud computer without a graphics card.

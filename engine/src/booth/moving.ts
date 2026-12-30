@@ -4,16 +4,17 @@ import { createFinder, createRepainter } from "../repaint/index.ts";
 import { warp } from "../motion/warp.ts";
 import { clamp, makeRng, smoothstep } from "../math.ts";
 import { curve, ellipse } from "../shapes.ts";
+import { heads, smallFaces, smallNotes } from "./closer.ts";
 import { find } from "./index.ts";
 import { accents, study, traced } from "./drawn.ts";
-import { floating, glowing, inkOf, paintPhoto, revealPhoto } from "./reveal.ts";
+import { floating, glowing, inkOf, paintHeads, paintPhoto, revealPhoto } from "./reveal.ts";
 import type { Look } from "./drawn.ts";
 import type { Sitting } from "./index.ts";
 import type { Alpha } from "../repaint/index.ts";
 import type { Pixels } from "../motion/warp.ts";
 import type { Hex, Layer, Stage, StageOptions } from "../types.ts";
 
-export interface MovingOptions { seconds?: number; fps?: number; /** Longer side in px. */ size?: number; /** Old film: warm faded colours, grain, dust, an unsteady gate. */ film?: boolean; /** Hair, breath and head: 0 still, 1 a light breeze. */ life?: number; /** Two blinks, if the eyes can be placed. */ blink?: boolean; /** still, in, out or hand: what the camera does. */ camera?: "still" | "in" | "out" | "hand"; /** What stays as the photo has it, with the paint round it: nothing, the faces, the people, or the whole photo, which leaves light, colour, grain, dust and movement to the engine. */ keep?: "none" | "face" | "person" | "photo"; detail?: number; loop?: boolean; seed?: string; /** What it is painted in. Default oil, or gouache when it turns into its painting. */ look?: Look; /** light, dark or a colour. */ paper?: string; /** Close to the photo, for when that is asked for. Without it the photo becomes a Daubwright picture. */ realistic?: boolean; /** Turn the real photo into its painting. */ reveal?: boolean; /** One finished picture: nothing moves. */ still?: boolean; /** Lines traced from the photo: chalk, pencil or a colour. */ outline?: string; dust?: boolean; /** Loose strokes round the picture, in this colour. */ accents?: Hex; glow?: boolean }
+export interface MovingOptions { seconds?: number; fps?: number; /** Longer side in px. */ size?: number; /** Old film: warm faded colours, grain, dust, an unsteady gate. */ film?: boolean; /** Hair, breath and head: 0 still, 1 a light breeze. */ life?: number; /** Two blinks, if the eyes can be placed. */ blink?: boolean; /** still, in, out or hand: what the camera does. */ camera?: "still" | "in" | "out" | "hand"; /** What stays as the photo has it, with the paint round it: nothing, the faces, the people, or the whole photo, which leaves light, colour, grain, dust and movement to the engine. */ keep?: "none" | "face" | "person" | "photo"; detail?: number; loop?: boolean; seed?: string; /** What it is painted in. Default oil, or gouache when it turns into its painting. */ look?: Look; /** light, dark or a colour. */ paper?: string; /** Close to the photo, for when that is asked for. Without it the photo becomes a Daubwright picture. */ realistic?: boolean; /** Paint faces too small for the brush closer to the photo. Default true. */ closer?: boolean; /** Turn the real photo into its painting. */ reveal?: boolean; /** One finished picture: nothing moves. */ still?: boolean; /** Lines traced from the photo: chalk, pencil or a colour. */ outline?: string; dust?: boolean; /** Loose strokes round the picture, in this colour. */ accents?: Hex; glow?: boolean }
 export interface Moving { width: number; height: number; frames: number; fps: number; notes: string[]; draw(i: number): OffscreenCanvas }
 
 const TAU = Math.PI * 2, UPPER = [[33, 246, 161, 160, 159, 158, 157, 173, 133], [362, 398, 384, 385, 386, 387, 388, 466, 263]] as const, LOWER = [[33, 7, 163, 144, 145, 153, 154, 155, 133], [362, 382, 381, 380, 374, 373, 390, 249, 263]] as const;
@@ -30,21 +31,23 @@ function emptied(photo: OffscreenCanvas, person: OffscreenCanvas): OffscreenCanv
 export async function movePhoto(createStage: (o: StageOptions) => Promise<Stage>, s: Sitting, o: MovingOptions = {}): Promise<Moving> {
   if (o.reveal || o.still) return revealPhoto(createStage, s, { ...o, look: o.look ?? "gouache" });
   const { seconds = 9, fps = 12, size = 1280, film = false, life = 1, blink = false, camera = "hand", keep: kept = "none", detail = 0.85, loop = false, seed = "moving", look: medium = "gouache" } = o, k = Math.min(1.5, size / Math.max(s.width, s.height)), W = Math.round((s.width * k) / 2) * 2, H = Math.round((s.height * k) / 2) * 2, frames = Math.max(1, Math.round(seconds * fps)), u = Math.min(W, H) / 1000, notes: string[] = [];
-  const photo = canvas(W, H); photo.drawImage(s.frames[0]!, 0, 0, W, H); const px = photo.getImageData(0, 0, W, H), seen = find({ people: createPeopleFinder(), any: () => createFinder() }, s.frames[0]!, s.width, s.height, s.marks, null);
+  const photo = canvas(W, H); photo.drawImage(s.frames[0]!, 0, 0, W, H); const px = photo.getImageData(0, 0, W, H), tools = { people: createPeopleFinder(), any: () => createFinder() }, seen = find(tools, s.frames[0]!, s.width, s.height, s.marks, null), small = kept === "none" ? smallFaces(seen.faces, W, H) : []; notes.push(...smallNotes(small, s.height, o.closer !== false));
   const cover = (c: OffscreenCanvas): Alpha => { const x = canvas(W, H); x.drawImage(c, 0, 0, W, H); const d = x.getImageData(0, 0, W, H).data, alpha = new Uint8Array(W * H); for (let i = 0; i < alpha.length; i++) alpha[i] = d[i * 4 + 3]!; return { width: W, height: H, alpha }; };
   if (!seen.faces.length) notes.push("no face was found, so only what stands out moves. If a face shows, mark it with --face");
   const stage = await createStage({ width: W, height: H, seed, paper: "#f6ead2" }), plane = stage.plane("all", { depth: 1 });
   const faded = (r: number, g: number, b: number) => { const l = r * 0.3 + g * 0.6 + b * 0.1, m = 0.8, f = (v: number, lift: number, top: number) => lift + ((l + (v - l) * m) / 255) * (top - lift); return [f(r, 34, 252), f(g, 24, 238), f(b, 26, 208)] as const; }, look = { width: W, height: H, sight: 700, seed, ...(film && { recolour: faded, light: false }) };
+  const own = medium === "oil" && !!o.realistic, near = o.closer === false ? [] : heads(s.frames[0]!, W, H, small, (c, marks) => find(tools, c, c.width, c.height, marks, null), own && film ? faded : undefined);
   const mask = cover(seen.mask), person = canvas(W, H), ground = canvas(W, H), figure = canvas(W, H); person.drawImage(seen.mask, 0, 0, W, H);
   // Another medium is one whole picture: the person is cut from it, and the place behind them spread from the paint round them.
-  if (medium !== "oil" || !o.realistic) {
-    const art = paintPhoto(stage, px, seen, medium, { paper: o.paper, detail, seed, close: !!o.realistic });
+  if (!own) {
+    const art = paintPhoto(stage, px, seen, medium, { paper: o.paper, detail, seed, close: !!o.realistic, near });
     if (film) { const x = art.canvas.getContext("2d")!, d = x.getImageData(0, 0, W, H); for (let i = 0; i < d.data.length; i += 4) { const [r, g, b] = faded(d.data[i]!, d.data[i + 1]!, d.data[i + 2]!); d.data[i] = r; d.data[i + 1] = g; d.data[i + 2] = b; } x.putImageData(d, 0, 0); }
     figure.drawImage(art.canvas, 0, 0); figure.globalCompositeOperation = "destination-in"; figure.drawImage(person.canvas, 0, 0); figure.globalCompositeOperation = "source-over"; ground.drawImage(emptied(art.canvas, person.canvas), 0, 0); ground.globalCompositeOperation = "destination-over"; ground.drawImage(art.canvas, 0, 0); ground.globalCompositeOperation = "source-over";
   } else {
   const place = createRepainter(stage, { ...look, detail: detail * 0.8, line: false }), back = plane.sprite(place.paint(canvas2pixels(emptied(photo.canvas, person.canvas)), { figure: { width: 1, height: 1, alpha: new Uint8Array([255]) }, ground: false, fresh: true })); stage.render();
   ground.drawImage(stage.canvas, 0, 0, W, H); back.remove(); place.dispose();
   const painter = createRepainter(stage, { ...look, detail, line: "own", seed: seed + "figure" }); figure.drawImage(painter.paint(px, { figure: mask, ground: false, fresh: true, ...(seen.skin && { fine: cover(seen.skin), faces: seen.faces }), ...(seen.hair && { hair: cover(seen.hair) }) }).toCanvas(), 0, 0, W, H); painter.dispose();
+  for (const c of paintHeads(stage, W, H, near, "oil", { paper: o.paper, detail, seed })) figure.drawImage(c.canvas, 0, 0);
   }
   if (kept !== "none") {
     const own = canvas(W, H), d = new ImageData(new Uint8ClampedArray(px.data), W, H); if (film) for (let i = 0; i < d.data.length; i += 4) { const [r, g, b] = faded(d.data[i]!, d.data[i + 1]!, d.data[i + 2]!); d.data[i] = r; d.data[i + 1] = g; d.data[i + 2] = b; } own.putImageData(d, 0, 0);

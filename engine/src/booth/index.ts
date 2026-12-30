@@ -7,6 +7,8 @@ import { createFinder, createRepainter } from "../repaint/index.ts";
 import { hexToRgb } from "../colour.ts";
 import { rect } from "../shapes.ts";
 import { arrange, cardOf, dressed, paintCard, paintMounts, paintStickers, patternOf, writeWords } from "./design.ts";
+import { heads, smallFaces, smallNotes } from "./closer.ts";
+import { paintHeads, paintPhoto } from "./reveal.ts";
 import { SPOTS } from "./worlds.ts";
 import type { Clip } from "../flipbook/clip.ts";
 import type { FoundFace, Mark, PeopleFinder } from "../people/index.ts";
@@ -26,7 +28,7 @@ export type { Moment, Spot, World, WorldName } from "./worlds.ts";
 
 /** A picture of someone. With drawings of the same moment a little apart, taken from a film, the figure moves by itself. */
 export interface Sitting { width: number; height: number; frames: readonly CanvasImageSource[]; /** Faces pointed out by hand, for when one is missed. */ marks?: readonly Mark[] }
-export interface BoothOptions extends Pick<RepaintOptions, "colours" | "detail" | "line"> { seed?: string; signal?: AbortSignal; /** Called after each painting. */ onPicture?: (picture: OffscreenCanvas, done: number, of: number) => void }
+export interface BoothOptions extends Pick<RepaintOptions, "colours" | "detail" | "line"> { seed?: string; /** Every picture close to its photo, as photo-clip paints a realistic one. */ realistic?: boolean; /** Paint faces too small for the brush closer to the photo. Default true. */ closer?: boolean; signal?: AbortSignal; /** Called after each painting. */ onPicture?: (picture: OffscreenCanvas, done: number, of: number) => void }
 /** pictures[i][k] is picture i, drawing k of three. */
 export interface Strip { /** What to tell the person: a face or a figure that could not be found, and what to do. */ notes: string[]; title: string; card: Hex; width: number; height: number; /** Where each picture is on the strip. */ frames: Rect[]; pictures: OffscreenCanvas[][]; /** The strip in its k-th drawing. */ strips: OffscreenCanvas[] }
 
@@ -62,21 +64,30 @@ export async function makeStrip(createStage: (o: StageOptions) => Promise<Stage>
   for (const [i, frame] of plan.frames.entries()) {
     const { w: W, h: H } = frame, s = sittings[i % sittings.length]!, spot = (world?.spots ?? SPOTS)[i % 4]!, drawings: OffscreenCanvas[] = [], stage = await createStage({ width: W, height: H, seed, paper: world?.paper ?? "#fbf6ea" }), plane = stage.plane("booth", { depth: 1 });
     try {
-      const back = world && stage.layer({ w: W, h: H, seed: seed + "back" }), front = world && stage.layer({ w: W, h: H, seed: seed + "front" }); type Placing = ReturnType<typeof plane.sprite> | null; let figure: Placing = null, over: Placing = null; if (back) plane.sprite(back);
+      const back = world && stage.layer({ w: W, h: H, seed: seed + "back" }), front = world && stage.layer({ w: W, h: H, seed: seed + "front" }); type Placing = ReturnType<typeof plane.sprite> | null; let figure: Placing = null, over: Placing = null, near: Placing = null, set: Layer | null = null, still: CanvasImageSource | null = null; if (back) plane.sprite(back);
       const painter = createRepainter(stage, { width: W, height: H, colours: o.colours, detail: o.detail ?? 0.75, line: o.line ?? "own", seed: seed + i, sight: 700, ...(world && { recolour }) });
       // The place behind them is painted once, as closely as they are but calmer, and the people over it in colours of their own.
-      const place = world ? null : createRepainter(stage, { width: W, height: H, colours: o.colours, detail: (o.detail ?? 0.75) * 0.8, line: false, seed: seed + i + "place", sight: 700 }), whole: Alpha = { width: 1, height: 1, alpha: new Uint8Array([255]) };
+      const place = world || o.realistic ? null : createRepainter(stage, { width: W, height: H, colours: o.colours, detail: (o.detail ?? 0.75) * 0.8, line: false, seed: seed + i + "place", sight: 700 }), whole: Alpha = { width: 1, height: 1, alpha: new Uint8Array([255]) };
       for (let phase = 0; phase < PHASES; phase++) {
         o.signal?.throwIfAborted();
         const image = s.frames[Math.min(phase, s.frames.length - 1)]!, name = several ? `Picture ${(i % sittings.length) + 1}` : "Your picture"; let seen = known.get(image);
         if (!seen) { seen = find({ people, any }, image, s.width, s.height, s.marks, world ? name + ": " : null); known.set(image, seen); }
-        const at = world ? placing(seen, s, spot, W, H, world.floor?.[i % 4] ?? 0.88, world.side ?? 0, several) : { x: W / 2, y: H / 2, w: W, h: H, turn: 0, flip: false }, lay = (src: CanvasImageSource) => { const c = new OffscreenCanvas(W, H), x = c.getContext("2d", { willReadFrequently: true })!; x.translate(at.x, at.y); x.rotate(at.turn); x.scale(at.flip ? -1 : 1, 1); x.imageSmoothingQuality = "high"; x.drawImage(src, -at.w / 2, -at.h / 2, at.w, at.h); return x.getImageData(0, 0, W, H); };
+        const at = world ? placing(seen, s, spot, W, H, world.floor?.[i % 4] ?? 0.88, world.side ?? 0, several) : { x: W / 2, y: H / 2, w: W, h: H, turn: 0, flip: false }, sheet = (src: CanvasImageSource, z = 1) => { const c = new OffscreenCanvas(Math.round(W * z), Math.round(H * z)), x = c.getContext("2d", { willReadFrequently: true })!; x.scale(c.width / W, c.height / H); x.translate(at.x, at.y); x.rotate(at.turn); x.scale(at.flip ? -1 : 1, 1); x.imageSmoothingQuality = "high"; x.drawImage(src, -at.w / 2, -at.h / 2, at.w, at.h); return c; }, lay = (src: CanvasImageSource) => sheet(src).getContext("2d")!.getImageData(0, 0, W, H);
         if (!phase && i < sittings.length) notes.push(...remarks(seen, name, !!world));
         const px = lay(image), cover = (c: OffscreenCanvas): Alpha => { const d = lay(c).data, alpha = new Uint8Array(W * H); for (let q = 0; q < alpha.length; q++) alpha[q] = d[q * 4 + 3]!; return { width: W, height: H, alpha }; }, mask = cover(seen.mask);
         const move = ([x, y]: readonly [number, number]): readonly [number, number] => { const u = (x - 0.5) * at.w * (at.flip ? -1 : 1), v = (y - 0.5) * at.h, c = Math.cos(at.turn), q = Math.sin(at.turn); return [(at.x + u * c - v * q) / W, (at.y + u * q + v * c) / H]; }, faces = seen.faces.map((f) => { const [x, y] = move([f.x, f.y]); return { x, y, eyes: f.eyes, size: (f.size * at.h) / H, points: f.points && f.points.map(move) }; });
         if (place && (!phase || s.frames.length > 1)) { const all = place.paint(px, { figure: whole, ground: false, fresh: true }); if (!phase) plane.sprite(all); }
-        const layer = painter.paint(px, { figure: mask, ...(seen.skin && { fine: cover(seen.skin), faces }), ...(seen.hair && { hair: cover(seen.hair) }), ground: false, fresh: s.frames.length === 1 }), moment = { w: W, h: H, u: Math.min(W, H), i: i % 4, phase, seed: seed + i + "-" + phase };
-        figure?.remove(); over?.remove(); if (world) { back!.clear(); world.behind({ ...moment, layer: back! }); } figure = plane.sprite(layer); if (world) { front!.clear(); world.before({ ...moment, layer: front! }); over = plane.sprite(front!); }
+        // Small faces, and with realistic the whole picture, are painted as photo-clip paints them: once for each photo, so they hold still.
+        const placedFaces = faces.map((f, q) => ({ ...f, turn: (at.flip ? -1 : 1) * seen!.faces[q]!.turn + at.turn, low: f.y + ((seen!.faces[q]!.low - seen!.faces[q]!.y) * at.h) / H })), small = smallFaces(placedFaces, W, H);
+        if (!phase && i < sittings.length) notes.push(...smallNotes(seen.faces.filter((_, q) => small.includes(placedFaces[q]!)).sort((a, b) => b.size - a.size), s.height, o.closer !== false, name + ": "));
+        if (still !== image) {
+          still = image; set = null; const tint = world ? recolour : undefined, list = o.closer === false || !small.length ? [] : heads(sheet(image, Math.max(1, Math.min(3, s.width / at.w))), W, H, small, (c, m) => find({ people, any }, c, c.width, c.height, m, null), tint), how = { detail: o.detail ?? 0.85, seed: seed + i + "close", close: !!o.realistic }, c = new OffscreenCanvas(W, H), x = c.getContext("2d")!;
+          if (o.realistic) { const own = new ImageData(new Uint8ClampedArray(px.data), W, H); if (tint) for (let q = 0; q < own.data.length; q += 4) own.data.set(tint(own.data[q]!, own.data[q + 1]!, own.data[q + 2]!), q); x.drawImage(paintPhoto(stage, own, { ...seen, faces: placedFaces, mask: sheet(seen.mask), skin: seen.skin && sheet(seen.skin), hair: seen.hair && sheet(seen.hair), worn: seen.worn && sheet(seen.worn) }, "gouache", { ...how, near: list }).canvas, 0, 0); if (world) { x.globalCompositeOperation = "destination-in"; x.drawImage(sheet(seen.mask), 0, 0); } }
+          else for (const coat of paintHeads(stage, W, H, list, "gouache", how)) x.drawImage(coat.canvas, 0, 0);
+          if (o.realistic || list.length) { set = stage.layer({ w: W, h: H, seed: seed + i + "near" }); set.paste(x.getImageData(0, 0, W, H)); }
+        }
+        const layer = o.realistic ? null : painter.paint(px, { figure: mask, ...(seen.skin && { fine: cover(seen.skin), faces }), ...(seen.hair && { hair: cover(seen.hair) }), ground: false, fresh: s.frames.length === 1 }), moment = { w: W, h: H, u: Math.min(W, H), i: i % 4, phase, seed: seed + i + "-" + phase };
+        figure?.remove(); over?.remove(); if (world) { back!.clear(); world.behind({ ...moment, layer: back! }); } if (layer) figure = plane.sprite(layer); near?.remove(); near = set && plane.sprite(set); if (world) { front!.clear(); world.before({ ...moment, layer: front! }); over = plane.sprite(front!); }
         stage.render(); const c = new OffscreenCanvas(W, H); c.getContext("2d")!.drawImage(stage.canvas, 0, 0, W, H); drawings.push(c); o.onPicture?.(c, i * PHASES + phase + 1, count * PHASES); await breath();
         if (!phase) placed.push({ ...frame, faces: faces.map((f) => ({ x: frame.x + f.x * W, y: frame.y + f.y * H, r: f.size * H * 0.62 })), person: (x, y) => { const X = Math.round(x - frame.x), Y = Math.round(y - frame.y); return X < 0 || Y < 0 || X >= W || Y >= H ? 0 : mask.alpha[Y * W + X]! / 255; } });
       }

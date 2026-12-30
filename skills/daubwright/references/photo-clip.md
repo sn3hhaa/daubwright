@@ -17,6 +17,7 @@ node "$S/scripts/photo-clip.mjs" photo.jpg --film --blink --keep photo --out cli
 | `--reveal` | begins with the real photo and paints over it, faces first, until it is the whole painting. Use it for "turn this photo into a painting" as a film, a memory film, "start with the real picture" |
 | `--look` | `gouache` (the house look: washes, loose strokes, chalk; the default), `oil`, `pastel` (chalk), `pencil`, `coloured-pencil`, `watercolour`, `mixed` (chalk, pencil and watercolour together) |
 | `--realistic` | close to the photo. Only when they ask for a realistic, exact or lifelike painting |
+| `--closer` | faces too small to paint well. `auto` (default): each is painted closer to the photo than the rest, from an enlarged part of it, with a soft edge, and the script says which and how small. `off`: like the rest |
 | `--paper` | `light`, `dark` or #rrggbb. Pastel and mixed are on dark paper unless told |
 | `--still` | one finished picture, .png |
 | `--outline` | lines traced from the photo: `chalk`, `pencil` or #rrggbb. With `--reveal` they draw on before the paint |
@@ -34,7 +35,9 @@ node "$S/scripts/photo-clip.mjs" photo.jpg --film --blink --keep photo --out cli
 
 **Take only what they asked for.** Lines, dust, accents, glow and a moving camera are each off in a reveal until their words call for them. A material they name is the `--look`; none named is the house look. Every look is the same painter in another material. A named artist or style is painted in the same hand ([visual-language.md](visual-language.md)): pick the material and paper nearest to it, and say what you chose. If the style needs its own colours or stroke movement, which these options do not have, draw the scene anew from the photo ([workflows](workflows.md)).
 
-**Choose `--keep` from their words.** "Keep the photo real", "don't change the picture": `--keep photo`; the people real in a painted place: `person`. Without such words, `none`. If a small or half-hidden face cannot be recognised, use a larger `--size` or mark it with `--face`, then `--realistic`. When something is not right, change these options: do not grade the clip again or add effects with a script of your own.
+**Choose `--keep` from their words.** "Keep the photo real", "don't change the picture": `--keep photo`; the people real in a painted place: `person`. Without such words, `none`. **Small faces.** A face lower than about a sixth of the picture's shorter side is too small for the usual brush. It is found and painted closer to the photo by itself. A `look:` line names it on the first still or sheet: tell the person then, before a long film, and offer what helps most, a photo cropped closer round the people. Bodies, clothes and hands stay loose. Large faces are painted as always.
+
+**If a painted face is weak, improve the paint:** a closer crop, a larger `--size`, `--detail 1`, `--face` on one it missed, then `--realistic` for the whole picture. Never put the real photo, or `--keep`, in its place unless they asked to keep it real. When something is not right, change these options: do not grade the clip again or add effects with a script of your own.
 
 Open the sheet beside the photo before saving the clip: would a friend know who it is, and is nothing torn at the edge of the figure? Read every `look:` line.
 

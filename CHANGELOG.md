@@ -2,11 +2,19 @@
 
 Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The first tagged release is 0.2.1. `npx skills add` installs what is on the `main` branch.
 
-## Unreleased
+## [0.2.5](https://github.com/sn3hhaa/daubwright/releases/tag/v0.2.5), 2026-12-30
 
 ### Added
 
+- `photo-clip.mjs` and `photobooth.mjs` say when a face is too small to paint well: which face, how small, what was done and what else helps. It is said with the first still, sheet or strip.
+- Small faces are painted closer to the photo by themselves, from an enlarged part of it, with a soft edge into the rest. Large faces and everything else are painted as before. `--closer off` turns it off.
+- `photobooth.mjs --realistic`: a strip in which every picture is painted close to its photo.
+- The full guide as a PDF, linked from the README.
 - How to update the Skill, in the README and the agent tutorial.
+
+### Changed
+
+- The guides say to improve a weak painted face with these options, and to use the real photo only when the person asks for it.
 
 ## [0.2.4](https://github.com/sn3hhaa/daubwright/releases/tag/v0.2.4), 2026-12-30
 
