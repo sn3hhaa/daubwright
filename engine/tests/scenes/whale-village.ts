@@ -1,6 +1,6 @@
 // A whale heaves up out of a dark evening sea with a sleeping village on its back.
-import * as d from "../src/index.ts";
-import type { Hex, StageOptions } from "../src/types.ts";
+import * as d from "../../src/index.ts";
+import type { Hex, StageOptions } from "../../src/types.ts";
 
 export default async function (options: Partial<StageOptions> = {}) {
   const wind = d.curve([[-40, 470], [220, 250], [520, 90], [860, 40], [1240, 110]]), swell = d.curve([[-40, 690], [260, 742], [640, 716], [940, 760], [1240, 690]]);

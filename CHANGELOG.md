@@ -12,6 +12,7 @@ Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic V
 - "Start from the light" in the colour guide, a landscape guide for a mountain, a beach, a forest and a night sky, and a section on hands.
 - `capture.mjs --joins`: a sheet of frames every quarter second around each cut of a film, and a warning where nothing moves.
 - Step-by-step "How to use it" instructions and a list of limits in the README.
+- An index of the documents in `docs/README.md`.
 
 ### Changed
 
@@ -23,6 +24,7 @@ Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic V
 - The guide no longer tells agents to build hands from separate fingers.
 - Pale areas take less dark mottling, so cream, sand and white no longer look stained. Faces have `plain: true`, and arms and hands use it, so skin stays even.
 - A capture that runs out of time says how to give it more.
+- The documents have plainer names, and working notes and old demos are gone.
 - The scripts also find a Chromium installed by Playwright, in `PLAYWRIGHT_BROWSERS_PATH`, `/opt/pw-browsers` or its cache folder, as in some online sandboxes.
 - `node tools/zip.mjs` builds `daubwright.zip`, the Skill as one download, and checks its size, name and description.
 
@@ -43,10 +45,9 @@ Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic V
 - Export to PNG, JPG, WebP, GIF, PDF, MP4 (with your own FFmpeg) and single HTML files.
 - Six starters and five examples.
 - Quick start, five tutorials, architecture and licensing notes, contribution guide, code of conduct and project records.
-- A README showcase, filled from `docs/showcase/pieces.json` by `tools/showcase.mjs`.
+- A README showcase, filled from `tools/showcase.json` by `tools/showcase.mjs`.
 - A README with a wide banner, painted pictures and a flowchart, which says how Daubwright was built with Capy.
 - A gallery of pictures, posters and comics, each with its request and its program.
-- A guide to building a creative Agent Skill with Capy, in `docs/built-with-capy.md`.
 - Finger frame: a page and a script that turn a clip of someone framing a view with their fingers into a painting, hands and scenery included, with another world inside the frame. Four worlds; an option keeps the surroundings as filmed; vertical, square and landscape MP4. Tested on computer-made hands only.
 
 ### Removed

@@ -1,6 +1,6 @@
 // The night train swings round a bay, and its smoke breaks up into birds.
-import * as d from "../src/index.ts";
-import type { StageOptions } from "../src/types.ts";
+import * as d from "../../src/index.ts";
+import type { StageOptions } from "../../src/types.ts";
 
 export default async function (options: Partial<StageOptions> = {}) {
   const bend = d.curve([[330, 300], [250, 340], [300, 430], [470, 500], [680, 560], [860, 620]]), smoke = d.curve([[820, 330], [800, 210], [690, 130], [500, 120], [300, 80]]);

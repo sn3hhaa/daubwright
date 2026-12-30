@@ -10,7 +10,7 @@ for (const name of scenes) {
   const cell: Record<string, number> = {};
   for (const backend of ["webgl2", "cpu"]) {
     const paint: number[] = [];
-    for (let i = 0; i < runs; i++) { const page = await browser.newPage(); const s = await shoot(page, "engine/scenes/" + name + ".ts", { backend }); paint.push(s.paint); if (s.gpu !== "none") gpu = s.gpu; await page.close(); }
+    for (let i = 0; i < runs; i++) { const page = await browser.newPage(); const s = await shoot(page, "engine/tests/scenes/" + name + ".ts", { backend }); paint.push(s.paint); if (s.gpu !== "none") gpu = s.gpu; await page.close(); }
     cell[backend] = mid(paint);
   }
   rows.push(`| ${name}, first picture | ${cell.webgl2!.toFixed(0)} | ${cell.cpu!.toFixed(0)} |`);

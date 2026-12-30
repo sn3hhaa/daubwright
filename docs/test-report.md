@@ -37,7 +37,7 @@ These were run on 2026-12-29 with version 0.2.0; the files that installing depen
 
 ## Documents
 
-Every command in the quick start and tutorials 1 to 4 was copied out of the pages and run in order, except `serve.mjs`, which waits for a visitor. All succeeded. Tutorial 4 lights two lanterns with the pointer, all five with a longer script, and none after "Again". Every link inside the repository resolves; external links were not checked again. Tutorial 5 tells of a run made before the default hand was loosened.
+Every command in [Paint with code](paint-with-code.md) and tutorials 1 to 4 was copied out of the pages and run in order, except `serve.mjs`, which waits for a visitor. All succeeded. Tutorial 4 lights two lanterns with the pointer, all five with a longer script, and none after "Again". Every link inside the repository resolves; external links were not checked again. Tutorial 5 tells of a run made before the default hand was loosened.
 
 ## Plain requests to fresh agents
 
@@ -53,10 +53,16 @@ After that round the outline was changed again: it is now a darker shade of the 
 
 The film guidance and the film starter are new in 0.2.1. The starter's cut was checked with `--joins`; no fresh agent has made a film with them yet.
 
+## Known weak spots
+
+- Small faces are simple. Hands are plain mittens, and a bent arm in a sleeve sometimes needs drawing by hand.
+- In 3D, ground close to the camera looks smooth.
+
 ## Not tested
 
 - macOS, Firefox, Safari, phones and tablets
 - Edge, and Windows beyond the small test above
 - a computer with a graphics card, so no claim about speed there
 - agents other than Claude
+- Claude in the browser (claude.ai)
 - motion was judged from still frames, a quarter of a second apart around cuts

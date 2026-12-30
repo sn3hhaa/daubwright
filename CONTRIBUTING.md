@@ -39,7 +39,7 @@ Open an issue with the command, the full message, your system, and the versions 
 
 Add pieces to the [gallery](gallery/README.md) only if you made them and agree to CC BY 4.0. Put each one in its own folder under `pictures`, `posters` or `comics`, with its program and the request behind it. Leave out photos of private people, and anything traced from work you do not own.
 
-To show a piece on the front page, follow [Adding a piece](docs/showcase/README.md).
+To change the pictures in the README, follow [these steps](tools/README.md).
 
 ## Licence
 

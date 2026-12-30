@@ -1,6 +1,6 @@
 // A swatch sheet: every mark at its defaults and at the ends of its range.
-import * as d from "../src/index.ts";
-import type { StageOptions } from "../src/types.ts";
+import * as d from "../../src/index.ts";
+import type { StageOptions } from "../../src/types.ts";
 
 export default async function (options: Partial<StageOptions> = {}) {
   const s = await d.createStage({ width: 1200, height: 835, seed: "swatch", ...options });

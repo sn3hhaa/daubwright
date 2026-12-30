@@ -1,6 +1,6 @@
 // A small dragon asleep round a warm teapot. Square format, lamplight palette.
-import * as d from "../src/index.ts";
-import type { Hex, Point, StageOptions } from "../src/types.ts";
+import * as d from "../../src/index.ts";
+import type { Hex, Point, StageOptions } from "../../src/types.ts";
 
 export default async function (options: Partial<StageOptions> = {}) {
   const s = await d.createStage({ width: 1000, height: 1000, seed: "dragon", paper: "#fbe9cf", ...options });

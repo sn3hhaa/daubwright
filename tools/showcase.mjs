@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Fills the showcase blocks of README.md from docs/showcase/pieces.json: node tools/showcase.mjs [--check]
-// docs/showcase/README.md explains the fields. With no pieces, the blocks stay empty.
+// Fills the showcase blocks of README.md from tools/showcase.json: node tools/showcase.mjs [--check]
+// tools/README.md explains the fields. With no pieces, the blocks stay empty.
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -11,7 +11,7 @@ const FIELDS = ["kind", "title", "request", "alt", "media", "source", "painter",
 const escape = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/\|/g, "&#124;");
 
 function problems(pieces) {
-  if (!Array.isArray(pieces)) return ["pieces.json must hold a list"];
+  if (!Array.isArray(pieces)) return ["showcase.json must hold a list"];
   const found = [];
   pieces.forEach((p, i) => {
     const say = (text) => found.push("piece " + (i + 1) + (p.title ? " (" + p.title + ")" : "") + ": " + text), inside = (f) => !path.relative(root, path.resolve(root, f)).startsWith("..");
@@ -52,8 +52,8 @@ function blocks(pieces) {
 }
 
 let pieces;
-try { pieces = JSON.parse(readFileSync(path.join(root, "docs/showcase/pieces.json"), "utf8")); }
-catch (e) { console.error("docs/showcase/pieces.json: " + e.message); process.exit(1); }
+try { pieces = JSON.parse(readFileSync(path.join(root, "tools/showcase.json"), "utf8")); }
+catch (e) { console.error("tools/showcase.json: " + e.message); process.exit(1); }
 const found = problems(pieces);
 if (found.length) { console.error(found.join("\n")); process.exit(1); }
 const before = readFileSync(readme, "utf8");

@@ -22,7 +22,6 @@
   <a href="#how-to-use-it"><b>How to use it</b></a> &nbsp;·&nbsp;
   <a href="#how-it-works"><b>How it works</b></a> &nbsp;·&nbsp;
   <a href="#built-with-capy"><b>How it was made</b></a> &nbsp;·&nbsp;
-  <a href="docs/built-with-capy.md"><b>Build your own</b></a> &nbsp;·&nbsp;
   <a href="#credits-and-licence"><b>Credits</b></a>
 </p>
 
@@ -56,7 +55,7 @@ piece and the program behind it, so you can change one leaf and keep everything 
 </table>
 <!-- /showcase:pieces -->
 
-<p align="center"><a href="gallery/README.md"><b>See the gallery: pictures, posters and comics</b></a></p>
+<p align="center"><a href="gallery/README.md"><b>See the gallery</b></a></p>
 
 <a id="install"></a>
 
@@ -65,25 +64,19 @@ piece and the program behind it, so you can change one leaf and keep everything 
 A Skill is a folder of instructions and tools that your AI agent reads. You add it once, then ask for pictures in plain words.
 
 1. **Check what you need.**
-   - An AI agent that can run commands and look at pictures, such as [Claude Code](https://claude.com/claude-code).
+   - Your AI agent (one that can run commands and look at pictures).
    - [Node.js](https://nodejs.org) 22 or newer.
-   - Chrome, Chromium or Edge.
-   - [FFmpeg](https://ffmpeg.org), only if you want MP4 videos.
+   - Chrome, Edge or Chromium: the Skill paints inside it, out of sight. Most computers already have one.
+   - [FFmpeg](https://ffmpeg.org), only for MP4 videos.
 2. **Make a new folder** and open a terminal in it.
-3. **Add the Skill.** For Claude Code, run:
-
-   ```bash
-   npx skills add sn3hhaa/daubwright -a claude-code --copy -y
-   ```
-
-   For another agent, run this and choose yours from the list:
+3. **Add the Skill.** It asks which agent you use; pick yours.
 
    ```bash
    npx skills add sn3hhaa/daubwright
    ```
 
-   If you are asked to install a package called `skills`, say yes. It is the installer.
-4. **Start your agent in the same folder.** For Claude Code, type `claude`.
+   If it asks to install a package called `skills`, say yes. That is the installer.
+4. **Start your agent in the same folder.**
 5. **Ask for what you want, in your own words.** For example:
    - A picture: "Paint a fox asleep on a red armchair, late afternoon light."
    - A poster: "Paint a poster of a lemon tree with the words SUMMER MARKET, SATURDAY 10 TO 4."
@@ -99,7 +92,8 @@ A Skill is a folder of instructions and tools that your AI agent reads. You add 
 **Want more?**
 
 - [Tutorials](docs/tutorials/README.md): five small projects to follow step by step.
-- [Quick start](docs/quick-start.md): for people who want to write the paint code themselves, without an agent.
+- [Paint with code](docs/paint-with-code.md): a quick start for people who want to write the paint code themselves, without an agent.
+- [All documents](docs/README.md), in reading order.
 
 ## How it works
 
@@ -134,7 +128,7 @@ flowchart LR
 | Your own video and photos | [`repaint`](engine/src/repaint) paints your video again from its shapes, frame by frame. The [flipbook](skills/daubwright/assets/flipbook) and [photobooth](skills/daubwright/assets/photobooth) pages open with a double click, and your files stay on your computer. |
 | Checking and saving | [`look.mjs`](skills/daubwright/scripts/look.mjs) helps the agent judge a picture. [`capture.mjs`](skills/daubwright/scripts/capture.mjs) saves the files. |
 
-More detail is in the [architecture notes](docs/architecture.md).
+More detail is in [How the engine works](docs/how-the-engine-works.md).
 
 ## Tech stack
 
@@ -146,7 +140,7 @@ More detail is in the [architecture notes](docs/architecture.md).
 | Rendering | Headless Chrome, Chromium or Edge, driven by Node.js |
 | GIF and MP4 | gifenc (included), FFmpeg (yours) |
 | Tests | Node's test runner, Playwright |
-| Built with | Claude agents in [Capy](https://capy.ai) |
+| Built with | AI agents in [Capy](https://capy.ai) |
 
 The installed Skill has no packages to download and paints without a network. Only finger frames need a one-time download.
 
@@ -160,19 +154,18 @@ The installed Skill has no packages to download and paints without a network. On
 - **It isn't for photoreal, pixel-art or flat vector pictures.**
 - **Finger frames are tested on computer-made hands only**, not yet on a real person's. They need good light and a one-time 17 MB hand-tracking download ([how](skills/daubwright/references/finger-frame.md)).
 - **It is tested mainly on Linux.** On Windows there has been one small test, on one laptop: installing, starting a piece and saving a picture worked. It has not been tested on a Mac.
-- **Only Claude agents have been tested.** Others may work, but nobody has checked.
 
-The [test report](docs/project/TEST_REPORT.md) has the details.
+The [test report](docs/test-report.md) has the details.
 
 ## Repository layout
 
 ```
 skills/daubwright/   the Skill, all that gets installed: guides, engine, tools, examples
-engine/              the engine's TypeScript source, demos and tests
+engine/              the engine's TypeScript source and its tests
 gallery/             pictures, posters and comics, each with its program
-docs/                tutorials, the Capy guide, architecture, README media and project notes
+docs/                tutorials, guides, the test report and this page's banner
 tests/               checks for the Skill, its tools and this page
-tools/               fills in the pictures on this page
+tools/               the list of pictures on this page, and small scripts for maintainers
 ```
 
 To help, read [Contributing](CONTRIBUTING.md) and the [roadmap](ROADMAP.md).
@@ -182,8 +175,6 @@ To help, read [Contributing](CONTRIBUTING.md) and the [roadmap](ROADMAP.md).
 Daubwright was built in [Capy](https://capy.ai). One Captain, an agent that runs other agents, took the direction and split the
 work into parallel threads: the engine, the Skill, the tests and the art. Pictures came back, notes went in, and the threads
 repainted until they were right.
-
-**Want to make your own Skill this way?** Follow [How to build a creative Agent Skill with Capy](docs/built-with-capy.md).
 
 ## Credits and licence
 

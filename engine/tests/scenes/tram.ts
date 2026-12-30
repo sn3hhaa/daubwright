@@ -1,6 +1,6 @@
 // The last tram, in the rain. Night colours, one warm thing, everything else reflected.
-import * as d from "../src/index.ts";
-import type { Hex, Point, StageOptions } from "../src/types.ts";
+import * as d from "../../src/index.ts";
+import type { Hex, Point, StageOptions } from "../../src/types.ts";
 
 export default async function (options: Partial<StageOptions> = {}) {
   const W = 1280, H = 800, s = await d.createStage({ width: W, height: H, seed: "tram", paper: "#efe6dc", ...options });
