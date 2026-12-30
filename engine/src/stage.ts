@@ -159,7 +159,7 @@ export function createStageCore(options: StageOptions): StageCore {
     try { for (const s of [ground, ...planes, ...layers]) s.replay(); compose(); }
     catch (error) { if (typeof window !== "undefined" && window.__daubwright) window.__daubwright = { ...window.__daubwright, ready: false, error: String(error) }; }
   };
-  for (const name of ["wash", "scumble", "stroke", "contour", "hatch", "dabs", "clear"] as const) Object.assign(stage, { [name](...args: unknown[]) { check(); (ground[name] as (...a: unknown[]) => unknown)(...args); return this; } });
+  for (const name of ["wash", "scumble", "stroke", "contour", "hatch", "dabs", "oil", "clear"] as const) Object.assign(stage, { [name](...args: unknown[]) { check(); (ground[name] as (...a: unknown[]) => unknown)(...args); return this; } });
   Object.assign(stage, { view: (o: Parameters<Surface["view"]>[0]) => ground.view(o) });
   return stage as unknown as StageCore;
 }

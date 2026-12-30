@@ -37,6 +37,8 @@ export function findChrome() {
   return found;
 }
 
+/** How long a page may do nothing before it is taken to be stuck, in ms. */
+const QUIET = 12000;
 /** What a rendered stage exposes to scripts. */
 export const HOOK = "window.__daubwright";
 
@@ -86,13 +88,15 @@ export async function openPage(url, { width = 1280, height = 900, timeout = 1200
     ws = new WebSocket(endpoint);
     await new Promise((r, j) => { ws.onopen = r; ws.onerror = () => j(new Error("cannot reach Chrome DevTools")); });
     let id = 0, session;
-    const waiting = new Map(), errors = [], warnings = [];
+    const waiting = new Map(), errors = [], warnings = [], loading = new Set();
     ws.onmessage = ({ data }) => {
       const m = JSON.parse(data);
       if (m.id) { const w = waiting.get(m.id); waiting.delete(m.id); if (w) m.error ? w.reject(new Error(m.error.message)) : w.resolve(m.result); }
       else if (m.method === "Runtime.exceptionThrown") errors.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text);
       else if (m.method === "Runtime.consoleAPICalled" && m.params.type === "error") errors.push(m.params.args.map((a) => a.value ?? a.description).join(" "));
       else if (m.method === "Runtime.consoleAPICalled" && m.params.type === "warning") warnings.push(m.params.args.map((a) => a.value ?? a.description).join(" "));
+      else if (m.method === "Network.requestWillBeSent") loading.add(m.params.requestId);
+      else if (m.method === "Network.loadingFinished" || m.method === "Network.loadingFailed") loading.delete(m.params.requestId);
       else if (m.method === "Network.responseReceived" && m.params.response.status >= 400 && !m.params.response.url.endsWith("/favicon.ico")) errors.push(m.params.response.status + " " + m.params.response.url);
     };
     ws.onclose = () => { for (const w of waiting.values()) w.reject(new Error("Chrome closed")); waiting.clear(); };
@@ -112,12 +116,16 @@ export async function openPage(url, { width = 1280, height = 900, timeout = 1200
     await send("Page.addScriptToEvaluateOnNewDocument", { source: "globalThis.__daubwrightCapture = { scale: " + scale + " };" });
     await send("Page.navigate", { url });
     const until = Date.now() + timeout;
-    let info;
+    let info, quiet = Date.now(), marks = -1;
     while (true) {
+      const asked = Date.now(), page = await evaluate("({ marks: globalThis.__daubwrightMarks ?? 0, loaded: document.readyState === 'complete' })");
+      // A page that is painting makes marks, or is too busy to answer. One that does neither for a while will never be ready.
+      if (!page.loaded || loading.size || page.marks !== marks || Date.now() - asked > 1000) { quiet = Date.now(); marks = page.marks; }
       info = await evaluate("(() => { const h = " + HOOK + "; return h && { ready: h.ready, error: h.error, kind: h.kind, width: h.width, height: h.height, frames: h.frames, fps: h.fps, joins: h.joins }; })()");
       if (info?.error) throw new Error("page failed: " + info.error);
       if (info?.ready) break;
       if (errors.length) throw new Error("page failed: " + errors.join("\n"));
+      if (Date.now() - quiet > QUIET) throw new Error(marks ? "the page stopped painting but never said it was ready. End main.js with one of stage.render(), stage.loop({ ... }).play(), stage.pages([...]) or stage.world({ ... }), and check that no await before it is still waiting." : "the page loaded but nothing was painted with the engine. In main.js, import createStage from \"./engine/index.js\", paint, and end with stage.render(), stage.loop({ ... }).play(), stage.pages([...]) or stage.world({ ... }). A page that draws in some other way cannot be saved with this script.");
       if (Date.now() > until) throw new Error("page was not ready after " + timeout + " ms. It must call stage.render(), loop, world or pages. For a long painting job raise --timeout.");
       await new Promise((r) => setTimeout(r, 60));
     }

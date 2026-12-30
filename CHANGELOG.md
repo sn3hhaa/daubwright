@@ -4,8 +4,23 @@ Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic V
 
 ## Unreleased
 
+## [0.2.3](https://github.com/sn3hhaa/daubwright/releases/tag/v0.2.3), 2026-12-30
+
+### Added
+
+- Thick paint: `oil` lays close, ridged strokes that follow a flow, with light on the ridges and a coat under them, so nothing stays bare. `currents` makes the flow from swirls, lines and waves. With `phase` the strokes move, and the loop closes without flicker. A guide to thick paint.
+- `photo-clip.mjs`: one photo becomes a painted clip that gently moves, with an old-film look if wanted. A guide to it.
+- `capture.mjs` says how many frames are painted and about how long is left.
+
+### Changed
+
+- The Skill answers any request for something to look at, in any style, whether or not it mentions paint. The engine always makes the art; hand-painted gouache and chalk is only the look when no other is asked for.
+- `SKILL.md` is shorter: three rules, one way of working for every request, and a table from what a thing does to the call that makes it.
+- Working inside a website, a game or another project: where the study goes, where the finished files go, and how to match what is there.
+
 ### Fixed
 
+- `capture.mjs` stops after about 12 seconds, and says what to do, when a page paints nothing with the engine or never says it is ready. It used to wait for the whole time limit.
 - Photo strip: hair is painted in locks and strands of its own colour, not as one flat cap. A hijab, a scarf or a hood stays cloth.
 - Photo strip: each iris is looked for in the photo, and both eyes get one size and one colour. Eyes the tool cannot place, or that look different ways, are kept close to the photo, and it says so.
 

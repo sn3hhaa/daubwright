@@ -15,6 +15,8 @@ import type { Hex, Layer, Rect, Stage, StageOptions } from "../types.ts";
 import type { Design, Placed } from "./design.ts";
 import type { Spot } from "./worlds.ts";
 
+export { movePhoto } from "./moving.ts";
+export type { Moving, MovingOptions } from "./moving.ts";
 export { SPOTS, worlds } from "./worlds.ts";
 export { sets, stickers } from "./stickers.ts";
 export type { Design, Sticker } from "./design.ts";
@@ -34,7 +36,7 @@ const PHASES = 3, breath = () => new Promise((r) => setTimeout(r));
 
 /** Who is in a picture: a mask, their faces, and the box they fill with the edges of the photo they run off. notes: what the person should know. */
 interface Found { mask: OffscreenCanvas; skin: OffscreenCanvas | null; hair: OffscreenCanvas | null; faces: FoundFace[]; box: { x0: number; x1: number; y0: number; y1: number }; cut: { left: boolean; right: boolean; top: boolean; foot: boolean; /** The sides cut across at the height of the faces, not only at the shoulders. */ beside: boolean }; people: boolean }
-function find(tools: { people: PeopleFinder; any: () => Finder }, image: CanvasImageSource, width: number, height: number, marks: readonly Mark[] = [], name: string | null = ""): Found {
+export function find(tools: { people: PeopleFinder; any: () => Finder }, image: CanvasImageSource, width: number, height: number, marks: readonly Mark[] = [], name: string | null = ""): Found {
   const k = Math.min(1, 1200 / Math.max(width, height)), w = Math.max(8, Math.round(width * k)), h = Math.max(8, Math.round(height * k)), c = new OffscreenCanvas(w, h), ctx = c.getContext("2d", { willReadFrequently: true })!; ctx.imageSmoothingQuality = "high"; ctx.drawImage(image, 0, 0, w, h);
   // People first, whatever else is in the picture. Without any, whatever stands out: a dog, a teapot.
   const px = ctx.getImageData(0, 0, w, h), rough = tools.any().find(px), seen = tools.people.find(px, marks, rough), m: Alpha = seen?.alpha ?? rough, n = m.width, N = m.height, cols = new Array<number>(n).fill(0), rows = new Array<number>(N).fill(0); const chin = seen?.faces.length ? Math.max(...seen.faces.map((f) => f.low)) * N : N; let beside = 0, sum = 0, west = 0, east = 0, north = 0, south = 0;

@@ -18,7 +18,7 @@ export function leaving(width: number, height: number, scale: number, seed: Seed
   return map;
 }
 
-const MARKS = ["wash", "scumble", "contour", "stroke", "hatch", "dabs", "paste"] as const;
+const MARKS = ["wash", "scumble", "contour", "stroke", "hatch", "dabs", "oil", "paste"] as const;
 /** A surface that takes only some kinds of mark. */
 export function only(surface: Surface, wanted: (kind: string) => boolean): Surface {
   const self: Surface = new Proxy(surface, { get(target, key) {

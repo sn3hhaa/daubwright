@@ -39,8 +39,8 @@ export const MAX_BLOOMS = 8;
 /** Vertices: x, y in target px; s along and length in units; v across, half width in units; pressure; tone; shade; two seeds. */
 export const RIBBON_FLOATS = 11;
 export interface RibbonJob extends MarkJob {
-  /** "bristle" is a loaded brush, "stick" is crayon, chalk or pencil. */
-  kind: "bristle" | "stick";
+  /** "bristle" is a loaded brush, "stick" is crayon, chalk or pencil, "oil" is thick paint with a height: its vertices hold red, green and blue for pressure, tone and shade, and a seed and a load for the two seeds. */
+  kind: "bristle" | "stick" | "oil";
   vertices: Float32Array;
   indices: Uint32Array;
   /** Bristle: how dry. Stick: how much the paper shows through. */
@@ -50,6 +50,9 @@ export interface RibbonJob extends MarkJob {
   /** Keep a bristle stroke inside the wash it belongs to. */
   mask: Mask | null;
   rough: number;
+  /** Oil: how high the paint stands, and where the light comes from, as a direction on the page. */
+  ridge?: number;
+  lamp?: readonly [number, number];
 }
 
 export interface Draw { target: Target; /** Design-px corners to output px: a, b, c, d, e, f as in canvas setTransform. */ matrix: readonly [number, number, number, number, number, number]; opacity: number; /** Brighten what is behind instead of covering it. */ light?: boolean }

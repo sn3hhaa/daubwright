@@ -99,7 +99,13 @@ await run(HELP, { out: { type: "string", multiple: true }, frame: { type: "strin
       if (opt.joins && !cuts.length) throw new Error("--joins: this film has no cuts. If it makes its shots itself, name the frames where they begin with --joins-at");
       if (cuts.some((c) => c >= info.frames)) throw new Error("--joins-at: the film has only " + info.frames + " frames");
       const frames = [];
-      if (book || (timed && (video || opt.sheet || opt.joins))) for (let i = 0; i < info.frames; i++) { await tab.evaluate(HOOK + ".render(" + i + ")"); frames.push(await tab.png()); }
+      if (book || (timed && (video || opt.sheet || opt.joins))) {
+        const began = Date.now(); let said = began;
+        for (let i = 0; i < info.frames; i++) {
+          await tab.evaluate(HOOK + ".render(" + i + ")"); frames.push(await tab.png());
+          if (Date.now() - said > 10000) { said = Date.now(); console.error("painted " + (i + 1) + " of " + info.frames + " frames, about " + Math.ceil(((said - began) / (i + 1)) * (info.frames - i - 1) / 1000) + " s left"); }
+        }
+      }
       else {
         if (timed) await tab.evaluate(HOOK + ".render(" + frame + ")");
         const every = 60 / fps;

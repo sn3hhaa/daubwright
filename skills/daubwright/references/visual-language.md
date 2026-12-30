@@ -35,7 +35,7 @@ You get it by painting with `hand.js` in the order of the template. This page sa
 | a pattern of hatching | `hatch` used to fill shapes | use `h.rub` once on the shaded side, and leave the rest |
 | digital speckle | chalk at one pressure, no film below | `h.rub`, not a bare `hatch` with high `tooth` |
 | a sticker on a backdrop | nothing touches the subject | `h.rub` a dark neighbour under it; let one shape cross its foot |
-| a clean, flat, vector look | shapes filled evenly, edges all alike | `h.model` or `h.brush` on every large form, `h.edge` instead of an even outline |
+| a clean, flat, vector look nobody asked for | shapes filled evenly, edges all alike | `h.model` or `h.brush` on every large form, `h.edge` instead of an even outline |
 | flat colour behind fine drawing | a plain `wash` for the background | `h.ground` with three to five neighbouring colours |
 | camouflage | too many hard patches | `busy: 0.1`, or colours closer together |
 | cartoon face | big glossy eyes, lashes, teeth | two dabs, one short line, one rubbed cheek |
@@ -49,4 +49,4 @@ Subject's line 0.4 to 0.6 %, thinning to half and swelling to 1.5 times. Free li
 
 ## Another style
 
-If the person asks for another style, theirs wins. Drop `hand.js`, paint with the marks in [painting.md](painting.md), and write in `BRIEF.md` what replaces each part above. Keep one paper for all marks and shapes before lines, and the work will still hold together. "Without outlines" in [brushwork.md](brushwork.md) covers flat and angular work.
+The person's style wins, and the same engine paints it. Name what makes that style and give each part a call: thick strokes `s.oil`; thin see-through layers `s.wash` with `mode: "glaze"`; flat printed areas `s.wash` with `patches: 0, mottle: 0.1, variation: 0.1, pooling: 0`; a graded print, the same with a soft darker wash `within` the shape; line `s.contour`, `s.stroke` or, for ink of changing width, `limb` shapes filled with a wash; dots `s.dabs`; pastel `h.rub` and `s.hatch`. Leave out the calls whose look the style does not have. Write the choice in `BRIEF.md`, keep one paper for everything, and paint shapes before lines. "Without outlines" in [brushwork.md](brushwork.md) covers flat and angular work.

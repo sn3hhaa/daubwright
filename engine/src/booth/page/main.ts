@@ -2,9 +2,9 @@
 import * as shapes from "../../shapes.ts";
 import { createStage } from "../../index.ts";
 import { openClip } from "../../flipbook/clip.ts";
-import { STRIP, filmLooks, filmSittings, makeStrip, sets, stickers, stripFilm, stripPdf, stripPng, worlds } from "../index.ts";
+import { STRIP, filmLooks, filmSittings, makeStrip, movePhoto, sets, stickers, stripFilm, stripPdf, stripPng, worlds } from "../index.ts";
 import type { Clip } from "../../flipbook/clip.ts";
-import type { Design, Look, Mark, Pattern, SetName, Sitting, Strip, World } from "../index.ts";
+import type { Design, Look, Mark, Moving, MovingOptions, Pattern, SetName, Sitting, Strip, World } from "../index.ts";
 import type { Hex } from "../../types.ts";
 import type { PageHook } from "../../../../skills/daubwright/assets/engine/engine-api.d.ts";
 
@@ -68,5 +68,9 @@ for (const b of document.querySelectorAll<HTMLButtonElement>("[data-save]")) b.a
 if (/^en-(US|CA)$/.test(navigator.language)) $<HTMLSelectElement>("paper").value = "letter";
 offer(); options();
 const hook: PageHook = { contract: 1, ready: true, kind: "still", width: 16, height: 16, canvas: $<HTMLCanvasElement>("strip"), hold: false }; window.__daubwright = hook;
-// For scripts/photobooth.mjs and tests.
-Object.assign(window, { booth: { get opened() { return opened; }, get said() { return $("say").hidden ? "" : $("say").textContent; }, get count() { return clip ? times.length : sittings.length; }, get notes() { return strip?.notes ?? []; }, worlds: () => Object.keys(list), sets: () => Object.keys(sets), stickers: () => Object.keys(stickers), /** A design of your own: with behind() it is a world, or else what goes round the photos. */ add(make: (s: typeof shapes) => World | Design) { const d = make(shapes); if ("behind" in d) { list.yours = d; offer(); } else own = d; return "behind" in d; }, paint, save } });
+let moving: Moving | null = null;
+/** For scripts/photo-clip.mjs: one opened photo as a clip, then its frames as JPEG or PNG data. */
+async function move(o: MovingOptions & { marks?: Mark[] } = {}) { const s = sittings[0]; if (!s) throw new Error("Open a photo first."); if (o.marks) s.marks = o.marks; moving = await movePhoto(createStage, s, o); const { width, height, frames, fps, notes } = moving; return { width, height, frames, fps, notes }; }
+async function frame(i: number): Promise<string> { if (!moving) throw new Error("Nothing is painted yet."); const b = new Uint8Array(await (await moving.draw(i).convertToBlob({ type: "image/png" })).arrayBuffer()); let s = ""; for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode(...b.subarray(i, i + 32768)); return btoa(s); }
+// For scripts/photobooth.mjs, scripts/photo-clip.mjs and tests.
+Object.assign(window, { booth: { get opened() { return opened; }, get said() { return $("say").hidden ? "" : $("say").textContent; }, get count() { return clip ? times.length : sittings.length; }, get notes() { return strip?.notes ?? []; }, worlds: () => Object.keys(list), sets: () => Object.keys(sets), stickers: () => Object.keys(stickers), /** A design of your own: with behind() it is a world, or else what goes round the photos. */ add(make: (s: typeof shapes) => World | Design) { const d = make(shapes); if ("behind" in d) { list.yours = d; offer(); } else own = d; return "behind" in d; }, paint, save, move, frame } });

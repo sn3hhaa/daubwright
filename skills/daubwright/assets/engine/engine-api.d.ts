@@ -42,6 +42,27 @@ export interface HatchOptions extends MarkOptions {
   smudge?: number;
 }
 export interface DabOptions extends MarkOptions { size?: number | readonly [number, number]; squash?: number; angle?: number; tooth?: number }
+/** Thick paint: loaded strokes with ridges that catch the light, running along a direction field. */
+export interface OilOptions extends Omit<MarkOptions, "color"> {
+  /** One colour, a list that neighbouring strokes drift through, or the colour (or list) of each place, such as one read from a photo. */
+  color: Color | ((x: number, y: number) => Color);
+  /** The way the paint runs: an angle in radians, or (x, y) => angle. `currents()` makes one. */
+  flow?: number | ((x: number, y: number) => number);
+  /** Of a stroke, in px: a number, or [low, high]. */
+  width?: number | readonly [number, number]; length?: number | readonly [number, number];
+  /** 1 covers what is below, 0.3 leaves it showing. */ cover?: number;
+  /** How high the paint stands: 0 flat, 0.8 thick, 1.4 plastered. */ ridge?: number;
+  /** 0 to 1, paint on the brush. */ load?: number;
+  /** 0 to 1, how much each stroke breaks up towards its end. */ dry?: number;
+  /** How far strokes stray from the flow, in radians. */ jitter?: number;
+  /** How far each stroke's colour strays from the one given. */ vary?: number;
+  /** How uneven the edge of a filled shape is, in px. */ edge?: number;
+  /** A brushed coat and broad still strokes first, so that nothing bare shows between the strokes. Default: yes, unless cover is below 0.8. */ under?: boolean;
+  /** Where the light on the ridges comes from, in radians. Default: the upper left. */ light?: number;
+  /** For motion: 0 to 1 through a loop. Strokes well up, glide along the flow and thin away, without a jump and without flicker. */
+  phase?: number;
+  /** px a stroke glides in its life, and how many lives fit in the loop, a whole number. */ travel?: number; turns?: number;
+}
 
 /** The painting calls. Each returns the same surface. */
 export interface Surface {
@@ -53,6 +74,8 @@ export interface Surface {
   contour(shapes: Shapes, options: ContourOptions): this;
   hatch(shapes: Shapes, options: HatchOptions): this;
   dabs(points: ReadonlyArray<readonly [number, number]>, options: DabOptions): this;
+  /** Fills closed shapes with thick strokes; an open shape is painted as one line of loaded touches. */
+  oil(shapes: Shapes, options: OilOptions): this;
   clear(): this;
   /** This surface moved, turned, scaled or flipped, and optionally cut to a shape, for placing things made of many marks. */
   view(options: ViewOptions): Surface;
@@ -89,7 +112,7 @@ export interface Plane extends Surface {
   visible: boolean; opacity: number; x: number; y: number;
   /** Brighten everything behind this plane instead of covering it. Default false. */
   light: boolean;
-  /** Repaint this plane every frame from a pure function of time. Use for small planes only. */
+  /** Repaint this plane every frame from a pure function of time. Keep it to small planes, or to oil, which is made for it. */
   live(paint: ((surface: Surface, time: Time) => void) | null): this;
   /** Show a layer on this plane, over its own paint, in the order added. */
   sprite(layer: Layer, at?: Partial<Omit<Sprite, "layer" | "remove">>): Sprite;
@@ -757,6 +780,29 @@ export interface Rng {
   range(lo: number, hi: number): number;
   pick<T>(list: readonly T[]): T;
   sign(): 1 | -1;
+}
+
+// oil
+/** One direction field from everything that moves the paint: a base, whirls and lines to run along. Use it as `flow` of oil, wash and hatch, or as `angle` of h.brush. */
+export function currents({ base, swirls, along, wave, size, seed }?: CurrentOptions): (x: number, y: number) => number;
+export interface CurrentOptions {
+  /** The way everything runs where nothing else pulls: radians, or a field. */ base?: number | ((x: number, y: number) => number);
+  /** Whirls: centre, radius of their pull, and which way they turn. draw: 0 runs round, towards 1 it spirals in, below 0 out. */ swirls?: readonly {
+    x: number;
+    y: number;
+    r: number;
+    turn?: 1 | -1;
+    draw?: number;
+    pull?: number;
+  }[];
+  /** Lines the flow runs along, in the direction they are drawn: a shore, a road, a back, a wisp. reach: px. */ along?: readonly {
+    line: Shape;
+    reach: number;
+    pull?: number;
+  }[];
+  /** How far the base wanders, in radians, and the size of its waves in px. */ wave?: number;
+  size?: number;
+  seed?: string | number;
 }
 
 // palettes

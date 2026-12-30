@@ -4,7 +4,7 @@ import type { DaubwrightError as ContractError, Hex, Plane, Point, Rect, Seed, S
 
 export type {
   Actor, ActorOptions, Camera, CameraOptions, Clip, Collider, Color, ContourOptions, DabOptions, HatchOptions, Hex, InputState, LoopOptions,
-  MarkOptions, PageHook, PlaceOptions, Plane, PlaneOptions, Point, PoseSheet, Rect, Scene, ScumbleOptions, Seed, Shape, Shapes, Stage, StageOptions, StrokeOptions,
+  MarkOptions, OilOptions, PageHook, PlaceOptions, Plane, PlaneOptions, Point, PoseSheet, Rect, Scene, ScumbleOptions, Seed, Shape, Shapes, Stage, StageOptions, StrokeOptions,
   Surface, TextBox, Time, ViewOptions, WashOptions, World, WorldOptions,
 } from "../../skills/daubwright/assets/engine/engine-api.d.ts";
 export type ErrorCode = ContractError["code"];

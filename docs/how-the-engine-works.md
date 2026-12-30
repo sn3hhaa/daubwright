@@ -25,7 +25,7 @@ flowchart LR
 | The house look, made of the engine's marks | `assets/engine/hand.js` |
 | Real 3D | `assets/engine/space.js`, built from `engine/src/space/`; a piece gets it only if it imports it |
 | A person's own video or photos: repainting, the turning book, the photobooth | `assets/engine/repaint.js` and `flipbook.js`, the pages in `assets/flipbook/` and `assets/photobooth/`, built from `engine/src/repaint/`, `flipbook/` and `booth/` |
-| Tools: new-study, capture, look, film, flipbook, photobooth, bundle, serve | `scripts/` |
+| Tools: new-study, capture, look, film, flipbook, photobooth, photo-clip, bundle, serve | `scripts/` |
 | Starters and examples | `assets/templates/`, `examples/` |
 
 ## How a piece runs
