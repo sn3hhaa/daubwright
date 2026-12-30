@@ -212,3 +212,11 @@ test("poster letters fit their width, wrap, take accents and currency, and name 
   const two = size("one two three four", { size: 200 }); assert.ok(two.lines > 1 && two.w <= 901 && two.h > 400); assert.throws(() => size("नमस्ते"), /no brush form/);
   assert.equal(lettering("IT'S 20% OFF, $5").lines, 1);
 });
+
+test("photo-clip names what it cannot do before opening a browser, and paints a still and a reveal", () => {
+  const photo = path.join(tmp, "a photo.png"), rgb = Buffer.alloc(320 * 240 * 3); for (let y = 0; y < 240; y++) for (let x = 0; x < 320; x++) rgb.set(Math.hypot(x - 160, y - 120) < 70 ? [226, 170, 140] : [70, 96, 120], (y * 320 + x) * 3); writeFileSync(photo, writePng({ width: 320, height: 240, rgb }));
+  const go = (...args) => node("photo-clip.mjs", photo, ...args), no = (match, ...args) => { const r = go(...args); assert.equal(r.status, 2, r.stdout + r.stderr); assert.match(r.stderr, match); };
+  no(/--look is gouache/, "--look", "crayola", "--out", "x.png"); no(/--paper is light, dark/, "--paper", "blue", "--out", "x.png"); no(/--accents is a colour/, "--accents", "gold", "--out", "x.png"); no(/--still makes a \.png/, "--still", "--out", "x.gif"); no(/leave them out with --reveal/, "--reveal", "--loop", "--out", "x.gif");
+  const still = path.join(tmp, "still photo.png"); ok(go("--look", "watercolor", "--still", "--size", "480", "--out", still)); assert.equal(readPng(readFileSync(still)).width, 480);
+  const gif = path.join(tmp, "reveal.gif"); assert.match(ok(go("--reveal", "--seconds", "1", "--fps", "4", "--size", "320", "--out", gif)), /4 frames at 4 a second/); assert.equal(readFileSync(gif).toString("latin1", 0, 6), "GIF89a");
+});

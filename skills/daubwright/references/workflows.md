@@ -20,7 +20,7 @@ With a plain request from someone who does not code, do everything yourself, sho
 
 ## From a photo
 
-To keep the photo as it is, painted, use `photobooth.mjs` ([photobooth.md](photobooth.md)), one photo or several; to make one photo move, `photo-clip.mjs` ([photo-clip.md](photo-clip.md)). For anything else, such as another pose, a cuter or simpler version or a new place, look at it and draw it anew with the engine; do not paste or filter it. If the person wants the real photo kept, leave it untouched and paint round it: a border, a ground, words.
+To keep the photo as it is, painted, use `photobooth.mjs` ([photobooth.md](photobooth.md)), one photo or several; for one photo in chalk, pencil, watercolour, oil or the house look, as a picture, a moving clip or a film that paints over the real photo, `photo-clip.mjs` ([photo-clip.md](photo-clip.md)). For anything else, such as another pose, a cuter or simpler version or a new place, look at it and draw it anew with the engine; do not paste or filter it. If the person wants the real photo kept, leave it untouched and paint round it: a border, a ground, words.
 
 1. `look.mjs photo.png --colors 8` for colour, and `--out` for the squint: note the three or four value shapes.
 2. Write down the proportions that make it this person or place: ratios and angles, in fractions of the frame.

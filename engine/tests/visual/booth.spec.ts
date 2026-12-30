@@ -57,3 +57,20 @@ test("one photo becomes a moving clip that is painted once and closes", async ({
   });
   expect(got.info).toMatchObject({ width: 480, height: 360, frames: 24, fps: 12 }); expect(got.info.notes.join()).toContain("stay open"); expect(got.same).toBeLessThan(0.01); expect(got.half).toBeGreaterThan(0.2); expect(got.join).toBeLessThan(Math.max(got.half, got.step * 2)); expect(got.painted).toBeGreaterThan(0.5);
 });
+
+test("a photo is painted in every look, keeps its colours and shapes, and turns from the photo into the painting", async ({ page }) => {
+  test.setTimeout(400_000); await page.goto(PAGE); await page.locator("#file").setInputFiles(made("looks.png", "200", "-frames:v", "1")); await expect(page.locator("#about")).toHaveText("One photo.");
+  const got = await page.evaluate(async () => {
+    const b = (window as any).booth, look = async (i: number) => { const im = await createImageBitmap(new Blob([Uint8Array.from(atob(await b.frame(i)), (c) => c.charCodeAt(0))])), x = new OffscreenCanvas(im.width, im.height).getContext("2d")!; x.drawImage(im, 0, 0); return x.getImageData(0, 0, im.width, im.height); }, apart = (p: ImageData, q: ImageData) => { let n = 0; for (let i = 0; i < p.data.length; i++) n += Math.abs(p.data[i]! - q.data[i]!); return n / p.data.length; }, mean = (p: ImageData, x: number, y: number) => { const s = [0, 0, 0]; for (let v = -12; v < 12; v++) for (let u = -12; u < 12; u++) for (let c = 0; c < 3; c++) s[c]! += p.data[((Math.round(y * p.height) + v) * p.width + Math.round(x * p.width) + u) * 4 + c]! / 576; return s; };
+    const marks = [{ x: 0.5, y: 0.5, size: 0.4 }], looks: Record<string, { ball: number[]; wall: number[]; frames: number }> = {}, pictures: ImageData[] = [];
+    for (const l of ["gouache", "oil", "pastel", "pencil", "coloured-pencil", "watercolour", "mixed"]) { const info = await b.move({ still: true, size: 480, look: l, marks }), p = await look(0); pictures.push(p); looks[l] = { ball: mean(p, 0.5, 0.5), wall: mean(p, 0.1, 0.5), frames: info.frames }; }
+    await b.move({ still: true, size: 480, look: "gouache", marks }); const again = apart(await look(0), pictures[0]!);
+    const plan = { reveal: true, seconds: 2, fps: 6, size: 480, marks }, info = await b.move(plan), first = await look(0), middle = await look(6), last = await look(11); await b.move({ ...plan, keep: "photo" }); const real = await look(11), extras: Record<string, number> = {};
+    for (const [k, v] of Object.entries({ outline: "chalk", dust: true, accents: "#e9b04a", glow: true, camera: "in" })) { await b.move({ ...plan, [k]: v }); extras[k] = apart(await look(11), last); }
+    await b.move({ seconds: 1, size: 480, look: "pastel", film: true, marks }); const moved = apart(await look(0), await look(6)); let refused = ""; try { await b.move({ ...plan, loop: true }); } catch (e) { refused = String(e); }
+    return { looks, again, info, begins: apart(first, real), middle: [apart(first, middle), apart(middle, last)], ends: apart(last, pictures[0]!), extras, moved, refused };
+  });
+  for (const [name, l] of Object.entries(got.looks)) { expect(l.frames).toBe(1); const light = (c: number[]) => (c[0]! + c[1]! + c[2]!) / 3; expect(light(l.ball), name + " keeps the pale figure").toBeGreaterThan(light(l.wall) + 40); if (name !== "pencil") expect(Math.min(l.wall[0]!, l.wall[1]!) - l.wall[2]!, name + " keeps the olive wall").toBeGreaterThan(20); else expect(Math.max(...l.wall) - Math.min(...l.wall), "pencil is grey").toBeLessThan(25); }
+  expect(got.again).toBe(0); expect(got.info).toMatchObject({ frames: 12, fps: 6 }); expect(got.begins, "it begins with the photo itself").toBeLessThan(0.5); for (const v of got.middle) expect(v).toBeGreaterThan(0.5); expect(got.ends, "it ends as the painting").toBeLessThan(0.5);
+  for (const [name, v] of Object.entries(got.extras)) expect(v, name + " shows when asked for").toBeGreaterThan(0.05); expect(got.moved).toBeGreaterThan(0.1); expect(got.refused).toContain("loop are for a photo that moves");
+});
