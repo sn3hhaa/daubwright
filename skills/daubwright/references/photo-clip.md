@@ -4,7 +4,7 @@
 
 ```sh
 node "$S/scripts/photo-clip.mjs" photo.jpg --sheet .daubwright/clip/sheet.png                        # eight moments first
-node "$S/scripts/photo-clip.mjs" photo.jpg --film --blink --seconds 9 --out memory.mp4               # an old home film
+node "$S/scripts/photo-clip.mjs" photo.jpg --film --blink --out clip.mp4               # an old home film
 node "$S/scripts/photo-clip.mjs" photo.jpg --camera still --life 0.6 --loop --seconds 6 --out calm.gif
 ```
 

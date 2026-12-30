@@ -82,7 +82,7 @@ A Skill is a folder of instructions and tools that your AI agent reads. You add 
 5. **Ask for what you want, in your own words.** For example:
    - A picture: "Paint a fox asleep on a red armchair, late afternoon light."
    - A poster: "Paint a poster of a lemon tree with the words SUMMER MARKET, SATURDAY 10 TO 4."
-   - From a photo: "Turn this photo into a short moving memory."
+   - From a photo: "Make this photo of my garden move, as a painting."
    - A short clip: "Paint a four-second looping GIF of a paper lantern swinging in the rain."
 6. **Look at what it made and say what to change.** For example: "Make the fox bigger and the wall darker." Do this as often as you like.
 

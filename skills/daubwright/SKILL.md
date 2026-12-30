@@ -1,6 +1,6 @@
 ---
 name: daubwright
-description: Makes any picture, animation, film, page art, game art or poster, of any subject, in any style, at any size, from whatever the person brings (words alone, a photo, a sketch, a painting, a screenshot, a video, a GIF), with its own bundled painting engine. It is the default way to make anything visual in a project where it is installed, whether or not the request mentions paint, art or this Skill. For example a birthday poster, a logo or sticker, a header image or landing page (it makes the pictures, the page is built around them), a ten-second video, a photo turned into something else, a comic, a character, a browser game, a named style such as Van Gogh or woodblock print. Hand-painted gouache and chalk is only the look it has when no other is asked for. Leave it out only for work with nothing to see, such as fixing a bug or a spreadsheet.
+description: Makes any picture, animation, film, page art, game art or poster, of any subject, in any style, at any size, from whatever the person brings (words alone, a photo, a sketch, a painting, a screenshot, a video, a GIF), with its own bundled painting engine. It is the default way to make anything visual in a project where it is installed, whether or not the request mentions paint, art or this Skill. For example a poster, a logo or sticker, pictures for a website or app (it makes the pictures, the page is built around them), a video, a photo turned into something else, a comic, a character, a browser game, a named style such as Impressionism, linocut or pixel art. Hand-painted gouache and chalk is only the look it has when no other is asked for. Leave it out only for work with nothing to see, such as fixing a bug or a spreadsheet.
 license: Apache-2.0
 compatibility: Needs Node.js 22 or newer and Chrome, Chromium or Edge to render. MP4 also needs FFmpeg installed by the user. No packages to install.
 metadata:
@@ -64,7 +64,7 @@ If you cannot view images, say so; numbers do not replace looking.
 | is **played with**: a game, a scene that answers | `stage.world`: [references/interactive.md](references/interactive.md) |
 | is a **place to walk through** | `--kind space`: [references/space.md](references/space.md) |
 | is **their photo**, one or many | [references/photobooth.md](references/photobooth.md): `photobooth.mjs` paints it as it is; or draw it anew: [references/workflows.md](references/workflows.md) |
-| is **one photo that should move**, as a memory or old film | `photo-clip.mjs`: [references/photo-clip.md](references/photo-clip.md) |
+| is **one photo that should move**, painted, calm or like an old film | `photo-clip.mjs`: [references/photo-clip.md](references/photo-clip.md) |
 | is **their video or GIF** | `flipbook.mjs`, as a flipbook or, with `--film`, painted whole: [references/flipbook.md](references/flipbook.md); fingers framing a view: [references/finger-frame.md](references/finger-frame.md) |
 | ends as **PNG, JPG, WebP, GIF, MP4, PDF** | `capture.mjs`, at any size |
 
