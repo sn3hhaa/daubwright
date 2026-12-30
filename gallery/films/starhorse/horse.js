@@ -1,42 +1,43 @@
-// A jointed horse, seen from the side and facing right. A pose is a set of angles; the shapes follow from it.
-import { blob, limb, union } from "./engine/index.js";
-const D = Math.PI / 180, lerp = (a, b, t) => a + (b - a) * t;
-export const mixPose = (a, b, t) => t <= 0 ? a : t >= 1 ? b : Object.fromEntries(Object.keys(a).map((k) => [k, Array.isArray(a[k]) ? a[k].map((v, i) => lerp(v, b[k][i], t)) : lerp(a[k], b[k], t)]));
-const track = (keys, p) => { p = ((p % 1) + 1) % 1; let i = keys.length - 1; while (keys[i][0] > p) i--; const a = keys[i], b = keys[i + 1] ?? [1, ...keys[0].slice(1)], q = (p - a[0]) / (b[0] - a[0]), e = q * q * (3 - 2 * q) * 0.5 + q * 0.5; return a.slice(1).map((v, j) => lerp(v, b[j + 1], e)); };
-// angles from straight down, forward positive: forearm, cannon, pastern / thigh, gaskin, cannon, pastern
+import { skeleton, skin, solve } from "./engine/index.js";
+// The horse as joints, seen from the side and facing right. A pose is a set of angles in degrees; each part is painted once and laid along these joints.
+const { sin, cos, PI } = Math, D = PI / 180, mix = (a, b, t) => a + (b - a) * t;
+export const mixPose = (a, b, t) => t <= 0 ? a : t >= 1 ? b : Object.fromEntries(Object.keys(a).map((k) => [k, Array.isArray(a[k]) ? a[k].map((v, i) => mix(v, b[k][i], t)) : mix(a[k], b[k], t)]));
+const round = (steps, p) => { p = ((p % 1) + 1) % 1; let i = steps.length - 1; while (steps[i][0] > p) i--; const a = steps[i], b = steps[i + 1] ?? [1, ...steps[0].slice(1)], q = (p - a[0]) / (b[0] - a[0]), e = q * q * (3 - 2 * q) * 0.5 + q * 0.5; return a.slice(1).map((v, j) => mix(v, b[j + 1], e)); };
+// Angles from straight down, forward positive: forearm, cannon, pastern / thigh, gaskin, cannon, pastern.
 const FORE = [[0, 36, 32, 50], [0.12, 2, 0, 38], [0.25, -36, -40, -12], [0.36, -28, -112, -150], [0.54, 30, -84, -122], [0.7, 70, -28, -60], [0.86, 64, 46, 30]];
 const HIND = [[0, 66, 2, 34, 52], [0.12, 40, -34, 4, 36], [0.27, 6, -54, -44, -24], [0.4, 4, -74, -84, -114], [0.57, 42, -66, -44, -96], [0.77, 78, -42, -4, -26], [0.9, 80, -10, 34, 26]];
+const WALKF = [[0, 24, 20, 40], [0.3, 2, 0, 32], [0.6, -20, -26, 4], [0.72, -8, -62, -80], [0.86, 26, -22, -40]], WALKH = [[0, 48, -20, 18, 40], [0.3, 28, -38, -2, 28], [0.6, 6, -48, -28, 0], [0.73, 24, -58, -38, -60], [0.88, 50, -42, -6, -4]];
 export const LAND = { hf: 0, hn: 0.12, ff: 0.36, fn: 0.48 };
-export const gallop = (p) => ({ lift: 0, pitch: -5.5 * Math.cos((p - 0.08) * 2 * Math.PI), neck: 50 + 8 * Math.cos((p - 0.05) * 2 * Math.PI), head: 34 + 7 * Math.cos((p - 0.12) * 2 * Math.PI), ear: 24, tail: 1, wave: p, hf: track(HIND, p - LAND.hf), hn: track(HIND, p - LAND.hn), ff: track(FORE, p - LAND.ff), fn: track(FORE, p - LAND.fn) });
-export const stand = { lift: 0, pitch: 0, neck: 44, head: 62, ear: 0, tail: 0, wave: 0, hf: [34, -34, 4, 26], hn: [24, -40, -4, 26], ff: [6, 3, 30], fn: [-3, -2, 28] };
-export const airborne = { lift: 0, pitch: -3, neck: 58, head: 40, ear: 20, tail: 1, wave: 0, hf: [4, -66, -62, -92], hn: [-4, -78, -78, -110], ff: [74, 10, -10], fn: [62, -34, -64] };
-/** size 1: about 300 px to the withers. foal: long legs, short body, small. */
-export function bones(p, foal = false) {
-  const a = p.pitch * D, R = ([x, y]) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)], go = ([x, y], ang, len) => [x + Math.sin(ang * D) * len, y + Math.cos(ang * D) * len];
-  const k = foal ? { bx: 0.6, by: 0.62, f: [96, 78, 25, 20], h: [66, 96, 84, 24], neck: 86 } : { bx: 1, by: 1, f: [84, 64, 25, 24], h: [80, 90, 74, 26], neck: 150 };
-  const B = (x, y) => R([x * k.bx, y * k.by]), chain = (o, an, len) => { const out = [o]; an.forEach((v, i) => out.push(go(out[i], v, len[i]))); return out; };
-  const fore = (an, dx) => chain(B(100 + dx, 34), an, k.f), hind = (an, dx) => chain(B(-104 + dx, -14), an, k.h);
-  const legs = { hf: hind(p.hf, 10), hn: hind(p.hn, 0), ff: fore(p.ff, 8), fn: fore(p.fn, 0) };
-  const root = B(98, -34), poll = [root[0] + Math.sin((p.neck + p.pitch * 0.5) * D) * k.neck, root[1] - Math.cos((p.neck + p.pitch * 0.5) * D) * k.neck];
-  return { B, k, legs, root, poll, withers: B(74, -84), croup: B(-128, -66), low: Math.max(...Object.values(legs).map((l) => l.at(-1)[1])) + (foal ? 9 : 12) };
+export const gallop = (p) => ({ pitch: -5.5 * cos((p - 0.08) * 2 * PI), neck: 50 + 8 * cos((p - 0.05) * 2 * PI), head: 34 + 7 * cos((p - 0.12) * 2 * PI), ear: 24, tail: 1, wave: p, hf: round(HIND, p - LAND.hf), hn: round(HIND, p - LAND.hn), ff: round(FORE, p - LAND.ff), fn: round(FORE, p - LAND.fn) });
+export const stand = { pitch: 0, neck: 44, head: 62, ear: 0, tail: 0, wave: 0, hf: [34, -34, 4, 26], hn: [24, -40, -4, 26], ff: [6, 3, 30], fn: [-3, -2, 28] };
+export const airborne = { pitch: -3, neck: 58, head: 40, ear: 20, tail: 1, wave: 0, hf: [4, -66, -62, -92], hn: [-4, -78, -78, -110], ff: [74, 10, -10], fn: [62, -34, -64] };
+export const walk = (p) => ({ ...stand, pitch: sin(p * 4 * PI) * 0.8, neck: 50 + sin(p * 4 * PI) * 3, head: 60, wave: p, tail: 0.15, hn: round(WALKH, p), fn: round(WALKF, p - 0.25), hf: round(WALKH, p - 0.5), ff: round(WALKF, p - 0.75) });
+/** The pose the body is painted in. */
+export const REST = { ...stand, neck: 54, head: 46 };
+/** bx, by: how long and deep the body is; fore, hind: the bones of a leg; thick: how thick it is. */
+export const BUILD = { mare: { bx: 1, by: 1, fore: [84, 64, 25], hind: [80, 90, 74, 26], neck: 150, thick: 1, head: 1 }, foal: { bx: 0.6, by: 0.62, fore: [96, 78, 25], hind: [66, 96, 84, 24], neck: 86, thick: 0.66, head: 0.9 } };
+/** Where every joint is, from the middle of the body. */
+export function joints(who, p) {
+  const k = BUILD[who], a = p.pitch * D, B = (x, y) => [x * k.bx * cos(a) - y * k.by * sin(a), x * k.bx * sin(a) + y * k.by * cos(a)];
+  const chain = (top, from, turns, bones) => { const out = [top, from]; turns.forEach((v, i) => { const [x, y] = out.at(-1); out.push([x + sin(v * D) * bones[i], y + cos(v * D) * bones[i]]); }); return out; };
+  const fore = (turns, dx) => chain(B(104 + dx, 6), B(100 + dx, 34), turns, k.fore), hind = (turns, dx) => chain(B(-112 + dx, -22), B(-104 + dx, -14), turns, k.hind);
+  const legs = { hf: hind(p.hf, 10), hn: hind(p.hn, 0), ff: fore(p.ff, 8), fn: fore(p.fn, 0) }, root = B(98, -34), up = (p.neck + p.pitch * 0.5) * D, poll = [root[0] + sin(up) * k.neck, root[1] - cos(up) * k.neck];
+  const hd = (x, y) => [poll[0] + (x * cos(p.head * D) - y * sin(p.head * D)) * k.head, poll[1] + (x * sin(p.head * D) + y * cos(p.head * D)) * k.head];
+  const w = who === "foal" ? 0.6 : 1, n = [cos(p.neck * D), sin(p.neck * D)], crest = (q) => [mix(root[0] - 60 * w, poll[0] - 14 * w, q) - n[0] * mix(20, 26, q) * w, mix(root[1] - 24 * w, poll[1] - 6, q) - n[1] * mix(20, 26, q) * w];
+  return { k, B, legs, root, poll, hd, crest, n, w, low: Math.max(...Object.values(legs).map((l) => l.at(-1)[1])) + (who === "foal" ? 9 : 12) };
 }
-export function shapes(p, foal = false) {
-  const b = bones(p, foal), { B, legs, root, poll, k } = b, h = foal ? 0.9 : 1, ha = p.head * D, hd = (x, y) => [poll[0] + (x * Math.cos(ha) - y * Math.sin(ha)) * h, poll[1] + (x * Math.sin(ha) + y * Math.cos(ha)) * h];
-  const torso = blob([B(-156, -26), B(-146, -60), B(-108, -84), B(-50, -72), B(14, -68), B(66, -88), B(112, -72), B(150, -30), B(154, 14), B(130, 48), B(76, 72), B(6, 66), B(-60, 40), B(-108, 26), B(-148, 12)]);
-  const nx = Math.sin((p.neck + 90) * D), ny = -Math.cos((p.neck + 90) * D), w = foal ? 0.6 : 1, mid = [lerp(root[0], poll[0], 0.5) - nx * 9 * w, lerp(root[1], poll[1], 0.5) - ny * 9 * w];
-  const neck = limb([[root[0] - 26 * w, root[1] + 26 * w], [root[0] + (mid[0] - root[0]) * 0.5, root[1] + (mid[1] - root[1]) * 0.5], mid, [poll[0], poll[1]], hd(8, 6)], [150 * w, 118 * w, 84 * w, 58 * w, 44 * w]);
-  const skull = blob([hd(-16, -20), hd(8, -27), hd(40, -25), hd(78, -18), hd(108, -13), hd(120, 0), hd(116, 15), hd(98, 21), hd(72, 21), hd(46, 34), hd(16, 38), hd(-12, 24)]);
-  const er = p.ear * D, ear = (dx, s) => { const q = (x, y) => { const X = x * Math.cos(-er) - y * Math.sin(-er), Y = x * Math.sin(-er) + y * Math.cos(-er); return hd(dx + X * s, -20 + Y * s); }; return blob([q(-9, 4), q(-9, -20), q(2, -42, 1), q(10, -20), q(9, 4)]); };
-  const t = foal ? 0.66 : 1, F = (l) => union([limb([B(104, 6), l[0], l[1]], [96 * k.bx, 62 * t, 31 * t]), limb([l[1], [lerp(l[1][0], l[2][0], 0.5), lerp(l[1][1], l[2][1], 0.5)], l[2], l[3]], [31 * t, 20 * t, 25 * t, 20 * t])], { smooth: 2 }), Hn = (l) => union([limb([B(-112, -22), [lerp(l[0][0], l[1][0], 0.6), lerp(l[0][1], l[1][1], 0.6)], l[1]], [118 * k.bx, 96 * t, 66 * t]), limb([l[1], [lerp(l[1][0], l[2][0], 0.55), lerp(l[1][1], l[2][1], 0.55)], l[2]], [68 * t, 42 * t, 32 * t]), limb([l[2], [lerp(l[2][0], l[3][0], 0.5), lerp(l[2][1], l[3][1], 0.5)], l[3], l[4]], [32 * t, 22 * t, 25 * t, 20 * t])], { smooth: 2 });
-  const hoof = (l) => { const [a0, a1] = l.slice(-2), an = Math.atan2(a1[1] - a0[1], a1[0] - a0[0]) - Math.PI / 2, q = (x, y) => [a1[0] + (x * Math.cos(an) - y * Math.sin(an)) * t, a1[1] + (x * Math.sin(an) + y * Math.cos(an)) * t]; return blob([[...q(-11, -8), 1], [...q(10, -8), 1], [...q(17, 13), 1], [...q(-13, 13), 1]]); };
-  const flow = p.tail, tl = foal ? 62 : 210, wv = (i, q) => Math.sin((p.wave * 2 - q * 1.1 + i * 0.13) * Math.PI) * (10 + 26 * q) * (0.35 + flow * 0.65), strand = (i) => Array.from({ length: 7 }, (_, j) => { const q = j / 6, ang = lerp(-1.42, -0.1 + i * 0.1, flow) + q * lerp(0.1, 0.16, flow), len = tl * q * (1 - i * 0.07), o = B(-150, -52); return [o[0] - Math.cos(ang) * len - (1 - flow) * Math.sin(q * 3) * 16, o[1] - Math.sin(ang) * len + wv(i, q) * q]; });
-  const crest = (q) => [lerp(root[0] - 60 * w, poll[0] - 14 * w, q) - nx * lerp(20, 26, q) * w, lerp(root[1] - 24 * w, poll[1] - 6, q) - ny * lerp(20, 26, q) * w], locks = Array.from({ length: foal ? 5 : 8 }, (_, i) => { const q = 0.08 + i * (foal ? 0.2 : 0.128), o = crest(q), len = (foal ? 24 : 92) * (0.75 + 0.35 * Math.sin(i * 2.4)), ang = (foal ? -0.9 : lerp(1.9, 0.12, flow)) + Math.sin((p.wave * 2 + i * 0.16) * Math.PI) * 0.22; return limb([o, [o[0] - Math.cos(ang) * len * 0.5, o[1] + Math.sin(ang) * len * 0.35 + 3], [o[0] - Math.cos(ang) * len, o[1] + Math.sin(ang) * len + Math.sin((p.wave * 2 + i * 0.3) * Math.PI) * 12 * flow]], [(foal ? 10 : 15), (foal ? 19 : 32), 3]); });
-  return { ...b, hd, torso, neck, skull, ears: [ear(-2, h * 0.9), ear(-12, h)], F, H: Hn, hoof, tail: [0, 1, 2, 3].map((i) => limb(strand(i), foal ? [14, 24, 30, 32, 28, 20, 8] : [22, 34, 40, 36, 28, 16, 3])), strand, locks, crest, eye: hd(30, -8), nostril: hd(106, 0), mouth: [hd(112, 13), hd(92, 10)], cheek: hd(28, 14) };
+export const depth = (who, p) => joints(who, p).low;
+/** Bends the painted body to a pose: the neck turns on the shoulders, the head on the neck. */
+const RIGS = Object.fromEntries(Object.keys(BUILD).map((who) => { const j = joints(who, REST); return [who, skeleton({ chest: { at: [0, 0], tip: j.B(110, -10) }, rump: { at: [0, 0], parent: "chest", tip: j.B(-150, -20) }, neck: { at: j.root, parent: "chest", tip: j.poll }, head: { at: j.poll, parent: "neck", tip: j.hd(112, 4) } })]; }));
+export function bodyBend(who, p) { const neck = p.neck + p.pitch * 0.5 - REST.neck, move = skin(RIGS[who], solve(RIGS[who], { chest: p.pitch * D, neck: (neck - p.pitch) * D, head: (p.head - REST.head - neck) * D }), { bones: ["chest", "rump", "neck", "head"] }), [ax, ay] = BODY; return ([x, y]) => { const q = move([x - ax, y - ay]); return [q[0] + ax, q[1] + ay]; }; }
+export const BODY = [230, 260];
+/** A strand of the tail, from its root to its tip. */
+export const strand = (who, p, i) => { const { B } = joints(who, p), o = B(-150, -52), long = who === "foal" ? 62 : 210; return Array.from({ length: 7 }, (_, j) => { const q = j / 6, a = mix(-1.42, -0.1 + i * 0.1, p.tail) + q * mix(0.1, 0.16, p.tail), l = long * q * (1 - i * 0.07), wave = sin((p.wave * 2 - q * 1.1 + i * 0.13) * PI) * (10 + 26 * q) * (0.35 + p.tail * 0.65); return [o[0] - cos(a) * l - (1 - p.tail) * sin(q * 3) * 16, o[1] - sin(a) * l + wave * q]; }); };
+/** A lock of the mane: where it grows, half way, and its tip. */
+export const lock = (who, p, i) => { const foal = who === "foal", q = 0.06 + i * (foal ? 0.115 : 0.07), o = joints(who, p).crest(q), l = (foal ? 24 : 92) * (0.8 + 0.28 * sin(i * 2.4)), a = (foal ? -0.9 : mix(1.9, 0.12, p.tail)) + sin((p.wave * 2 + i * 0.16) * PI) * 0.22; return [o, [o[0] - cos(a) * l * 0.5, o[1] + sin(a) * l * 0.35 + 3], [o[0] - cos(a) * l, o[1] + sin(a) * l + sin((p.wave * 2 + i * 0.3) * PI) * 12 * p.tail]]; };
+/** The stars that make a foal, and which of them are joined. The heart is the gap. */
+export function starFoal(p) {
+  const { B, hd, crest, legs: L } = joints("foal", p), pts = { nose: hd(118, 4), brow: hd(56, -26), ear: hd(-2, -60), crest: crest(0.45), withers: B(66, -90), back: B(-20, -74), croup: B(-108, -86), rump: B(-158, -26), tail: strand("foal", p, 1)[5], hock: L.hn[3], hoof1: L.hn[5], hock2: L.hf[3], hoof2: L.hf[5], flank: B(-60, 48), girth: B(60, 74), knee: L.fn[2], hoof3: L.fn[4], knee2: L.ff[2], hoof4: L.ff[4], chest: B(156, 6), jaw: hd(26, 42) };
+  const lines = ["nose brow ear crest withers back croup rump hock hoof1", "rump tail", "flank hock2 hoof2", "flank girth knee hoof3", "chest knee2 hoof4", "chest jaw nose", "heart withers", "heart flank", "heart chest"].flatMap((l) => { const w = l.split(" "); return w.slice(1).map((v, i) => [w[i], v]); });
+  return { pts, heart: B(50, -4), lines };
 }
-/** Ground line for the pose: how far below the body's centre the lowest hoof is. */
-export const depth = (p, foal) => bones(p, foal).low;
-/** The points a foal of stars is made of, joined in order; the heart is the gap. */
-export function starFoal(p) { const s = shapes(p, true), L = s.legs, pts = { nose: s.hd(118, 4), brow: s.hd(56, -26), ear: s.hd(-2, -60), crest: s.crest(0.45), withers: s.B(66, -90), back: s.B(-20, -74), croup: s.B(-108, -86), rump: s.B(-158, -26), tail: s.strand(1)[5], hock: L.hn[2], hoof1: L.hn[4], hock2: L.hf[2], hoof2: L.hf[4], flank: s.B(-60, 48), girth: s.B(60, 74), knee: L.fn[1], hoof3: L.fn[3], knee2: L.ff[1], hoof4: L.ff[3], chest: s.B(156, 6), jaw: s.hd(26, 42) };
-  const run = ["nose brow ear crest withers back croup rump hock hoof1", "rump tail", "flank hock2 hoof2", "flank girth knee hoof3", "chest knee2 hoof4", "chest jaw nose", "heart withers", "heart flank", "heart chest"].flatMap((l) => { const w = l.split(" "); return w.slice(1).map((v, i) => [w[i], v]); }); return { pts, heart: s.B(50, -4), lines: run }; }
-const WF = [[0, 24, 20, 40], [0.3, 2, 0, 32], [0.6, -20, -26, 4], [0.72, -8, -62, -80], [0.86, 26, -22, -40], [1, 24, 20, 40]], WH = [[0, 48, -20, 18, 40], [0.3, 28, -38, -2, 28], [0.6, 6, -48, -28, 0], [0.73, 24, -58, -38, -60], [0.88, 50, -42, -6, -4], [1, 48, -20, 18, 40]];
-export const walk = (p) => ({ ...stand, pitch: Math.sin(p * 4 * Math.PI) * 0.8, neck: 50 + Math.sin(p * 4 * Math.PI) * 3, head: 60, wave: p, tail: 0.15, hn: track(WH.slice(0, -1), p), fn: track(WF.slice(0, -1), p - 0.25), hf: track(WH.slice(0, -1), p - 0.5), ff: track(WF.slice(0, -1), p - 0.75) });

@@ -1,6 +1,6 @@
-// Every drawing in the film. The rough fills these shapes flat; the final paints the same calls with the Skill's engine.
+// The cast: every drawing in the film, painted with the Skill's engine. Each turns about its own (0, 0).
 import { mix, tint, arc, blob, bounds, curve, currents, ellipse, limb, makeRng, place, poly, union } from "./engine/index.js";
-import { BOX, GATE, HALF, bow, foot, neckEnd, resolve, row, wall } from "./rig.js";
+import { BOX, GATE, HALF, bow, foot, neckEnd, resolve, row, wall } from "./shapes.js";
 const box = (x, y, w, h) => poly([[x, y], [x + w, y], [x + w, y + h], [x, y + h]]), SUN = -0.9, list = (v) => Array.isArray(v) ? v : [v];
 const at = (d, ...p) => p.map(([x, y, c]) => c ? [x + d[0], y + d[1], c] : [x + d[0], y + d[1]]);
 const CRIMSON = ["#6f1626", "#9c2130", "#b9303a", "#d4513f"], GOLD = ["#a8722a", "#d59c3d", "#f0c566", "#fbe3a0"], VIOLET = ["#4b3a66", "#62507f", "#7c6796"], STONE = ["#c9a273", "#dcbb8a", "#ecd3a6", "#f6e6c4"];
@@ -9,7 +9,7 @@ const CRIMSON = ["#6f1626", "#9c2130", "#b9303a", "#d4513f"], GOLD = ["#a8722a",
 function flesh(s, h, shape, { calm, c, flow, size = 1, seed, dark, lit, line, open, width = 4.4, tone = "#5a3550", shine }) {
   const b2 = c[2] ?? c.at(-1), b = bounds(shape), area = b.w * b.h, n = Math.round(Math.min(150, Math.max(6, area / (size * size * 2600))));
   h.model(s, shape, { coat: c.slice(1), strokes: calm === 2 ? [b2, tint(b2, { l: 0.03 }), tint(b2, { l: -0.03 })] : calm ? [c[1], b2, c.at(-1)] : c, angle: flow, n: calm ? Math.round(n * 0.45) : n, len: [70 * size, 170 * size], wid: [(calm ? 24 : 17) * size, (calm ? 46 : 36) * size], dry: 0.3, seed });
-  if (!calm) h.brush(s, shape, [c[1], b2, tint(c[0], { l: 0.04 }), c.at(-1)], { angle: flow, n: Math.round(n * 1.1), len: [46 * size, 110 * size], wid: [6 * size, 13 * size], taper: true, dry: 0.3, bow: 0.16, opacity: 0.75, within: shape, seed: seed + " hair" });
+  if (!calm) h.brush(s, shape, [c[1], b2, tint(c[0], { l: 0.04 }), c.at(-1)], { angle: flow, n: Math.round(n * 0.9), len: [30 * size, 74 * size], wid: [7 * size, 15 * size], taper: true, dry: 0.45, bow: 0.24, jitter: 0.34, opacity: 0.5, within: shape, seed: seed + " hair" });
   if (dark) s.wash(dark, { color: tone, mode: "glaze", soft: 34 * size, opacity: 0.6, patches: 0.3, mottle: 0.5, within: shape, seed: seed + " dark" });
   if (lit && calm) s.wash(lit, { color: (shine ?? [c.at(-1), "#ffe9b4"]), soft: 12 * size, opacity: 0.7, patches: 0.5, within: shape, seed: seed + " lit" }); if (lit && !calm) { h.brush(s, lit, shine ?? [c.at(-1), "#ffe9b4", tint(c.at(-1), { l: 0.03 })], { angle: flow, n: 20, len: [70 * size, 170 * size], wid: [10 * size, 24 * size], taper: true, dry: 0.4, opacity: 0.85, within: shape, seed: seed + " lit" }); h.rub(s, lit, "#fff3cf", { seed: seed + " chalk", angle: typeof flow === "number" ? flow : 0, press: 0.6, film: 0.12, width: 11 * size, within: shape }); }
   if (line) h.edge(s, shape, line, { width, breaks: 0.2, slip: 3, tooth: 0.45, seed: seed + " line", ...(open && { without: open }) });
@@ -27,7 +27,7 @@ const BODY = {
   bear: { rh: 140, rs: 140, fore: [92, 76, 66, 60], hind: [112, 84, 68, 62], paw: [48, 24], c: { a: ["#5b321f", "#7a452a", "#965a35", "#b87a4a"] }, far: ["#432419", "#583120", "#673a26"], line: "#331a10" },
   capy: { rh: 100, rs: 86, fore: [52, 38, 28, 26], hind: [70, 46, 30, 28], paw: [27, 12], c: { a: ["#99623a", "#b87c45", "#cd9658", "#e6bc80"] }, far: ["#6d4229", "#805030"], line: "#4a2815" },
 };
-/** A body without its head. p: { k: kind, a, pa, b, pb, q: see rig.js, c: which coat }. */
+/** A body without its head. p: { k: kind, a, pa, b, pb, q: see shapes.js, c: which coat }. */
 function body(s, h, p) {
   const B = BODY[p.k], J = resolve(p), coat = B.c[p.c ?? "a"], { hip: H, sh: S } = J, sz = p.k === "capy" ? 0.72 : 1;
   const fore = (top, f, bend, w) => limb([[top[0], top[1]], [top[0] * 0.55 + f[0] * 0.45 - bend * 0.7, top[1] * 0.55 + f[1] * 0.45], [top[0] * 0.2 + f[0] * 0.8 + bend * 0.25, top[1] * 0.2 + f[1] * 0.8 - 8], [f[0], f[1] - B.paw[1]]], w);
@@ -76,6 +76,25 @@ function lionHead(s, h, { f, c = "a" }) {
   if (!roar) s.stroke(curve([[196, -10], [186, 10], [160, 16], [134, 8]]), { color: L, width: 5, tooth: 0.25, seed: "mouth" }); s.dabs([[150, 0 + up], [162, 8 + up], [148, 14 + up]], { color: L, size: 5, squash: 0.9, seed: "freckles" });
   eye(s, 112, -46, f, "#3a1a10"); if (f === "sleep") h.rub(s, ellipse(104, -8, 22, 14), "#de7a56", { seed: "cheek", width: 6, press: 0.6, film: 0.35, within: face });
   s.oil([[30, -92, 74, -70], [20, -70, 58, -40], [12, -40, 40, -6], [46, -100, 92, -92]].map(([a, b, x, y]) => limb([[a - 26, b - 14], [(a + x) / 2 - 6, (b + y) / 2 - 10], [x, y]], [22, 18, 4])), { color: M.slice(1), flow: 0.7, width: [6, 11], length: [20, 44], light: SUN, seed: "forelock" });
+}
+/** The lion as it wheels round: v 0 straight at us, 1 three quarters to the right. (0, 0) is on the ground between its forefeet. */
+function lionFront(s, h, { c = "b", v = 0 }) {
+  const B = BODY.lion, coat = B.c[c], L = B.line, M = c === "a" ? ["#5e2415", "#8a3a1c", "#b3561f", "#d4813a"] : ["#43201c", "#663024", "#8a4629", "#b06d3c"], hx = v * 62, r = makeRng("front mane");
+  const tail = limb([[-60 - v * 110, -330], [-130 - v * 120, -380], [-150 - v * 130, -450], [-120 - v * 130, -500]], [30, 20, 16, 13]); flesh(s, h, tail, { c: coat, flow: -1.2, size: 0.45, seed: "front tail", line: L, width: 3.6 }); s.oil(ellipse(-116 - v * 130, -512, 20, 30, 0.4), { color: B.tuft, flow: -1.2, width: [6, 11], length: [18, 36], seed: "front tuft", light: SUN });
+  const rump = union([ellipse(-10 - v * 118, -290, 128, 112), limb([[-88 - v * 96, -230], [-104 - v * 84, -110], [-96 - v * 84, -16]], [96, 58, 42]), ellipse(-92 - v * 78, -15, 38, 17), limb([[74 - v * 90, -230], [92 - v * 84, -110], [86 - v * 84, -26]], [90, 54, 40]), ellipse(92 - v * 80, -24, 36, 16)], { smooth: 4 });
+  flesh(s, h, rump, { c: v ? coat : B.far, flow: 1.4, seed: "front rump", dark: blob([[-260, -240], [-60, -200], [120, -200], [120, 10], [-260, 10]]), lit: v ? blob([[-230, -340], [-130, -410], [-20, -390], [-40, -350], [-150, -340]]) : undefined, line: L, width: 4.4 });
+  const legs = [-1, 1].map((k) => union([limb([[k * 50 + v * 14, -250], [k * 56 + v * 14, -130], [k * 54 + v * 10, -18]], [84, 54, 44]), ellipse(k * 55 + v * 18, -14, 38, 18)])), chest = union([ellipse(v * 14, -270, 122, 132), ...legs], { smooth: 5 });
+  flesh(s, h, chest, { c: coat, flow: currents({ base: 1.45, along: [{ line: curve([[v * 14, -390], [0, -250], [-54, -20]]), reach: 90 }], wave: 0.12 }), seed: "front chest", dark: blob([[-130, -210], [0, -180], [130, -210], [100, -110], [-100, -110]]), lit: blob([[30, -330], [110, -310], [116, -230], [70, -190], [50, -260]]), line: L, width: 4.6 });
+  s.stroke([-1, 1].flatMap((k) => [-12, 6].map((d) => curve([[k * 55 + v * 18 + d, -22], [k * 55 + v * 18 + d + 2, -3]]))), { color: L, width: 3.4, tooth: 0.5, seed: "front toes" });
+  const Y = -372, mane = blob(Array.from({ length: 36 }, (_, i) => { const a = i / 36 * 6.283, R = (i % 2 ? 144 : 184) + r.range(-9, 9); return [hx - v * 16 + Math.cos(a + 0.1 * (i % 2)) * R * 0.96, Y + 8 + Math.sin(a + 0.1 * (i % 2)) * R]; }));
+  drape(s, h, mane, M, (x, y) => Math.atan2(y - Y, x - hx) + 0.3, "front mane", 0.72, 0.3); s.wash(blob([[hx - 170, Y + 50], [hx, Y + 110], [hx + 170, Y + 50], [hx + 90, Y + 210], [hx - 100, Y + 210]]), { color: "#4a2a4a", mode: "glaze", soft: 24, opacity: 0.45, patches: 0, within: mane, seed: "front mane dark" }); h.rub(s, blob([[hx - 40, Y - 176], [hx + 100, Y - 140], [hx + 140, Y - 50], [hx + 60, Y - 96], [hx - 50, Y - 110]]), "#ffcf86", { seed: "front mane light", angle: -1.2, press: 0.6, film: 0.08, width: 11, within: mane }); h.edge(s, mane, "#3a140c", { width: 4.6, breaks: 0.4, seed: "front mane line" });
+  const X = (x) => hx + v * 20 + x * (v ? (x < 0 ? 0.94 : 0.8) : 1), at2 = (pts) => pts.map(([x, y]) => [X(x), Y + y]);
+  for (const k of [-1, 1]) { const e = ellipse(X(k * 76), Y - 78, 28, 29); h.model(s, e, { coat: coat, strokes: coat, n: 8, len: [16, 34], wid: [6, 11], angle: 1.2, seed: "front ear" + k }); h.rub(s, ellipse(X(k * 76), Y - 73, 13, 15), "#8a3f34", { seed: "front in ear" + k, press: 0.7, width: 5 }); h.edge(s, e, L, { width: 3.8, seed: "front ear line" + k }); }
+  const face = blob(at2([[-50, -96], [0, -106], [50, -96], [88, -52], [84, 6], [56, 58], [0, 78], [-56, 58], [-84, 6], [-88, -52]]));
+  flesh(s, h, face, { c: coat, flow: currents({ base: 1.5, along: [{ line: curve(at2([[0, -100], [0, -20], [0, 70]])), reach: 60 }] }), calm: true, size: 0.62, seed: "front face", dark: blob(at2([[-84, 20], [0, 60], [84, 20], [50, 84], [-50, 84]])), lit: blob(at2([[-10, -104], [50, -96], [86, -50], [50, -50], [10, -70]])), line: L });
+  s.wash([ellipse(X(-25), Y + 26, 33, 28), ellipse(X(25), Y + 26, 33, 28)], { color: ["#f7e2b6", "#efd09a"], soft: 5, opacity: 0.85, patches: 0.4, within: face, seed: "front muzzle" }); s.wash(blob(at2([[-26, -14], [0, -20], [26, -14], [12, 8], [0, 14], [-12, 8]])), { color: ["#6a2a2c", "#83393a"], patches: 0, seed: "front nose" });
+  s.stroke([curve(at2([[0, 14], [0, 30]])), curve(at2([[-34, 34], [-14, 42], [0, 30], [14, 42], [34, 34]]))], { color: L, width: 5, tooth: 0.25, seed: "front mouth" }); for (const k of [-1, 1]) eye(s, X(k * 42), Y - 40, "wide", "#3a1a10", 0.9);
+  s.oil([[-34, 0.3], [-10, 0.05], [16, -0.1], [40, -0.35]].map(([x, b]) => limb([[X(x * 0.7), Y - 142], [X(x * 0.9 + b * 10), Y - 116], [X(x), Y - 78]], [22, 18, 4])), { color: M.slice(1), flow: 1.4, width: [6, 11], length: [20, 44], light: SUN, seed: "front forelock" });
 }
 function bullHead(s, h, { f }) {
   const c = BODY.bull.c.a, L = BODY.bull.line, sk = blob([[-120, -96], [-30, -112], [50, -98], [104, -64], [150, 0], [182, 48], [180, 84], [146, 100], [100, 80], [50, 74], [0, 100], [-60, 140], [-130, 130], [-160, 20]]), horn = (x, k) => limb([[x, -86], [x + 40, -116], [x + 92 * k, -140], [x + 118 * k, -200]], [40, 34, 24, 6]);
@@ -165,7 +184,7 @@ const X = 3350, UP = 1750, L0 = (y, step = 100) => Array.from({ length: Math.flo
 export const DOOR = [-190, -500, 380, 520]; // the opening of a gate, from its foot
 const door = (x, y, g = 0) => blob([[x - 190 - g, y + 12, 1], [x - 190 - g, y - 330], [x - 120 - g * 0.7, y - 460 - g * 0.6], [x, y - 505 - g], [x + 120 + g * 0.7, y - 460 - g * 0.6], [x + 190 + g, y - 330], [x + 190 + g, y + 12, 1]]);
 const move = (s, dx, dy) => s.view({ x: dx, y: dy });
-export const art = {
+const drawings = {
   arena: { w: 2 * X, h: 1750 + 900, ax: X, ay: UP, paint(s0, h) { const s = move(s0, X, UP);
     // sky, bleached by the sun, and the crimson awning round the top
     h.ground(s, band(() => -1780, (x) => wall(x) - 560), ["#f3cf98", "#f8dfb2", "#edbd85", "#fbe9c6"], { seed: "sky", angle: 0.02, busy: 0.4 });
@@ -192,21 +211,25 @@ export const art = {
   boxBack: { w: 900, h: 900, ax: 450, ay: 800, paint(s0, h) { const s = move(s0, 450, 800); drape(s, h, blob([[-330, 30, 1], [-330, -560, 1], [330, -560, 1], [330, 30, 1]]), ["#57172e", "#6e1f35", "#842a3d"], 1.5, "hangings", 1.1, 0); drape(s, h, [-1, 1].map((k) => limb([[k * 330, 30], [k * 330, -580]], [44, 40])), GOLD, 1.57, "posts", 0.5);
     drape(s, h, blob([[-400, -540, 1], [-360, -640], [0, -740, 1], [360, -640], [400, -540, 1], [300, -500], [200, -540, 1], [100, -496], [0, -536, 1], [-100, -496], [-200, -540, 1], [-300, -500]]), CRIMSON, (x) => 1.57 - x / 700, "canopy", 1.05); s.wash(blob([[60, -720], [340, -650], [390, -560], [230, -600]]), { color: "#f08a62", soft: 24, opacity: 0.5, patches: 0.5, mottle: 0.8, seed: "canopy sun" }); s.oil(curve([[-396, -542], [-300, -502], [-200, -540], [-100, -498], [0, -536], [100, -498], [200, -540], [300, -502], [396, -542]]), { color: GOLD[2], width: 15, light: SUN, seed: "gold hem" }); s.oil(ellipse(0, -752, 28, 30), { color: GOLD, width: [6, 11], length: [16, 34], light: SUN, seed: "knob" }); } },
   boxFront: { w: 900, h: 340, ax: 450, ay: 90, paint(s0, h) { const s = move(s0, 450, 90); drape(s, h, blob([[-370, -14, 1], [370, -14, 1], [360, 190], [200, 226], [120, 186, 1], [0, 236], [-120, 186, 1], [-210, 226], [-360, 190]]), CRIMSON, 1.55, "front", 1); s.oil(curve([[-360, 186], [-210, 222], [-120, 184], [0, 232], [120, 184], [200, 222], [360, 186]]), { color: GOLD[2], width: 15, light: SUN, seed: "gold" }); { const q = blob([[-392, -44, 1], [392, -44, 1], [384, 2, 1], [-384, 2, 1]]); drape(s, h, q, ["#e2be8c", "#f8e6c0", "#efd2a0"], 0, "rail", 0.7, 0.2); } s.oil(union([ellipse(0, 96, 50, 50)]), { color: GOLD, flow: currents({ swirls: [{ x: 0, y: 96, r: 60 }] }), width: [8, 14], length: [24, 50], light: SUN, seed: "sun disc" }); } },
-  body: { w: 1160, h: 1000, ax: 560, ay: 930, scale: 1, paint: (s, h, p) => body(move(s, 560, 930), h, p) },
-  capyBody: { w: 520, h: 520, ax: 260, ay: 480, scale: 1.25, paint: (s, h, p) => body(move(s, 260, 480), h, { ...p, k: "capy" }) },
-  capyHead: { w: 280, h: 220, ax: 100, ay: 130, scale: 1.25, paint: (s, h, p) => capyHead(move(s, 100, 130), h, p) },
-  helmet: { w: 340, h: 320, ax: 170, ay: 180, scale: 1.25, paint: (s, h) => helmet(move(s, 170, 180), h) },
-  lionHead: { w: 500, h: 440, ax: 230, ay: 215, scale: 1.2, paint: (s, h, p) => lionHead(move(s, 230, 215), h, p) },
-  bullHead: { w: 480, h: 420, ax: 220, ay: 240, scale: 1.2, paint: (s, h, p) => bullHead(move(s, 220, 240), h, p) },
-  bearHead: { w: 380, h: 340, ax: 160, ay: 180, scale: 1.2, paint: (s, h, p) => bearHead(move(s, 160, 180), h, p) },
-  plume: { w: 180, h: 430, ax: 90, ay: 400, scale: 1.2, paint: (s, h, p) => plume(move(s, 90, 400), h, p) },
-  peacock: { w: 620, h: 640, ax: 320, ay: 590, scale: 1.2, paint: (s, h, p) => peacock(move(s, 320, 590), h, p) },
-  peaHead: { w: 240, h: 230, ax: 90, ay: 150, scale: 1.3, paint: (s, h, p) => peaHead(move(s, 90, 150), h, p) },
-  arm: { w: 260, h: 140, ax: 40, ay: 70, scale: 1.2, paint(s0, h) { const s = move(s0, 40, 70), w = blob([[-20, -34], [50, -40], [130, -22], [196, 2], [150, 16], [100, 32], [40, 40], [-20, 30]]); flesh(s, h, w, { c: ["#7a4a2c", "#a56d3a", "#d09a55", "#ecc98a"], flow: 0.1, size: 0.6, seed: "wing", dark: blob([[-20, 10], [120, 14], [60, 44], [-20, 40]]), line: "#4a2815" }); } },
-  fan: { w: 220, h: 270, ax: 110, ay: 250, scale: 1, paint: (s, h, p) => fan(move(s, 110, 250), h, p) },
+  body: { w: 1160, h: 1000, ax: 560, ay: 930, paint: (s, h, p) => body(move(s, 560, 930), h, p) },
+  capyBody: { w: 520, h: 520, ax: 260, ay: 480, paint: (s, h, p) => body(move(s, 260, 480), h, { ...p, k: "capy" }) },
+  capyHead: { w: 280, h: 220, ax: 100, ay: 130, paint: (s, h, p) => capyHead(move(s, 100, 130), h, p) },
+  helmet: { w: 340, h: 320, ax: 170, ay: 180, paint: (s, h) => helmet(move(s, 170, 180), h) },
+  lionHead: { w: 500, h: 440, ax: 230, ay: 215, paint: (s, h, p) => lionHead(move(s, 230, 215), h, p) },
+  lionFront: { w: 760, h: 640, ax: 400, ay: 600, paint: (s, h, p) => lionFront(move(s, 400, 600), h, p) },
+  bullHead: { w: 480, h: 420, ax: 220, ay: 240, paint: (s, h, p) => bullHead(move(s, 220, 240), h, p) },
+  bearHead: { w: 380, h: 340, ax: 160, ay: 180, paint: (s, h, p) => bearHead(move(s, 160, 180), h, p) },
+  plume: { w: 180, h: 430, ax: 90, ay: 400, paint: (s, h, p) => plume(move(s, 90, 400), h, p) },
+  peacock: { w: 620, h: 640, ax: 320, ay: 590, paint: (s, h, p) => peacock(move(s, 320, 590), h, p) },
+  peaHead: { w: 240, h: 230, ax: 90, ay: 150, paint: (s, h, p) => peaHead(move(s, 90, 150), h, p) },
+  arm: { w: 260, h: 140, ax: 40, ay: 70, paint(s0, h) { const s = move(s0, 40, 70), w = blob([[-20, -34], [50, -40], [130, -22], [196, 2], [150, 16], [100, 32], [40, 40], [-20, 30]]); flesh(s, h, w, { c: ["#7a4a2c", "#a56d3a", "#d09a55", "#ecc98a"], flow: 0.1, size: 0.6, seed: "wing", dark: blob([[-20, 10], [120, 14], [60, 44], [-20, 40]]), line: "#4a2815" }); } },
+  fan: { w: 220, h: 270, ax: 110, ay: 250, paint: (s, h, p) => fan(move(s, 110, 250), h, p) },
   back: { w: 460, h: 520, ax: 230, ay: 440, paint: (s, h, p) => back(move(s, 230, 440), h, p) },
   puff: { w: 420, h: 320, ax: 210, ay: 200, paint(s0, h, { k }) { const s = move(s0, 210, 200), r = makeRng("puff" + k), q = union(Array.from({ length: 7 }, (_, i) => ellipse((i - 3) * 38 + r.range(-10, 10), r.range(-46, 26) + Math.abs(i - 3) * 14, r.range(48, 76), r.range(40, 62)))); s.wash(q, { color: ["#efd6a6", "#e0bd88", "#fbedcb"], opacity: 0.86, soft: 7, mottle: 0.7, patches: 0.7, rough: 0.8, seed: "dust" + k }); h.rub(s, blob([[-130, -10], [-60, -70], [40, -80], [130, -20], [60, 0], [-60, 6]]), "#fff6de", { seed: "top" + k, press: 0.5, film: 0.4, angle: -0.4, width: 14, within: q }); h.rub(s, blob([[-120, 30], [0, 50], [130, 26], [90, 74], [-90, 76]]), "#b48aa0", { seed: "low" + k, press: 0.4, film: 0.3, angle: 0.1 }); } },
-  title: { w: 1500, h: 330, ax: 750, ay: 40, scale: 1.2, paint(s0, h) { h.letters(move(s0, 750, 40), "GLADICAPY", { x: -690, y: 20, width: 1380, colors: ["#8e1c2b", "#b32c36", "#701525"], weight: 0.25, seed: "title" }); } },
-  shade: { w: 1024, h: 1024, ax: 0, ay: 0, paint(s) { s.oil(box(-20, -20, 1064, 1064), { color: ["#7462a0", "#8874ae", "#9a86ba"], flow: currents({ base: 0.5, wave: 0.4 }), width: [20, 40], length: [100, 240], ridge: 0.3, seed: "shade" }); } },
-  grain: { w: 1920, h: 1080, ax: 0, ay: 0, paint(l) { const q = box(-20, -20, 1960, 1120); l.wash(q, { color: ["#8d8a86", "#7c7974", "#96918a"], patches: 0, mottle: 1, variation: 1, seed: "sheet" }); l.hatch(q, { color: "#a39d92", width: 26, spacing: 30, tooth: 1, pressure: 0.3, seed: "tooth" }); } },
+  title: { w: 1500, h: 330, ax: 750, ay: 40, paint(s0, h) { h.letters(move(s0, 750, 40), "GLADICAPY", { x: -690, y: 20, width: 1380, colors: ["#8e1c2b", "#b32c36", "#701525"], weight: 0.25, seed: "title" }); } },
+  /** Violet paint that fills the long shadows. */
+  shade: { w: 4096, h: 4096, ax: 0, ay: 0, paint(s0) { const s = s0.view({ scale: 4 }); s.oil(box(-20, -20, 1064, 1064), { color: ["#7462a0", "#8874ae", "#9a86ba"], flow: currents({ base: 0.5, wave: 0.4 }), width: [20, 40], length: [100, 240], ridge: 0.3, seed: "shade" }); } },
 };
+/** Large bodies are never seen very close; the shadow paint is soft. */
+const detail = { body: 1.25, back: 1, puff: 1, shade: 0.25 };
+export const cast = Object.fromEntries(Object.entries(drawings).map(([name, d]) => [name, { w: d.w, h: d.h, anchor: [d.ax, d.ay], ...(detail[name] && { detail: detail[name] }), paint: d.paint }]));

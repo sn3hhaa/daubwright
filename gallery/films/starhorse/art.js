@@ -1,46 +1,60 @@
-// Every drawing in the film. The rough fills these shapes flat; the final paints the same calls with the Skill's hand.
+// Every drawing in the film. Each is painted once; legs, mane and tail are painted straight and laid along the joints of horse.js.
 import { arc, blob, curve, ellipse, limb, makeRng, place, union } from "./engine/index.js";
-import { shapes } from "./horse.js";
-const shift = (s, x, y, z = 1) => s.view({ x, y, scale: z }), all = (w, h) => blob([[-30, -30, 1], [w + 30, -30, 1], [w + 30, h + 30, 1], [-30, h + 30, 1]]);
-const DARK = ["#2c1c38", "#3a2446", "#21152c", "#462b4c"], EMBER = "#ef8a4c", PALE = ["#f7ecd2", "#ecd9b6", "#fdf6e4", "#d9cdb8"];
-function horse(s, h, p, foal) {
-  const q = shapes(p, foal), L = q.legs, coat = foal ? PALE : DARK, line = foal ? "#a27a45" : "#120918", glow = foal ? "#ffffff" : EMBER, far = foal ? ["#cdbda4", "#bcae9e"] : ["#1c1226", "#261731"], W = foal ? 3.4 : 4.4;
-  const under = (sh, d, c, a, id, out = []) => s.wash(sh, { color: c, opacity: a, soft: 2.5, patches: 0, mottle: 0.4, family: 0, within: sh, without: [place(sh, { x: -d * 0.45, y: -d }), ...out], seed: id });
-  const leg = (l, make, id, c, joined = []) => { const sh = union([make(l)], { smooth: 1 }); h.thing(s, sh, c, { seed: id, angle: 1.4, light: false }); s.wash(q.hoof(l), { color: foal ? "#8a6a45" : "#0e0714", patches: 0, seed: id + "hoof" }); s.contour(sh, { color: line, width: W * 0.8, vary: 1.2, breaks: 0.22, ...(joined.length && { without: joined }), seed: id + "line" }); under(sh, 5, p.lit ? glow : foal ? "#ffffff" : "#8a4a4a", p.lit ? 0.85 : 0.5, id + "rim", joined); };
-  leg(L.hf, q.H, "hind far", far); leg(L.ff, q.F, "fore far", far);
-  s.wash(q.tail, { color: foal ? ["#e2c892", "#f3e3bd"] : ["#1a1023", "#38213f", "#5a2f4a"], angle: 0.1, patches: 0.6, seed: "tail" });
-  s.stroke([0, 1, 2, 3].map((i) => curve(q.strand(i))), { color: foal ? "#fff4d6" : "#b8574a", width: foal ? 4 : 6, tooth: 0.85, taper: 0.7, seed: "tail lights" });
-  h.thing(s, q.ears[1], far, { seed: "ear far", light: false });
-  const body = union([q.torso, q.neck, q.skull, q.ears[0]], { smooth: 3 });
-  h.thing(s, body, coat, { seed: "body", angle: 0.15, light: foal ? "#ffffff" : "#6d4a72" });
-  h.rub(s, blob([q.B(-150, 0), q.B(-60, 30), q.B(40, 40), q.B(130, 30), q.B(120, 56), q.B(0, 70), q.B(-120, 44)]), foal ? "#c9a878" : "#140a1c", { seed: "belly", angle: 0.1, press: 0.5, film: 0.4, within: body });
-  const upper = [q.H(L.hn), q.F(L.fn)]; leg(L.hn, q.H, "hind near", coat, [q.torso]); leg(L.fn, q.F, "fore near", coat, [q.torso]);
-  s.contour(body, { color: line, without: upper, width: W, vary: 1.3, breaks: 0.22, tooth: 0.45, seed: "outline" });
-  under(body, foal ? 5 : 7, p.lit ? glow : foal ? "#ffffff" : "#8a4a4a", p.lit ? 0.9 : 0.55, "rim", upper);
-  s.stroke([curve([q.B(66, -40), q.B(98, 6), q.B(92, 50)]), curve([q.B(-92, -40), q.B(-66, 10), q.B(-84, 44)])], { color: foal ? "#d2b485" : "#6a3b52", width: W * 1.2, tooth: 0.9, taper: 0.8, seed: "muscle" });
-  if (!foal) crown(s, h, q, body, 0.75);
-  s.wash(q.locks, { color: foal ? ["#e2c892", "#f3e3bd"] : ["#1a1023", "#3d2342", "#6a3448"], patches: 0.4, seed: "mane" });
-  s.stroke(q.locks.filter((_, i) => i % 2 === 0).map((l) => curve([l.pts[0], l.pts[Math.floor(l.pts.length / 2)]])), { color: foal ? "#fff4d6" : "#d0694e", width: foal ? 3 : 5, tooth: 0.85, seed: "mane lights" });
-  if (p.shut) s.stroke(curve([[q.eye[0] - 8, q.eye[1] - 1], [q.eye[0], q.eye[1] + 4], [q.eye[0] + 8, q.eye[1] + 2]]), { color: foal ? "#4a3120" : "#e9a878", width: 4, tooth: 0.2, seed: "eye" });
-  else { s.dabs([q.eye], { color: foal ? "#33211c" : "#f3b27c", size: foal ? 10 : 11, squash: 0.8, angle: 0.5, tooth: 0, seed: "eye" }); if (!foal) s.dabs([q.eye], { color: "#120918", size: 7, squash: 0.9, tooth: 0, seed: "pupil" }); }
-  s.dabs([q.nostril], { color: foal ? "#8a6a55" : "#0c0612", size: 7, squash: 0.6, seed: "nostril" });
+import { BODY, BUILD, REST, joints } from "./horse.js";
+const shift = (s, x, y) => s.view({ x, y }), all = (w, h) => blob([[-30, -30, 1], [w + 30, -30, 1], [w + 30, h + 30, 1], [-30, h + 30, 1]]);
+const LOOK = {
+  mare: { coat: ["#2c1c38", "#3a2446", "#21152c", "#462b4c"], far: ["#1c1226", "#261731"], line: "#120918", rim: "#ef8a4c", light: "#6d4a72", hoof: "#0e0714", hair: ["#1a1023", "#3d2342", "#6a3448"], shine: "#c9604a", width: 4.4 },
+  foal: { coat: ["#f7ecd2", "#ecd9b6", "#fdf6e4", "#d9cdb8"], far: ["#cdbda4", "#bcae9e"], line: "#a27a45", rim: "#ffffff", light: "#ffffff", hoof: "#8a6a45", hair: ["#e2c892", "#f3e3bd"], shine: "#fff4d6", width: 3.4 },
+};
+/** The body, neck and head in the pose REST. */
+function form(who) {
+  const { B, hd, root, poll, w } = joints(who, REST), n = [Math.cos(REST.neck * Math.PI / 180), Math.sin(REST.neck * Math.PI / 180)], mid = [(root[0] + poll[0]) / 2 - n[0] * 9 * w, (root[1] + poll[1]) / 2 - n[1] * 9 * w];
+  const torso = blob([B(-156, -26), B(-146, -60), B(-108, -84), B(-50, -72), B(14, -68), B(66, -88), B(112, -72), B(150, -30), B(154, 14), B(130, 48), B(76, 72), B(6, 66), B(-60, 40), B(-108, 26), B(-148, 12)]);
+  const neck = limb([[root[0] - 26 * w, root[1] + 26 * w], [(root[0] + mid[0]) / 2, (root[1] + mid[1]) / 2], mid, poll, hd(8, 6)], [150 * w, 118 * w, 84 * w, 58 * w, 44 * w]);
+  const skull = blob([hd(-16, -20), hd(8, -27), hd(40, -25), hd(78, -18), hd(108, -13), hd(120, 0), hd(116, 15), hd(98, 21), hd(72, 21), hd(46, 34), hd(16, 38), hd(-12, 24)]);
+  return { body: union([torso, neck, skull], { smooth: 3 }), B, hd, crest: joints(who, REST).crest };
 }
 /** Firelight along her back, neck and face, so she can be read when everything else goes dark. */
-function crown(s, h, q, body, a) {
+function firelight(s, h, { body, B, hd, crest }, a) {
   s.wash(body, { color: ["#f19a58", "#e0704a", "#ffc88a"], opacity: a, soft: 3, patches: 0, mottle: 0.7, family: 0, within: body, without: place(body, { x: 3, y: 6 }), seed: "crown" });
-  h.rub(s, blob([q.hd(-4, -30), q.hd(60, -28), q.hd(118, -8), q.hd(112, 8), q.hd(50, -6), q.hd(0, -4)]), "#e98a55", { seed: "face", angle: q.poll ? 0.9 : 0, press: 0.5, film: 0.3, within: body });
-  h.rub(s, blob([q.crest(0.95), q.crest(0.4), q.B(60, -92), q.B(-20, -76), q.B(-120, -86), q.B(-110, -66), q.B(0, -54), q.B(90, -62)]), "#c9604a", { seed: "back light", angle: 0.05, press: 0.5, film: 0.2, within: body });
+  h.rub(s, blob([hd(-4, -30), hd(60, -28), hd(118, -8), hd(112, 8), hd(50, -6), hd(0, -4)]), "#e98a55", { seed: "face", angle: 0.9, press: 0.5, film: 0.3, within: body });
+  h.rub(s, blob([crest(0.95), crest(0.4), B(60, -92), B(-20, -76), B(-120, -86), B(-110, -66), B(0, -54), B(90, -62)]), "#c9604a", { seed: "back light", angle: 0.05, press: 0.5, film: 0.2, within: body });
 }
-const HB = { w: 900, h: 760, ax: 470, ay: 380 };
-export const art = {
-  mare: { ...HB, paint: (s, h, p) => horse(shift(s, 470, 380), h, p.pose, false) },
-  mareBig: { w: 2160, h: 1824, ax: 1128, ay: 912, paint: (s, h, p) => horse(shift(s, 1128, 912, 2.4), h, p.pose, false) },
-  mareRim: { ...HB, paint: (s0, h, p) => { const s = shift(s0, 470, 380), q = shapes(p.pose), body = union([q.torso, q.neck, q.skull, q.ears[0]], { smooth: 3 }); crown(s, h, q, body, 0.95); s.stroke(q.locks.filter((_, i) => i % 2 === 0).map((l) => curve([l.pts[0], l.pts[Math.floor(l.pts.length / 2)]])), { color: "#e07a55", width: 5, tooth: 0.85, seed: "mane lights" }); s.dabs([q.eye], { color: "#ffd0a0", size: 12, squash: 0.8, angle: 0.5, tooth: 0, seed: "eye" }); s.dabs([q.eye], { color: "#120918", size: 7, squash: 0.9, tooth: 0, seed: "pupil" }); s.dabs([q.nostril], { color: "#2a1020", size: 7, squash: 0.6, seed: "nostril" }); s.stroke(curve([q.mouth[0], q.mouth[1]]), { color: "#e98a55", width: 3.5, tooth: 0.5, seed: "mouth" }); } },
-  foal: { ...HB, paint: (s, h, p) => horse(shift(s, 470, 380), h, p.pose, true) },
+/** Half the outline of a leg painted straight to the right: how thick it is at each distance from its top. The front of the leg is up. */
+function leg(s, h, { who, hind, far }) {
+  const c = LOOK[who], k = BUILD[who], T = k.thick, F = k.bx, j = joints(who, REST).legs[hind ? "hn" : "fn"], first = Math.hypot(j[1][0] - j[0][0], j[1][1] - j[0][1]), bones = hind ? k.hind : k.fore, at = bones.reduce((l, b) => [...l, l.at(-1) + b], [first]), front = [], go = (list) => (list.forEach(([x, w], i) => i && front.push([x, 4 - w / 2])), limb(list.map(([x]) => [x, 0]), list.map(([, w]) => w)));
+  const shape = hind ? union([go([[0, 118 * F], [first + bones[0] * 0.6, 90 * T], [at[1], 58 * T]]), go([[at[1], 58 * T], [at[1] + bones[1] * 0.55, 36 * T], [at[2], 29 * T]]), go([[at[2], 29 * T], [at[2] + bones[2] * 0.5, 19 * T], [at[3], 25 * T], [at[4], 20 * T]])], { smooth: 2 })
+    : union([go([[0, 94 * F], [at[0], 57 * T], [at[1], 28 * T]]), go([[at[1], 28 * T], [at[1] + bones[1] * 0.5, 18 * T], [at[2], 25 * T], [at[3], 20 * T]])], { smooth: 2 });
+  const end = at.at(-1), top = ellipse(0, 0, (hind ? 78 : 62) * F, 90 * F), hoof = blob([[end - 8 * T, 11 * T, 1], [end - 8 * T, -10 * T, 1], [end + 13 * T, -17 * T, 1], [end + 13 * T, 13 * T, 1]]), id = (hind ? "hind" : "fore") + (far ? " far" : " near");
+  h.thing(s, shape, far ? c.far : c.coat, { seed: id, angle: 0.1, light: false }); s.wash(hoof, { color: c.hoof, patches: 0, seed: id + "hoof" });
+  s.contour(shape, { color: c.line, width: c.width * 0.8, vary: 1.2, breaks: 0.22, ...(!far && { without: top }), seed: id + "line" });
+  s.wash(shape, { color: c.rim, opacity: 0.38, soft: 3, patches: 0, mottle: 0.9, family: 0, within: shape, without: far ? [place(shape, { x: -1, y: 5 })] : [place(shape, { x: -1, y: 5 }), top], seed: id + "rim" });
+  s.stroke(curve(front.filter(([x], i) => x > (hind ? 84 : 66) * F && (!i || x > front[i - 1][0]))), { color: c.rim, width: who === "foal" ? 4 : 6, tooth: 0.85, pressure: far ? 0.45 : 0.65, taper: 0.7, seed: id + "ember" });
+}
+const horse = {
+  body: { w: 620, h: 420, anchor: BODY, detail: 2.4, paint(s0, h, { who, rim }) {
+    const s = shift(s0, ...BODY), c = LOOK[who], f = form(who), { body, B, hd } = f, foal = who === "foal", W = c.width;
+    if (rim) { firelight(s, h, f, 0.95); s.dabs([hd(106, 0)], { color: "#2a1020", size: 7, squash: 0.6, seed: "nostril" }); s.stroke(curve([hd(112, 13), hd(92, 10)]), { color: "#e98a55", width: 3.5, tooth: 0.5, seed: "mouth" }); return; }
+    h.thing(s, body, c.coat, { seed: "body", angle: 0.15, light: c.light });
+    h.rub(s, blob([B(-150, 0), B(-60, 30), B(40, 40), B(130, 30), B(120, 56), B(0, 70), B(-120, 44)]), foal ? "#c9a878" : "#140a1c", { seed: "belly", angle: 0.1, press: 0.5, film: 0.4, within: body });
+    const joined = [ellipse(...B(-112, -4), 62 * f.B(1, 0)[0], 70 * f.B(1, 0)[0]), ellipse(...B(104, 34), 46 * f.B(1, 0)[0], 50 * f.B(1, 0)[0])];
+    s.contour(body, { color: c.line, without: joined, width: W, vary: 1.3, breaks: 0.22, tooth: 0.45, seed: "outline" });
+    s.wash(body, { color: c.rim, opacity: 0.45, soft: 3, patches: 0, mottle: 0.9, family: 0, within: body, without: [place(body, { x: -3, y: foal ? -5 : -7 }), ...joined, ellipse(...hd(98, 8), 52, 46)], seed: "rim" });
+    s.stroke([curve([B(-46, 38), B(10, 58), B(66, 64)]), curve([B(136, 36), B(148, 8), hd(24, 30), hd(48, 28)])], { color: c.rim, width: foal ? 4 : 6, tooth: 0.85, pressure: 0.6, taper: 0.8, seed: "ember" });
+    s.stroke([curve([B(66, -40), B(98, 6), B(92, 50)]), curve([B(-92, -40), B(-66, 10), B(-84, 44)])], { color: foal ? "#d2b485" : "#6a3b52", width: W * 1.2, tooth: 0.9, taper: 0.8, seed: "muscle" });
+    if (!foal) firelight(s, h, f, 0.75); s.dabs([hd(106, 0)], { color: foal ? "#8a6a55" : "#0c0612", size: 7, squash: 0.6, seed: "nostril" });
+  } },
+  ear: { w: 60, h: 80, anchor: [30, 60], detail: 2.4, paint(s0, h, { who, far }) { const s = shift(s0, 30, 60), c = LOOK[who], g = blob([[-9, 6], [-9, -20], [2, -42, 1], [10, -20], [9, 6]]); h.thing(s, g, far ? c.far : c.coat, { seed: "ear", light: false }); s.contour(g, { color: c.line, width: c.width * 0.8, breaks: 0.25, without: ellipse(0, 8, 12, 8), seed: "ear line" }); if (!far) s.stroke(curve([[-5, -14], [1, -36]]), { color: c.rim, width: 3, tooth: 0.7, seed: "ear light" }); } },
+  eye: { w: 40, h: 40, anchor: [20, 20], detail: 2.4, paint(s0, h, { who, shut, rim }) { const s = shift(s0, 20, 20), foal = who === "foal";
+    if (shut) s.stroke(curve([[-8, -1], [0, 4], [8, 2]]), { color: foal ? "#4a3120" : "#e9a878", width: 4, tooth: 0.2, seed: "eye" });
+    else { s.dabs([[0, 0]], { color: foal ? "#33211c" : rim ? "#ffd0a0" : "#f3b27c", size: foal ? 10 : 12, squash: 0.8, angle: 0.5, tooth: 0, seed: "eye" }); if (!foal) s.dabs([[0, 0]], { color: "#120918", size: 7, squash: 0.9, tooth: 0, seed: "pupil" }); } } },
+  /** Hair is painted straight, root on the left, and laid along the wind. */
+  hair: { w: 260, h: 70, anchor: [20, 35], reach: 210, detail: 2, paint(s0, h, { who, i }) { const s = shift(s0, 20, 35), c = LOOK[who], foal = who === "foal"; s.wash(limb([[0, 0], [35, 0], [70, 0], [105, 0], [140, 0], [175, 0], [210, 0]], foal ? [14, 24, 30, 32, 28, 20, 8] : [22, 34, 40, 36, 28, 16, 3]), { color: foal ? c.hair : ["#1a1023", "#38213f", "#5a2f4a"], angle: 0, patches: 0.6, seed: "tail" + i }); s.stroke([curve([[4, -4], [90, -8], [196, -2]]), curve([[20, 8], [100, 7], [170, 4]])], { color: foal ? c.shine : "#b8574a", width: foal ? 4 : 6, tooth: 0.85, taper: 0.7, seed: "tail lights" + i }); } },
+  lock: { w: 140, h: 50, anchor: [20, 25], reach: 100, detail: 2, paint(s0, h, { who, i, rim }) { const s = shift(s0, 20, 25), c = LOOK[who], foal = who === "foal"; if (!rim) s.wash(limb([[0, 0], [50, 0], [100, 0]], foal ? [9, 13, 2] : [18, 26, 2]), { color: c.hair, patches: 0.4, seed: "mane" + i }); if (rim ? i % 2 === 0 : true) s.stroke(i % 2 ? curve([[14, 4], [50, 5], [90, 1]]) : curve([[4, -3], [40, -7], [84, -2]]), { color: rim ? "#e07a55" : foal ? c.shine : "#d0694e", width: foal ? 3 : 5, tooth: 0.85, taper: 0.5, seed: "mane lights" + i }); } },
 };
 const rays = (n, a, b, seed) => { const r = makeRng(seed); return Array.from({ length: n }, (_, i) => { const t = (i + r.range(-0.25, 0.25)) / n * Math.PI * 2, l = b * r.range(0.45, 1); return curve([[Math.cos(t) * a, Math.sin(t) * a], [Math.cos(t) * (a + l) / 2, Math.sin(t) * (a + l) / 2 + 1], [Math.cos(t) * l, Math.sin(t) * l]]); }); };
-Object.assign(art, {
-  sky: { w: 2700, h: 1200, ax: 0, ay: 60, paint(s, h) {
+const things = {
+  sky: { w: 2700, h: 1200, anchor: [0, 60], paint(s, h) {
     h.ground(s, all(2700, 1200), ["#2f3a78", "#3c3478", "#24507c", "#523a80", "#1f5f80"], { seed: "space", angle: -0.22, chalk: 0.4 });
     const patch = (x, y, a, b, c, o, id, t = -0.22) => s.wash(blob([[-1, 0.1], [-0.6, -0.5], [-0.1, -0.75], [0.5, -0.55], [1, -0.15], [0.7, 0.45], [0.1, 0.7], [-0.6, 0.55]].map(([u, v]) => [x + u * a * Math.cos(t) - v * b * Math.sin(t), y + u * a * Math.sin(t) + v * b * Math.cos(t)])), { color: c, soft: 42, opacity: o, mottle: 0.9, variation: 1, blooms: 1, angle: t, pooling: 0.4, seed: id });
     patch(380, 260, 620, 230, ["#1c6f86", "#2a8a92", "#1f5478"], 0.75, "teal"); patch(1240, 170, 640, 200, ["#7a3f88", "#9a4c86", "#5a3a84"], 0.7, "plum"); patch(2200, 240, 620, 260, ["#24688c", "#357f98", "#3a4c8c"], 0.75, "petrol");
@@ -48,18 +62,21 @@ Object.assign(art, {
     h.sweep(s, curve([[-20, 820], [900, 640], [1800, 480], [2700, 270]]), ["#f0a884", "#d98aa8", "#8fc8cc"], { seed: "drift chalk", count: 11, spread: 150, press: 0.5 }); h.sweep(s, curve([[60, 380], [1000, 250], [2000, 130], [2660, 60]]), ["#7fb8c4", "#a890cc"], { seed: "high chalk", count: 5, spread: 110 });
     for (const [i, [x, y, a, c]] of [[300, 560, 330, "#e2917c"], [1120, 420, 380, "#8f6cb4"], [1900, 420, 350, "#e6a07a"], [2420, 420, 240, "#6fb2bc"], [760, 180, 300, "#5aa2b0"]].entries()) h.rub(s, blob([[x - a, y + 60], [x - a * 0.2, y - 40], [x + a, y - 90], [x + a * 0.7, y + 10], [x - a * 0.3, y + 90]]), c, { seed: "cloud chalk" + i, angle: -0.25, press: 0.5, film: 0.35 });
     h.ground(s, blob([[-30, 1000], [500, 1030], [900, 1010], [1500, 1036], [1900, 1000], [2730, 1026], [2730, 1230, 1], [-30, 1230, 1]]), ["#1f2a58", "#2a2458", "#174560"], { seed: "deep", angle: 0.02, busy: 0.5 }); h.loose(s, [curve([[100, 1040], [700, 1052], [1200, 1036]]), curve([[1500, 1060], [2100, 1044], [2600, 1058]])], "#7a86b8", { seed: "deep chalk", width: 7, press: 0.4 }); } },
-  dust: { w: 2700, h: 1080, ax: 0, ay: 0, paint(s, h) { const r = makeRng("dust"); s.dabs(Array.from({ length: 150 }, () => [r() * 2700, r() * 1000]), { color: ["#f7e6bd", "#bfe0dc", "#f0a878", "#ffffff"], size: [7, 17], seed: "dust" }); } },
-  orb: { w: 440, h: 440, ax: 220, ay: 220, paint(s0, h, p) { const s = shift(s0, 220, 220), c = [["#3f5a94", "#5a78a8", "#2c3f74", "#7a6aa8"], ["#8a3f5c", "#b05a62", "#5f2c54", "#d08466"], ["#2a7a78", "#46988a", "#1c5260", "#7ab498"]][p.k]; h.ground(s, ellipse(0, 0, 190, 190), c, { seed: "orb" + p.k, angle: 0.4, busy: 0.6 }); s.wash(blob([[60, -190], [190, -60], [180, 90], [40, 192], [110, 60], [130, -60]]), { color: "#1a1838", soft: 16, opacity: 0.55, mottle: 0.5, within: ellipse(0, 0, 188, 188), seed: "night side" }); h.rub(s, blob([[-150, -100], [0, -186], [110, -150], [-60, -60]]), "#8f86ad", { seed: "orb light" + p.k, press: 0.45, within: ellipse(0, 0, 188, 188) }); if (p.k === 1) h.loose(s, arc(0, 0, 200, 60, 0.3, 2.9), "#a5809a", { seed: "band", width: 9 }); } },
-  world: { w: 2700, h: 1000, ax: 1350, ay: 40, paint(s0, h) { const s = shift(s0, 1350, 40), g = ellipse(0, 1700, 2050, 1700); const near = blob([...Array.from({ length: 41 }, (_, i) => { const x = -1400 + i * 70; return [x, 1700 - 1700 * Math.sqrt(1 - (x / 2050) ** 2), 1]; }), [1400, 1000, 1], [-1400, 1000, 1]]);
+  dust: { w: 2700, h: 1080, anchor: [0, 0], paint(s, h) { const r = makeRng("dust"); s.dabs(Array.from({ length: 150 }, () => [r() * 2700, r() * 1000]), { color: ["#f7e6bd", "#bfe0dc", "#f0a878", "#ffffff"], size: [7, 17], seed: "dust" }); } },
+  orb: { w: 440, h: 440, anchor: [220, 220], paint(s0, h, p) { const s = shift(s0, 220, 220), c = [["#3f5a94", "#5a78a8", "#2c3f74", "#7a6aa8"], ["#8a3f5c", "#b05a62", "#5f2c54", "#d08466"], ["#2a7a78", "#46988a", "#1c5260", "#7ab498"]][p.k]; h.ground(s, ellipse(0, 0, 190, 190), c, { seed: "orb" + p.k, angle: 0.4, busy: 0.6 }); s.wash(blob([[60, -190], [190, -60], [180, 90], [40, 192], [110, 60], [130, -60]]), { color: "#1a1838", soft: 16, opacity: 0.55, mottle: 0.5, within: ellipse(0, 0, 188, 188), seed: "night side" }); h.rub(s, blob([[-150, -100], [0, -186], [110, -150], [-60, -60]]), "#8f86ad", { seed: "orb light" + p.k, press: 0.45, within: ellipse(0, 0, 188, 188) }); if (p.k === 1) h.loose(s, arc(0, 0, 200, 60, 0.3, 2.9), "#a5809a", { seed: "band", width: 9 }); } },
+  world: { w: 2700, h: 1000, anchor: [1350, 40], paint(s0, h) { const s = shift(s0, 1350, 40), g = ellipse(0, 1700, 2050, 1700); const near = blob([...Array.from({ length: 41 }, (_, i) => { const x = -1400 + i * 70; return [x, 1700 - 1700 * Math.sqrt(1 - (x / 2050) ** 2), 1]; }), [1400, 1000, 1], [-1400, 1000, 1]]);
     s.wash(near, { color: "#4f9aa0", soft: 40, opacity: 0.5, patches: 0, seed: "air" }); h.ground(s, near, ["#1d5f70", "#2a7c84", "#174a5e", "#3a9490"], { seed: "sea", angle: 0.05, busy: 0.5 });
     for (const [i, [x, y, a, b]] of [[-820, 330, 330, 90], [-250, 150, 420, 90], [380, 230, 360, 120], [980, 400, 300, 90], [60, 520, 520, 130]].entries()) h.thing(s, blob([[x - a, y], [x - a * 0.4, y - b * 0.8], [x + a * 0.2, y - b * 0.5], [x + a, y - b * 0.2], [x + a * 0.6, y + b * 0.6], [x - a * 0.3, y + b * 0.8]]), ["#235a5e", "#3a7468", "#1b4650"], { seed: "land" + i, light: "#93a878", within: near });
     h.loose(s, curve(near.pts.slice(1, 40).filter((_, i) => i % 3 === 0).map(([x, y]) => [x, y + 6])), "#8fd0c8", { seed: "edge", width: 9, press: 0.5 }); } },
-  cities: { w: 2700, h: 1000, ax: 1350, ay: 40, paint(s0, h) { const s = shift(s0, 1350, 40), r = makeRng("cities"), at = []; for (const [x, y, a, b] of [[-820, 330, 300, 70], [-250, 150, 390, 70], [380, 230, 330, 95], [980, 400, 270, 70], [60, 520, 480, 100]]) for (let k = 0; k < 6; k++) { const cx = x + r.range(-0.8, 0.8) * a, cy = y + r.range(-0.5, 0.6) * b; for (let i = 0; i < 11; i++) at.push([cx + r.range(-1, 1) * 44, cy + r.range(-1, 1) * 15]); }
+  cities: { w: 2700, h: 1000, anchor: [1350, 40], paint(s0, h) { const s = shift(s0, 1350, 40), r = makeRng("cities"), at = []; for (const [x, y, a, b] of [[-820, 330, 300, 70], [-250, 150, 390, 70], [380, 230, 330, 95], [980, 400, 270, 70], [60, 520, 480, 100]]) for (let k = 0; k < 6; k++) { const cx = x + r.range(-0.8, 0.8) * a, cy = y + r.range(-0.5, 0.6) * b; for (let i = 0; i < 11; i++) at.push([cx + r.range(-1, 1) * 44, cy + r.range(-1, 1) * 15]); }
     s.wash(at.filter((_, i) => i % 11 === 0).map(([x, y]) => ellipse(x, y, 58, 24)), { color: "#f09a4a", soft: 22, opacity: 0.45, patches: 0, seed: "glow" }); s.dabs(at, { color: ["#ffd98a", "#ffb95a", "#fff0c4"], size: [10, 24], seed: "windows" }); } },
-  star: { w: 260, h: 260, ax: 130, ay: 130, paint(s0, h, p) { const s = shift(s0, 130, 130), c = [["#fff0c0", "#f6b25c"], ["#fff6dd", "#7fd8d0"], ["#ffe2b0", "#ef8250"]][p.k]; s.wash(ellipse(0, 0, 54, 54), { color: c[1], soft: 34, opacity: 0.6, patches: 0, seed: "halo" + p.k }); s.stroke(rays(7, 8, 60, "st" + p.k), { color: c[0], width: 5, tooth: 0.75, taper: 0.9, seed: "ray" + p.k }); s.wash(ellipse(0, 0, 12, 11), { color: c[0], patches: 0, seed: "core" }); } },
-  burst: { w: 900, h: 620, ax: 450, ay: 420, paint(s0, h, p) { const s = shift(s0, 450, 420), g = p.g, r = makeRng("bu"); s.wash(ellipse(0, 0, 120 + 90 * g, 80 + 50 * g), { color: "#f2904a", soft: 60, opacity: 0.6 * (1.2 - g), patches: 0, seed: "heat" }); const l = Array.from({ length: 17 }, (_, i) => { const t = Math.PI + (i + r.range(-0.3, 0.3)) / 16 * Math.PI, e = r.range(110, 330) * (0.35 + g * 0.75), a = e * (0.1 + g * 0.55); return curve([[Math.cos(t) * a, Math.sin(t) * a * 0.9], [Math.cos(t) * (a + e) / 2, Math.sin(t) * (a + e) / 2 * 0.92 - 6], [Math.cos(t) * e, Math.sin(t) * e * 0.9 + 14 * g]]); });
+  star: { w: 260, h: 260, anchor: [130, 130], paint(s0, h, p) { const s = shift(s0, 130, 130), c = [["#fff0c0", "#f6b25c"], ["#fff6dd", "#7fd8d0"], ["#ffe2b0", "#ef8250"]][p.k]; s.wash(ellipse(0, 0, 54, 54), { color: c[1], soft: 34, opacity: 0.6, patches: 0, seed: "halo" + p.k }); s.stroke(rays(7, 8, 60, "st" + p.k), { color: c[0], width: 5, tooth: 0.75, taper: 0.9, seed: "ray" + p.k }); s.wash(ellipse(0, 0, 12, 11), { color: c[0], patches: 0, seed: "core" }); } },
+  burst: { w: 900, h: 620, anchor: [450, 420], paint(s0, h, p) { const s = shift(s0, 450, 420), g = p.g, r = makeRng("bu"); s.wash(ellipse(0, 0, 120 + 90 * g, 80 + 50 * g), { color: "#f2904a", soft: 60, opacity: 0.6 * (1.2 - g), patches: 0, seed: "heat" }); const l = Array.from({ length: 17 }, (_, i) => { const t = Math.PI + (i + r.range(-0.3, 0.3)) / 16 * Math.PI, e = r.range(110, 330) * (0.35 + g * 0.75), a = e * (0.1 + g * 0.55); return curve([[Math.cos(t) * a, Math.sin(t) * a * 0.9], [Math.cos(t) * (a + e) / 2, Math.sin(t) * (a + e) / 2 * 0.92 - 6], [Math.cos(t) * e, Math.sin(t) * e * 0.9 + 14 * g]]); });
     s.stroke(l, { color: ["#fff0c0", "#ffc070", "#bfe8e0"], width: 12 - 5 * g, tooth: 0.7, taper: 0.8, seed: "rays" }); s.dabs(Array.from({ length: 26 }, () => { const t = r.range(Math.PI, 2 * Math.PI), e = r.range(120, 380) * (0.3 + 0.8 * g); return [Math.cos(t) * e, Math.sin(t) * e * 0.9 + 20 * g]; }), { color: ["#ffe6a8", "#f0884a", "#fffaf0"], size: [6, 20], seed: "sparks" }); if (g < 0.6) s.wash(ellipse(0, 0, 40, 24), { color: "#fffaf0", soft: 4, patches: 0, seed: "white" }); } },
-  ring: { w: 760, h: 140, ax: 380, ay: 70, paint(s0, h) { const s = shift(s0, 380, 70); h.loose(s, [arc(0, 0, 330, 44, 0.2, 2.8), arc(0, 0, 330, 44, 3.4, 4.6), arc(0, 0, 330, 44, 5.1, 6)], "#8fd8d2", { seed: "ring", width: 9 }); h.loose(s, arc(0, 0, 210, 26, 0.3, 5.8), "#f3c68a", { seed: "ring in", width: 6, press: 0.45 }); } },
-  thread: { w: 256, h: 64, ax: 0, ay: 0, paint(s) { s.wash(blob([[-10, -10, 1], [270, -10, 1], [270, 80, 1], [-10, 80, 1]]), { color: ["#fff0c8", "#f6d79a", "#ffffff"], patches: 0.8, seed: "thread" }); } },
-  title: { w: 8, h: 8, ax: 0, ay: 0, paint() {} },
-});
+  ring: { w: 760, h: 140, anchor: [380, 70], paint(s0, h) { const s = shift(s0, 380, 70); h.loose(s, [arc(0, 0, 330, 44, 0.2, 2.8), arc(0, 0, 330, 44, 3.4, 4.6), arc(0, 0, 330, 44, 5.1, 6)], "#8fd8d2", { seed: "ring", width: 9 }); h.loose(s, arc(0, 0, 210, 26, 0.3, 5.8), "#f3c68a", { seed: "ring in", width: 6, press: 0.45 }); } },
+  thread: { w: 150, h: 24, anchor: [0, 12], paint(s, h, { thin }) { s.stroke(curve([[-12, 12], [70, 11], [162, 12]]), { color: ["#fff0c8", "#f6d79a"], width: thin ? 4.5 : 9, tooth: 0.3, taper: 0, seed: "thread" }); } },
+  gap: { w: 80, h: 80, anchor: [40, 40], paint(s) { s.stroke(arc(40, 40, 22, 22, 0.1, 6.1), { color: "#fff0c8", width: 3.4, tooth: 0.4, seed: "gap" }); } },
+};
+/** One leg of each kind: its bones, end to end, are the part that is laid along the joints. */
+const legs = Object.fromEntries(["mare", "foal"].flatMap((who) => [false, true].map((hind) => { const j = joints(who, REST).legs[hind ? "hn" : "fn"]; return [who + (hind ? " hind leg" : " foreleg"), { w: 420, h: 180, anchor: [80, 90], reach: (hind ? BUILD[who].hind : BUILD[who].fore).reduce((l, b) => l + b, Math.hypot(j[1][0] - j[0][0], j[1][1] - j[0][1])), detail: 2.4, paint: (s, h, { far }) => leg(shift(s, 80, 90), h, { who, hind, far }) }]; })));
+export const cast = { ...horse, ...legs, ...things };
