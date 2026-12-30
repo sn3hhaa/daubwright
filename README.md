@@ -56,7 +56,7 @@ piece and the program behind it, so you can change one leaf and keep everything 
 </table>
 <!-- /showcase:pieces -->
 
-<p align="center"><a href="gallery/README.md"><b>See the gallery: pictures, posters, comics, films and clips</b></a></p>
+<p align="center"><a href="gallery/README.md"><b>See the gallery</b></a></p>
 
 <a id="install"></a>
 
