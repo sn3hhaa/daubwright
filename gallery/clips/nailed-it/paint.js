@@ -170,18 +170,4 @@ export function paintLids(s, state) {
 }
 
 const all = [body, tail, head, farDisc, ...Object.values(legShape)];
-/** The same skin while it is wet: its own colours, read a little upstream and dragged on in long thick strokes. */
-export function paintWet(s, h, name, colourAt, way) {
-  s.oil(all, { color: colourAt, flow: way, width: [15, 36], length: [110, 260], ridge: 0.45, dry: 0, vary: 0.15, jitter: 0.06, edge: 0, seed: "wet" });
-  h.brush(s, all[1], ["#fffdf2", "#fff6dc"], { seed: "sun on wet tail", n: 12, len: [40, 90], wid: [4, 9], angle: way, jitter: 0.05, dry: 0.2, taper: true });
-  h.brush(s, union([body, head]), ["#fffdf2", "#fff6dc"], { seed: "sun on wet", n: 34, len: [60, 170], wid: [6, 15], angle: way, jitter: 0.05, dry: 0.15, taper: true, opacity: 0.9 });
-}
-/** The front of it, where the pigment gathers. */
-export const paintLip = (s, h, name, colourAt, way) => { s.oil(all, { color: colourAt, flow: way, width: [16, 34], length: [90, 200], ridge: 0.5, dry: 0, vary: 0.15, jitter: 0.06, edge: 0, seed: "lip" }); s.wash(all, { color: DEEP[name], mode: "glaze", opacity: 0.5, patches: 0, mottle: 1, seed: "lip dark" }); };
-const DEEP = { green: ["#2f7f33", "#1d6a30"], stripes: ["#d9651a", "#c24a18"], spots: ["#e08a5a", "#d3706a"], flowers: ["#0b7378", "#0a5f68"] };
-/** What runs ahead through the skin, thin as tea. */
-export const paintStain = (s, h, name, way) => { s.oil(all, { color: STAIN[name], flow: way, width: [16, 44], length: [120, 300], cover: 0.5, under: false, ridge: 0.25, dry: 0.35, edge: 0, opacity: 0.8, seed: "stain" }); };
-const STAIN = { green: ["#58a92f", "#93d34b"], stripes: ["#fbb02a", "#0c8f95", "#ffc64a"], spots: ["#fdebc6", "#ffd9b0", "#f58ab0"], flowers: ["#1ba9a6", "#38c0b6"] };
-/** Dark strokes let the colour through late, light ones early: this is only read, never shown. */
-export const paintLate = (s, way) => { s.oil(all, { color: ["#101010", "#707070", "#f0f0f0", "#404040", "#c0c0c0"], flow: way, width: [24, 60], length: [130, 330], ridge: 0, vary: 1, jitter: 0.1, dry: 0, edge: 0, seed: "late" }); };
 export const paintShadow = (s) => { s.wash(all, { color: ["#7a1458", "#5d1450", "#8d1a62"], patches: 0.3, mottle: 1, pooling: 0.5, rough: 0.6, wobble: 3, seed: "his shadow" }); };
