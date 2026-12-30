@@ -6,7 +6,7 @@ Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic V
 
 ### Added
 
-- Four films, three clips and a flipbook in the gallery, all painted with 0.2.3.
+- Seven films, three clips and a flipbook in the gallery, all painted with 0.2.3.
 
 ## [0.2.3](https://github.com/sn3hhaa/daubwright/releases/tag/v0.2.3), 2026-12-30
 
