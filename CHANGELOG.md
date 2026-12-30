@@ -7,6 +7,7 @@ Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic V
 ### Added
 
 - Seven films, three clips and a flipbook in the gallery, all painted with 0.2.3.
+- Windows PowerShell shortcut and Windows test results in the docs, one measured export time in the README, and automatic checks on pull requests and `main`.
 
 ## [0.2.3](https://github.com/sn3hhaa/daubwright/releases/tag/v0.2.3), 2026-12-30
 
