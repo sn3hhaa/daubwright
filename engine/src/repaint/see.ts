@@ -129,3 +129,10 @@ export function nearest(colours: Float32Array, count: number, L: number, a: numb
   for (let k = 0; k < count; k++) { const q = (L - colours[k * 3]!) ** 2 + 2.5 * ((a - colours[k * 3 + 1]!) ** 2 + (b - colours[k * 3 + 2]!) ** 2); if (q < d) { d = q; best = k; } }
   return best;
 }
+/** Every cell inside a closed outline. */
+export function fill(pts: readonly (readonly [number, number])[], w: number, h: number, each: (i: number) => void): void {
+  for (let y = Math.max(0, Math.floor(Math.min(...pts.map((p) => p[1])))); y < Math.min(h, Math.max(...pts.map((p) => p[1]))); y++) {
+    const at: number[] = []; pts.forEach(([x0, y0], k) => { const [x1, y1] = pts[(k + 1) % pts.length]!; if (y0 <= y + 0.5 !== y1 <= y + 0.5) at.push(x0 + ((y + 0.5 - y0) / (y1 - y0)) * (x1 - x0)); }); at.sort((a, b) => a - b);
+    for (let k = 0; k + 1 < at.length; k += 2) for (let x = Math.max(0, Math.round(at[k]!)); x < Math.min(w, at[k + 1]!); x++) each(y * w + x);
+  }
+}

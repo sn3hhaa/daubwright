@@ -5,6 +5,7 @@ import { shown } from "../../src/flipbook/export.ts";
 import { planLeaf } from "../../src/flipbook/leaf.ts";
 import { layOut, printSheets } from "../../src/flipbook/print.ts";
 import { figure } from "../../src/repaint/figure.ts";
+import { strands } from "../../src/repaint/hair.ts";
 import { follow } from "../../src/repaint/follow.ts";
 import { grain, look, mixColours } from "../../src/repaint/see.ts";
 import { lines, patches } from "../../src/repaint/trace.ts";
@@ -75,4 +76,13 @@ test("a moving flipbook ends on its last picture, and on the last page only when
   const leaves = ["cover", "one", "two", "last"] as unknown as OffscreenCanvas[], times = [0, 1, 1.5, 2];
   assert.deepEqual(shown({ leaves, times, ending: "" }), { leaves: leaves.slice(0, 3), times: [0, 1, 1.5], ending: "" });
   assert.deepEqual(shown({ leaves, times, ending: "Bye" }), { leaves, times, ending: "Bye" }); assert.equal(leaves.length, 4);
+});
+
+test("hair is painted in long strands that run its way, in its own lights and darks, and stay on it", () => {
+  const w = 200, h = 200, n = w * h, p = { w, h, L: new Float32Array(n), a: new Float32Array(n), b: new Float32Array(n) }, hair = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const x = i % w, y = (i / w) | 0; hair[i] = x > 40 && x < 160 && y > 20 && y < 180 ? 1 : 0; p.L[i] = hair[i] ? 0.55 + 0.18 * Math.sin(x * 0.7) : 0.95; }
+  const list = strands(p, hair, 120, "t"), covered = new Uint8Array(n); assert.ok(list.length > 60);
+  let down = 0; for (const s of list) { const a = s.pts[0]!, b = s.pts[s.pts.length - 1]!; if (Math.abs(b[1] - a[1]) > 3 * Math.abs(b[0] - a[0])) down++; for (const [x, y] of s.pts) { assert.ok(x > 35 && x < 165 && y > 15 && y < 185); for (let d = -3; d <= 3; d++) covered[Math.floor(y) * w + Math.floor(x) + d] = 1; } }
+  assert.ok(down > list.length * 0.85, `${down} of ${list.length} run down`); const L = list.map((s) => s.L); assert.ok(Math.max(...L) - Math.min(...L) > 0.25); assert.ok(Math.max(...L) < 0.9, "the pale wall does not get into the hair");
+  assert.deepEqual(strands(p, hair, 120, "t"), list); assert.deepEqual(strands(p, new Float32Array(n), 120, "t"), []);
 });
