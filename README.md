@@ -184,7 +184,7 @@ tests/               checks for the Skill, its tools and this page
 tools/               the list of pictures on this page, and small scripts for maintainers
 ```
 
-To help, read [Contributing](CONTRIBUTING.md) and the [roadmap](ROADMAP.md).
+To help, read [Contributing](CONTRIBUTING.md).
 
 ## Built with Capy
 
