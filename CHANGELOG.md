@@ -4,6 +4,10 @@ Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic V
 
 ## Unreleased
 
+### Added
+
+- How to update the Skill, in the README and the agent tutorial.
+
 ## [0.2.4](https://github.com/sn3hhaa/daubwright/releases/tag/v0.2.4), 2026-12-30
 
 ### Added
@@ -15,7 +19,7 @@ Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic V
 - `capture.mjs --rough` shows a film flat, from the same drawings and story, in seconds. Also `--sheet-every`, `--part`, `--jobs`, and `--scale` for films.
 - `soak`: colour runs through a painted subject and turns it into another, in a film or a loop.
 - The turning book takes a `tape` colour.
-- Seven films, three clips and a flipbook in the gallery, all painted with 0.2.3.
+- Eight films, three clips and a flipbook in the gallery, painted with 0.2.3 and 0.2.4.
 - Windows PowerShell shortcut and Windows test results in the docs, one measured export time in the README, and automatic checks on pull requests and `main`.
 
 ### Changed

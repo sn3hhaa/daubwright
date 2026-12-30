@@ -86,6 +86,11 @@ A Skill is a folder of instructions and tools that your AI agent reads. You add 
    - A short clip: "Paint a four-second looping GIF of a paper lantern swinging in the rain."
 6. **Look at what it made and say what to change.** For example: "Make the fox bigger and the wall darker." Do this as often as you like.
 
+**Update it**
+
+- In the folder where you installed it, run `npx skills update daubwright`, then start a new chat.
+- If you use the ZIP, download [daubwright.zip](https://github.com/sn3hhaa/daubwright/releases/latest/download/daubwright.zip) again and replace the old one.
+
 **Before you ask**
 
 - **Start a new chat after adding the Skill.** An old chat may not see it.
