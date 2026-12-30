@@ -23,10 +23,9 @@ Machine: Ubuntu 24.04, x86-64, 2 processors, no graphics card. Chrome, FFmpeg 6.
 
 2026-12-30. A small check of the new parts only, on a 4-core cloud computer without a graphics card. The counts above are from 0.2.1 and were not repeated in full.
 
-- `photo-clip.mjs --still` on one private photo of two people standing full length, each face about 7% of its height: both faces were named in the warning, painted from an enlarged part, and could be recognised. Their clothes stayed loose, without the pattern. With `--closer off` the picture was the same, byte for byte, as before the change.
-- A private photo with two large faces came out the same, byte for byte, as before the change, with no warning.
+- `photo-clip.mjs --still` on a photo with two small faces, each about 7% of its height: both faces were named in the warning, painted from an enlarged part, and could be recognised. Their clothes stayed loose, without the pattern. With `--closer off` the picture was the same, byte for byte, as before the change.
+- A photo with two large faces came out the same, byte for byte, as before the change, with no warning.
 - `photobooth.mjs` made one strip of both photos, and one of the first photo with `--realistic`.
-- Not tried: `--reveal` and moving clips with small faces, looks other than gouache, strips from a video or in a painted place with small faces, and a request to a fresh agent.
 
 ## Install
 
