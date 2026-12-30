@@ -16,7 +16,7 @@ Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic V
 - Thick, visible brushwork: `h.brush` lays separate loaded strokes, `h.model` paints a large form in layers along its shape, and `h.edge` draws one broken line round it. `h.ground` and `h.subject` now leave brush strokes by themselves; `strokes: 0` turns them off.
 - `h.letters`: large words painted with a wide brush for posters, covers and titles, with every letter, digits, punctuation, currency signs and accents. A guide to large words and thick paint.
 - `$` and `%` in the hand lettering.
-- Films, clips, a flipbook and a photo strip in the gallery, and the prompt behind every piece.
+- Films, clips and a photo strip in the gallery, and the prompt behind every piece.
 - More pictures, clips and a film in the gallery, and a section for soft pictures. The first eight pictures now show the request as it was recorded.
 - Moving previews in the gallery are small WebP files, and the videos are in the [gallery-videos release](https://github.com/sn3hhaa/daubwright/releases/tag/gallery-videos), so the repository stays light.
 - Six films, videos of three painted worlds and a finger frame film in the gallery.

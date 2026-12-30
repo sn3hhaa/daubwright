@@ -2,7 +2,7 @@
 
 Made with Daubwright, by asking an agent in plain words.
 
-<p align="center"><a href="#pictures"><b>Pictures</b></a> &nbsp;·&nbsp; <a href="#soft-pictures"><b>Soft pictures</b></a> &nbsp;·&nbsp; <a href="#posters"><b>Posters</b></a> &nbsp;·&nbsp; <a href="#comics"><b>Comics</b></a> &nbsp;·&nbsp; <a href="#films"><b>Films</b></a> &nbsp;·&nbsp; <a href="#clips"><b>Clips</b></a> &nbsp;·&nbsp; <a href="#worlds"><b>Worlds</b></a> &nbsp;·&nbsp; <a href="#flipbooks"><b>Flipbooks</b></a> &nbsp;·&nbsp; <a href="#finger-frame"><b>Finger frame</b></a> &nbsp;·&nbsp; <a href="#photo-strips"><b>Photo strips</b></a> &nbsp;·&nbsp; <a href="#paint-one-yourself"><b>Paint one yourself</b></a></p>
+<p align="center"><a href="#pictures"><b>Pictures</b></a> &nbsp;·&nbsp; <a href="#soft-pictures"><b>Soft pictures</b></a> &nbsp;·&nbsp; <a href="#posters"><b>Posters</b></a> &nbsp;·&nbsp; <a href="#comics"><b>Comics</b></a> &nbsp;·&nbsp; <a href="#films"><b>Films</b></a> &nbsp;·&nbsp; <a href="#clips"><b>Clips</b></a> &nbsp;·&nbsp; <a href="#worlds"><b>Worlds</b></a> &nbsp;·&nbsp; <a href="#finger-frame"><b>Finger frame</b></a> &nbsp;·&nbsp; <a href="#photo-strips"><b>Photo strips</b></a> &nbsp;·&nbsp; <a href="#paint-one-yourself"><b>Paint one yourself</b></a></p>
 
 ## Pictures
 
@@ -144,14 +144,6 @@ Videos of three painted worlds.
 <tr>
 <td align="center" valign="top" width="50%"><img src="worlds/school-of-small-magic/school-of-small-magic.webp" alt="The school begins pale and still. Room by room, colour soaks in: coats climb off their hooks and march, a storm cat jumps out of a bowl, the tide rises and a boy sails his book, shadows dance, a lost sock crawls home and hops up beside its partner, and a moon rises from a pot. Then the chimney bends, makes a fist and shoots up as a raised hand." width="390"><br><b>The School of Small Magic</b><details><summary>Prompt &nbsp;·&nbsp; <a href="https://github.com/sn3hhaa/daubwright/releases/download/gallery-videos/school-of-small-magic.mp4">Download the video</a></summary><br><div align="left"><i>Corrected over several rounds</i><br><br>Make a small isometric school that teaches very small magic. Clicking a classroom starts the lesson.</div></details></td>
 <td align="center" valign="top" width="50%"><img src="worlds/open-until-morning/open-until-morning.webp" alt="The market begins dark and shut. Stall by stall, colour soaks in: noodles stretch out of the picture, umbrellas open and two turn out to be bats, moonlight is poured, a yawn passes from face to face, a hedgehog shouts into shells and small echoes look out, a ticket is stamped and the signal turns green. The night train passes through, drags the night away like a cloth, and the market falls asleep in the morning sun." width="390"><br><b>Open Until Morning</b><details><summary>Prompt &nbsp;·&nbsp; <a href="https://github.com/sn3hhaa/daubwright/releases/download/gallery-videos/open-until-morning.mp4">Download the video</a></summary><br><div align="left"><i>Corrected over several rounds</i><br><br>Make a small isometric night market in an old railway station. Clicking a stall opens it.</div></details></td>
-</tr>
-</table>
-
-## Flipbooks
-
-<table align="center">
-<tr>
-<td align="center" valign="top"><img src="flipbooks/kitten/kitten.webp" alt="A short clip of a kitten rolling on a carpet, above a painted flipbook of the same moment. The pages turn as the kitten rolls over, gets up and rushes at the camera, and the book stops on its painted face, very close." width="430"><br><b>Kitten</b><details><summary>Prompt &nbsp;·&nbsp; <a href="../skills/daubwright/references/flipbook.md">How flipbooks work</a> &nbsp;·&nbsp; <a href="https://github.com/sn3hhaa/daubwright/releases/download/gallery-videos/kitten.mp4">Download the video</a></summary><br><div align="left">A painted flipbook of this kitten clip, face close-up readable, no blue lines round the kitten.</div></details><sub>Clip: <a href="https://commons.wikimedia.org/wiki/File:Cat_Jumpscare.webm">“Cat Jumpscare”</a> by Panini!, CC0</sub></td>
 </tr>
 </table>
 
