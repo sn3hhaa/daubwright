@@ -2,6 +2,8 @@
 
 Someone films themselves making a frame with thumbs and first fingers. In the finished video everything is paint: their hands, the place behind them, the sky. Through the frame there is somewhere else, with its own light, colours and size of things. The place outside is pale and quiet so the world inside is the brightest thing in the picture.
 
+Follow *Make what was asked* in [SKILL.md](../SKILL.md): this effect needs another world inside the frame, so use the one they describe. If they did not say, ask, or choose one and tell them which. Add no title and no words.
+
 Everything runs on the person's machine. The page is barred by its own security policy from sending anything; the only thing it may fetch is the hand tracking download.
 
 ## Run it

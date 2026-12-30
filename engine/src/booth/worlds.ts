@@ -12,6 +12,10 @@ export interface World {
   /** Light falling on the figure, mixed into its colours, and how much: 0 to 0.4. */
   light: Hex; much: number;
   behind(m: Moment): void; before(m: Moment): void;
+  /** How far down each picture, 0 to 1, what is in front begins: feet and faces stay above it. Default 0.88. */
+  floor?: readonly number[];
+  /** How much of each side is covered in front, as a share of the width. Default 0. */
+  side?: number;
   /** Where the figure is in each of the four. */
   spots?: readonly Spot[];
 }
@@ -28,6 +32,7 @@ const sweep = (m: Moment, x: number, y: number, long: number, n: number, color: 
 const fish = (m: Moment, x: number, y: number, s: number, way: 1 | -1, body: Hex, line: Hex) => { const X = x * m.w, Y = y * m.h, r = s * m.u, b = curve([[X + way * r, Y], [X + way * r * 0.3, Y - r * 0.42], [X - way * r * 0.6, Y - r * 0.12], [X - way * r * 1.05, Y - r * 0.4], [X - way * r * 0.95, Y + r * 0.35], [X - way * r * 0.6, Y + r * 0.1], [X + way * r * 0.3, Y + r * 0.4]], { closed: true }); m.layer.wash(b, { color: body, rough: 0.3 }).contour(b, { color: line, width: Math.max(3, r * 0.06) }).dabs([[X + way * r * 0.6, Y - r * 0.08]], { color: line, size: Math.max(5, r * 0.14) }); };
 
 const moon: World = {
+  floor: [0.84, 0.9, 0.82, 0.86],
   title: "Tea with the Moon", says: "A giant teacup, floating at night", paper: "#fff3df", ink: "#17306e", light: "#c9d3ff", much: 0.16,
   behind(m) {
     const { o, l } = at(m), L = m.layer, R = [0.17, 0.26, 0.4, 0.62][m.i]!, x = [0.8, 0.2, 0.74, 0.5][m.i]!, y = [0.24, 0.32, 0.4, 0.44][m.i]! + bob(m), r = makeRng("stars" + m.i);
@@ -50,6 +55,7 @@ const moon: World = {
 };
 
 const deep: World = {
+  floor: [0.97, 0.97, 0.97, 0.97],
   title: "The Deep End", says: "Under the sea, where somebody very large lives", paper: "#fff3df", ink: "#0b4c66", light: "#b6f0e4", much: 0.2,
   behind(m) {
     const { c, l, o, p } = at(m), L = m.layer, b = bob(m);
@@ -71,6 +77,7 @@ const deep: World = {
 };
 
 const garden: World = {
+  floor: [0.82, 0.88, 0.76, 0.84],
   title: "Small Today", says: "Shrunk to the size of a bee, in a very tall garden", paper: "#fff3df", ink: "#1f4d2e", light: "#fff0b8", much: 0.12,
   behind(m) {
     const { c, l, o, p } = at(m), L = m.layer, b = bob(m);
@@ -91,6 +98,7 @@ const garden: World = {
 };
 
 const bus: World = {
+  side: 0.05,
   title: "The Number 9 to Nowhere", says: "By the window of a bus that has left the road", paper: "#fff3df", ink: "#7a2340", light: "#ffe0d0", much: 0.12,
   behind(m) {
     const { c, l, o, p } = at(m), L = m.layer, b = bob(m), sky = [["#8fd0ee", "#c9ecf5", "#6fb8e0"], ["#ffb7a0", "#ffd9b8", "#f490a0"], ["#7d8fe0", "#b3b8f0", "#5a6cc8"], ["#1f2f6e", "#3a4a9a", "#54307a"]][m.i] as Hex[];
