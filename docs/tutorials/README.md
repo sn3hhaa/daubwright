@@ -29,6 +29,12 @@ cd daubwright
 S=skills/daubwright/scripts
 ```
 
-Run every command from that folder, in the same terminal. If you open a new terminal, set `S` again. The commands are written for a Linux or Mac style terminal; on Windows, Git Bash is the closest match, though it has not been tested.
+In Windows PowerShell, set `S` like this instead:
+
+```powershell
+$S = "skills/daubwright/scripts"
+```
+
+Run every command from that folder, in the same terminal. If you open a new terminal, set `S` again. The commands are written for a Linux or Mac style terminal; on Windows, Git Bash is the closest match. On 2026-12-30, on one Windows 11 PC with Node.js 26.13, the commands in tutorials 1 to 4 were run in Git Bash and worked, except `serve.mjs`, which was not run. In PowerShell, only setting `$S` and running `look.mjs --help` with it was tried.
 
 There is no tutorial for 3D yet. The [3D guide](../../skills/daubwright/references/space.md) explains it, and `--kind space` gives you a small place to start from.
