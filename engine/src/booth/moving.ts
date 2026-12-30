@@ -10,7 +10,7 @@ import type { Alpha } from "../repaint/index.ts";
 import type { Pixels } from "../motion/warp.ts";
 import type { Hex, Layer, Stage, StageOptions } from "../types.ts";
 
-export interface MovingOptions { seconds?: number; fps?: number; /** Longer side in px. */ size?: number; /** Old film: warm faded colours, grain, dust, an unsteady gate. */ film?: boolean; /** Hair, breath and head: 0 still, 1 a light breeze. */ life?: number; /** Two blinks, if the eyes can be placed. */ blink?: boolean; /** still, in, out or hand: what the camera does. */ camera?: "still" | "in" | "out" | "hand"; detail?: number; loop?: boolean; seed?: string }
+export interface MovingOptions { seconds?: number; fps?: number; /** Longer side in px. */ size?: number; /** Old film: warm faded colours, grain, dust, an unsteady gate. */ film?: boolean; /** Hair, breath and head: 0 still, 1 a light breeze. */ life?: number; /** Two blinks, if the eyes can be placed. */ blink?: boolean; /** still, in, out or hand: what the camera does. */ camera?: "still" | "in" | "out" | "hand"; /** What stays as the photo has it, with the paint round it: nothing, the faces, the people, or the whole photo, which leaves light, colour, grain, dust and movement to the engine. */ keep?: "none" | "face" | "person" | "photo"; detail?: number; loop?: boolean; seed?: string }
 export interface Moving { width: number; height: number; frames: number; fps: number; notes: string[]; draw(i: number): OffscreenCanvas }
 
 const TAU = Math.PI * 2, UPPER = [[33, 246, 161, 160, 159, 158, 157, 173, 133], [362, 398, 384, 385, 386, 387, 388, 466, 263]] as const, LOWER = [[33, 7, 163, 144, 145, 153, 154, 155, 133], [362, 382, 381, 380, 374, 373, 390, 249, 263]] as const;
@@ -25,7 +25,7 @@ function emptied(photo: OffscreenCanvas, person: OffscreenCanvas): OffscreenCanv
 }
 
 export async function movePhoto(createStage: (o: StageOptions) => Promise<Stage>, s: Sitting, o: MovingOptions = {}): Promise<Moving> {
-  const { seconds = 9, fps = 12, size = 1280, film = false, life = 1, blink = false, camera = "hand", detail = 0.85, loop = false, seed = "moving" } = o, k = Math.min(1.5, size / Math.max(s.width, s.height)), W = Math.round((s.width * k) / 2) * 2, H = Math.round((s.height * k) / 2) * 2, frames = Math.max(1, Math.round(seconds * fps)), u = Math.min(W, H) / 1000, notes: string[] = [];
+  const { seconds = 9, fps = 12, size = 1280, film = false, life = 1, blink = false, camera = "hand", keep: kept = "none", detail = 0.85, loop = false, seed = "moving" } = o, k = Math.min(1.5, size / Math.max(s.width, s.height)), W = Math.round((s.width * k) / 2) * 2, H = Math.round((s.height * k) / 2) * 2, frames = Math.max(1, Math.round(seconds * fps)), u = Math.min(W, H) / 1000, notes: string[] = [];
   const photo = canvas(W, H); photo.drawImage(s.frames[0]!, 0, 0, W, H); const px = photo.getImageData(0, 0, W, H), seen = find({ people: createPeopleFinder(), any: () => createFinder() }, s.frames[0]!, s.width, s.height, s.marks, null);
   const cover = (c: OffscreenCanvas): Alpha => { const x = canvas(W, H); x.drawImage(c, 0, 0, W, H); const d = x.getImageData(0, 0, W, H).data, alpha = new Uint8Array(W * H); for (let i = 0; i < alpha.length; i++) alpha[i] = d[i * 4 + 3]!; return { width: W, height: H, alpha }; };
   if (!seen.faces.length) notes.push("no face was found, so only what stands out moves. If a face shows, mark it with --face");
@@ -35,6 +35,12 @@ export async function movePhoto(createStage: (o: StageOptions) => Promise<Stage>
   const place = createRepainter(stage, { ...look, detail: detail * 0.8, line: false }), back = plane.sprite(place.paint(canvas2pixels(emptied(photo.canvas, person.canvas)), { figure: { width: 1, height: 1, alpha: new Uint8Array([255]) }, ground: false, fresh: true })); stage.render();
   const ground = canvas(W, H); ground.drawImage(stage.canvas, 0, 0, W, H); back.remove(); place.dispose();
   const painter = createRepainter(stage, { ...look, detail, line: "own", seed: seed + "figure" }), figure = canvas(W, H); figure.drawImage(painter.paint(px, { figure: mask, ground: false, fresh: true, ...(seen.skin && { fine: cover(seen.skin), faces: seen.faces }), ...(seen.hair && { hair: cover(seen.hair) }) }).toCanvas(), 0, 0, W, H); painter.dispose();
+  if (kept !== "none") {
+    const own = canvas(W, H), d = new ImageData(new Uint8ClampedArray(px.data), W, H); if (film) for (let i = 0; i < d.data.length; i += 4) { const [r, g, b] = faded(d.data[i]!, d.data[i + 1]!, d.data[i + 2]!); d.data[i] = r; d.data[i + 1] = g; d.data[i + 2] = b; } own.putImageData(d, 0, 0);
+    if (kept === "photo") ground.drawImage(own.canvas, 0, 0);
+    const where = canvas(W, H); if (kept === "face") { for (const f of seen.faces) { const r = f.size * H * 0.62, g = where.createRadialGradient(0, 0, r * 0.72, 0, 0, r); g.addColorStop(0, "#000"); g.addColorStop(1, "#0000"); where.setTransform(0.86, 0, 0, 1, f.x * W, f.y * H); where.fillStyle = g; where.fillRect(-r, -r, r * 2, r * 2); } where.setTransform(1, 0, 0, 1, 0, 0); where.globalCompositeOperation = "destination-in"; }
+    else figure.clearRect(0, 0, W, H); where.drawImage(person.canvas, 0, 0); own.globalCompositeOperation = "destination-in"; own.drawImage(where.canvas, 0, 0); figure.drawImage(own.canvas, 0, 0);
+  }
   const body = figure.getImageData(0, 0, W, H) as Pixels, main = [...seen.faces].sort((a, b) => b.size - a.size)[0], faces = seen.faces.map((f) => ({ x: f.x * W, y: f.y * H, r: f.size * H * 0.5 }));
   // How far each place gives way to the air: loose hair most, and nothing near the features of a face.
   const gw = 96, gh = Math.max(8, Math.round((gw * H) / W)), soft = canvas(gw, gh); if (seen.hair) { soft.filter = "blur(1.5px)"; soft.drawImage(seen.hair, 0, 0, gw, gh); } const locks = soft.getImageData(0, 0, gw, gh).data;
@@ -48,7 +54,7 @@ export async function movePhoto(createStage: (o: StageOptions) => Promise<Stage>
 
   /** Closed eyes for each face whose eyes could be placed, in the paint beside them. */
   function shut(): OffscreenCanvas | null {
-    const good = seen.faces.filter((f) => f.points && f.eyes && f.size > 0.1); if (!good.length) { notes.push("the eyes could not be placed well enough to blink, so they stay open"); return null; }
+    const good = seen.faces.filter((f) => f.points && f.size > 0.08); if (!good.length) { notes.push("the eyes could not be placed well enough to blink, so they stay open"); return null; }
     return keep((l) => { for (const [n, f] of good.entries()) for (const [i, up] of UPPER.entries()) {
       const at = (q: number): [number, number] => [f.points![q]![0] * W, f.points![q]![1] * H], top = up.map(at), low = LOWER[i]!.map(at), a = top[0]!, b = top.at(-1)!, long = Math.hypot(b[0] - a[0], b[1] - a[1]), lift = long * 0.16, skin = [0.3, 0.5, 0.7].map((t) => { const p = top[Math.round(t * 8)]!, x = Math.round(p[0]), y = Math.round(p[1] - long * 0.3), c = (clamp(y, 0, H - 1) * W + clamp(x, 0, W - 1)) * 4; return ("#" + [0, 1, 2].map((q) => body.data[c + q]!.toString(16).padStart(2, "0")).join("")) as Hex; });
       l.wash(curve([...top.map(([x, y]) => [x, y - lift] as [number, number]), ...[...low].reverse().map(([x, y]) => [x, y + lift * 0.35] as [number, number])], { closed: true }), { color: skin, patches: 0, pooling: 0, soft: lift * 0.7, opacity: 1, seed: "lid" + n + i });

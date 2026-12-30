@@ -13,7 +13,7 @@ A painting engine that draws with code, and one way of working that fits every r
 
 ## Three rules
 
-1. **This engine makes the art, every time.** A style, a length, a photo, a website or a game changes *how* you use the engine, never *whether*. Do not write another renderer, shader, image filter, SVG or canvas drawing, do not delete the study's engine, and do not send the person to an image generator. If a render fails or looks wrong, fix the study. If something truly cannot be done with it, tell the person before making it any other way.
+1. **This engine makes the art, every time.** A style, a length, a photo, a website or a game changes *how* you use the engine, never *whether*. Do not write another renderer, shader, image filter, SVG or canvas drawing, do not delete the study's engine, and do not send the person to an image generator. If a render fails, looks wrong or loses a likeness, change the options or fix the study: a poor first result is no reason to leave the engine. If something truly cannot be done with it, tell the person before making it any other way.
 2. **The person's request wins** over every default here: subject, style, words, size, format, colours. Make all of it and nothing extra: no title, caption, character or sticker nobody asked for. What they left open, choose plainly and say in one line what you chose. A photo or film stays theirs: the same people and action, still recognisable.
 3. **Work inside their project.** Match its subject, colours and sizes. Put the study in one folder outside what gets published (`.daubwright/<name>/` unless the project has a better place), and only the finished files where the project keeps such things. A page or a game around the art is ordinary code: write it as the project does, and use the painted files in it.
 
@@ -64,7 +64,7 @@ If you cannot view images, say so; numbers do not replace looking.
 | is **played with**: a game, a scene that answers | `stage.world`: [references/interactive.md](references/interactive.md) |
 | is a **place to walk through** | `--kind space`: [references/space.md](references/space.md) |
 | is **their photo**, one or many | [references/photobooth.md](references/photobooth.md): `photobooth.mjs` paints it as it is; or draw it anew: [references/workflows.md](references/workflows.md) |
-| is **one photo that should move**, painted, calm or like an old film | `photo-clip.mjs`: [references/photo-clip.md](references/photo-clip.md) |
+| is **one photo that should move**, painted, calm or like an old film | `photo-clip.mjs`, painted, or with the face, the person or the whole photo kept real (`--keep`): [references/photo-clip.md](references/photo-clip.md) |
 | is **their video or GIF** | `flipbook.mjs`, as a flipbook or, with `--film`, painted whole: [references/flipbook.md](references/flipbook.md); fingers framing a view: [references/finger-frame.md](references/finger-frame.md) |
 | ends as **PNG, JPG, WebP, GIF, MP4, PDF** | `capture.mjs`, at any size |
 

@@ -16,6 +16,7 @@ const HELP = `photo-clip: one photo becomes a painted clip that gently moves. Th
   --blink          two blinks, where the eyes can be placed
   --camera <c>     hand (default: a held camera coming slowly closer), in, out or still
   --life <n>       how much hair, breath and head move: 0 to 2. Default 1
+  --keep <k>       what stays as the photo has it: none (default), face, person, or photo (all of it; light, colour, grain, dust and movement are the engine's)
   --loop           end where it began
   --fps <n>        default 12
   --size <px>      longer side. Default 1280
@@ -25,12 +26,12 @@ const HELP = `photo-clip: one photo becomes a painted clip that gently moves. Th
   --sheet <file>   eight moments in one PNG, to judge before saving the clip
   --timeout <s>    longest wait for the painting. Default 900`;
 const text = { type: "string" }, flag = { type: "boolean" };
-await run(HELP, { out: { ...text, multiple: true }, seconds: { ...text, default: "9" }, film: flag, blink: flag, loop: flag, camera: { ...text, default: "hand" }, life: { ...text, default: "1" }, fps: { ...text, default: "12" }, size: { ...text, default: "1280" }, detail: { ...text, default: "0.85" }, face: { ...text, multiple: true }, frame: text, sheet: text, timeout: { ...text, default: "900" } }, async (o, files) => {
+await run(HELP, { out: { ...text, multiple: true }, seconds: { ...text, default: "9" }, film: flag, blink: flag, loop: flag, camera: { ...text, default: "hand" }, keep: { ...text, default: "none" }, life: { ...text, default: "1" }, fps: { ...text, default: "12" }, size: { ...text, default: "1280" }, detail: { ...text, default: "0.85" }, face: { ...text, multiple: true }, frame: text, sheet: text, timeout: { ...text, default: "900" } }, async (o, files) => {
   const outs = (o.out ?? []).map((f) => ({ file: path.resolve(f), kind: path.extname(f).toLowerCase() })); if (files.length !== 1 || !(outs.length || o.sheet)) throw usage("name one photo and at least one --out.\n\n" + HELP);
   const wrong = outs.find((f) => ![".mp4", ".gif", ".png"].includes(f.kind)); if (wrong) throw usage("--out must end in .mp4, .gif or .png, got " + wrong.file);
-  const photo = path.resolve(files[0]); if (!existsSync(photo)) throw usage("no such file: " + photo); if (!["hand", "in", "out", "still"].includes(o.camera)) throw usage("--camera is hand, in, out or still");
+  const photo = path.resolve(files[0]); if (!existsSync(photo)) throw usage("no such file: " + photo); if (!["hand", "in", "out", "still"].includes(o.camera)) throw usage("--camera is hand, in, out or still"); if (!["none", "face", "person", "photo"].includes(o.keep)) throw usage("--keep is none, face, person or photo");
   const marks = o.face?.map((f) => { const [x, y, size] = f.split(",").map(Number); if (!(x >= 0 && x <= 1 && y >= 0 && y <= 1 && size > 0 && size <= 1.5)) throw usage("--face is x,y,size, such as 0.4,0.3,0.2, got " + f); return { x, y, size }; });
-  const plan = { seconds: number(o.seconds, "seconds", { min: 1, max: 60 }), fps: number(o.fps, "fps", { min: 4, max: 30 }), size: number(o.size, "size", { min: 320, max: 1920 }), life: number(o.life, "life", { min: 0, max: 2 }), detail: number(o.detail, "detail", { min: 0, max: 1 }), film: !!o.film, blink: !!o.blink, loop: !!o.loop, camera: o.camera, marks };
+  const plan = { seconds: number(o.seconds, "seconds", { min: 1, max: 60 }), fps: number(o.fps, "fps", { min: 4, max: 30 }), size: number(o.size, "size", { min: 320, max: 1920 }), life: number(o.life, "life", { min: 0, max: 2 }), detail: number(o.detail, "detail", { min: 0, max: 1 }), film: !!o.film, blink: !!o.blink, loop: !!o.loop, camera: o.camera, keep: o.keep, marks };
   const page = await openPage(pathToFileURL(path.join(path.dirname(fileURLToPath(import.meta.url)), "../assets/photobooth/photobooth.html")).href, { timeout: number(o.timeout, "timeout", { min: 10 }) * 1000 });
   try {
     const { root } = await page.send("DOM.getDocument"), { nodeId } = await page.send("DOM.querySelector", { nodeId: root.nodeId, selector: "#file" }); await page.send("DOM.setFileInputFiles", { files: [photo], nodeId });

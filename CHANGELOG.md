@@ -9,7 +9,7 @@ Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic V
 ### Added
 
 - Thick paint: `oil` lays close, ridged strokes that follow a flow, with light on the ridges and a coat under them, so nothing stays bare. `currents` makes the flow from swirls, lines and waves. With `phase` the strokes move, and the loop closes without flicker. A guide to thick paint.
-- `photo-clip.mjs`: one photo becomes a painted clip that gently moves, with an old-film look if wanted. A guide to it.
+- `photo-clip.mjs`: one photo becomes a painted clip that gently moves, with an old-film look if wanted. `--keep` leaves the face, the person or the whole photo as it is. A guide to it.
 - `capture.mjs` says how many frames are painted and about how long is left.
 
 ### Changed
