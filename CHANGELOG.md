@@ -16,7 +16,7 @@ Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic V
 - `capture.mjs --rough` shows a film flat, from the same drawings and story, in seconds. Also `--sheet-every`, `--part`, `--jobs`, and `--scale` for films.
 - `soak`: colour runs through a painted subject and turns it into another, in a film or a loop.
 - The turning book takes a `tape` colour.
-- Seven films, three clips and a flipbook in the gallery, painted with 0.2.3 and 0.2.4.
+- Eight films, three clips and a flipbook in the gallery, painted with 0.2.3 and 0.2.4.
 - Windows PowerShell shortcut and Windows test results in the docs, one measured export time in the README, and automatic checks on pull requests and `main`.
 
 ### Changed

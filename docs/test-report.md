@@ -55,6 +55,8 @@ After that round the outline was changed again: it is now a darker shade of the 
 
 The film guidance and the film starter are new in 0.2.1. The starter's cut was checked with `--joins`; no fresh agent had made a film with them then.
 
+**0.2.4, a film by a fresh agent.** One agent with a clean copy of the Skill got "Make me a 20 second film about a heron and a snail who both want to cross the same puddle". It used `film()` and wrote no player, and was done in about 15 minutes: 20 seconds at 1920 x 1080, six shots, each cut checked with `--joins`. Weak: both animals turn round too suddenly, one cut is carried by a look alone, and the heron walks stiffly. It judged the film from still frames.
+
 ## Known weak spots
 
 - Small faces are simple. Hands are plain mittens, and a bent arm in a sleeve sometimes needs drawing by hand.
