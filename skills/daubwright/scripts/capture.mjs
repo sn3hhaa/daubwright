@@ -23,6 +23,9 @@ const HELP = `capture: turn a study page into files, headless.
   --scale <n>       still: multiply the output size (2 gives twice the pixels, same picture)
   --sheet <file>    loop: 8 evenly spaced frames in one PNG, to judge the motion
   --sheet-frames <list>  the frames to show instead, e.g. 0,2,4,6 (up to 24)
+  --joins <file>    film: every quarter second from 1 s before to 1 s after each cut, a row for each cut, the first frame of
+                    the new shot framed in red; also says where nothing moves for more than half a second
+  --joins-at <list> the frames where new shots begin, for a page that does not make its film with scenes().film()
   --play <script>   world: scripted input before the .png, 60 steps a second. "right:90,right+act:5,wait:30,at 300 200:60"
                     + presses together; "at x y" holds the pointer there
   --timeout <s>     how long the page may take to paint (default 120)
@@ -33,27 +36,47 @@ const HELP = `capture: turn a study page into files, headless.
 
 Exit codes: 0 done, 1 page or export error, 2 bad arguments.`;
 
+const JOINS_SHEET = `(h, cuts) => {
+  const w = Math.min(300, h.width), hh = Math.round(h.height * w / h.width), bar = 22, c = document.createElement("canvas"); c.width = w * 9; c.height = (hh + bar) * cuts.length;
+  const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.font = "14px sans-serif";
+  cuts.forEach((cut, row) => { for (let i = 0; i < 9; i++) {
+    const f = cut + Math.round((i - 4) * h.fps / 4), left = i * w, top = row * (hh + bar); if (f < 0 || f >= h.frames) continue;
+    h.render(f); x.drawImage(h.canvas, left, top + bar, w, hh); x.fillStyle = i === 4 ? "#c00" : "#333"; x.fillText((f / h.fps).toFixed(2) + " s, frame " + f, left + 6, top + 16);
+    if (i === 4) { x.strokeStyle = "#c00"; x.lineWidth = 4; x.strokeRect(left + 2, top + bar + 2, w - 4, hh - 4); }
+  } });
+  return c.toDataURL("image/png");
+}`;
+
+/** Stretches longer than half a second in which no pixel changes, as [first, last] frames. */
+function stills(frames, fps) {
+  const out = [];
+  for (let i = 1, from = 0; i <= frames.length; i++) if (i === frames.length || !frames[i].equals(frames[i - 1])) { if (i - from > fps / 2) out.push([from, i - 1]); from = i; }
+  return out;
+}
+
 async function shootOnce(target) {
   const page = path.resolve(target), isPage = /\.html?$/i.test(page), server = await serve(isPage ? path.dirname(page) : page);
   try { const tab = await openPage(server.url + "/" + (isPage ? encodeURIComponent(path.basename(page)) : "")); try { await tab.evaluate("void (" + HOOK + ".hold = true)"); if (tab.errors.length) throw new Error(target + " reported errors:\n" + tab.errors.join("\n")); return { info: tab.info, frames: [await tab.png()] }; } finally { await tab.close(); } } finally { await server.close(); }
 }
 
-await run(HELP, { out: { type: "string", multiple: true }, frame: { type: "string", default: "0" }, sheet: { type: "string" }, "sheet-frames": { type: "string" }, scale: { type: "string", default: "1" }, timeout: { type: "string", default: "120" }, play: { type: "string" }, twice: { type: "boolean" }, "gif-width": { type: "string" }, "check-join": { type: "boolean" }, repeat: { type: "string", default: "1" }, "max-kb": { type: "string" }, dpi: { type: "string" }, "page-mm": { type: "string", default: "170" }, title: { type: "string" }, alt: { type: "string", multiple: true }, fps: { type: "string", default: "20" } }, async (opt, targets) => {
+await run(HELP, { out: { type: "string", multiple: true }, frame: { type: "string", default: "0" }, sheet: { type: "string" }, "sheet-frames": { type: "string" }, joins: { type: "string" }, "joins-at": { type: "string" }, scale: { type: "string", default: "1" }, timeout: { type: "string", default: "120" }, play: { type: "string" }, twice: { type: "boolean" }, "gif-width": { type: "string" }, "check-join": { type: "boolean" }, repeat: { type: "string", default: "1" }, "max-kb": { type: "string" }, dpi: { type: "string" }, "page-mm": { type: "string", default: "170" }, title: { type: "string" }, alt: { type: "string", multiple: true }, fps: { type: "string", default: "20" } }, async (opt, targets) => {
   const [target] = targets;
   if (!target) throw usage("name a study folder or page.\n\n" + HELP);
   const outs = (opt.out ?? []).map((o) => path.resolve(o)), exts = outs.map((o) => path.extname(o).toLowerCase());
-  if (!outs.length && !opt.sheet && !opt["check-join"]) throw usage("--out is required");
+  if (!outs.length && !opt.sheet && !opt.joins && !opt["check-join"]) throw usage("--out is required");
   const bad = exts.findIndex((e) => ![".png", ".jpg", ".jpeg", ".webp", ".gif", ".mp4", ".pdf"].includes(e));
   if (bad >= 0) throw usage("cannot write " + outs[bad] + ": use .png, .jpg, .webp, .gif, .mp4 or .pdf");
   const timeout = number(opt.timeout, "timeout", { min: 1, max: 7200 }) * 1000, repeat = number(opt.repeat, "repeat", { min: 1, max: 1000 }), frame = number(opt.frame, "frame", { min: 0 }), gifWidth = opt["gif-width"] && number(opt["gif-width"], "gif-width", { min: 16, max: 4096 });
   const play = (opt.play ?? "").split(",").filter(Boolean).map((s) => { const [action, n] = s.split(":"); return [action.trim(), number(n, "play " + action, { min: 1, max: 36000 })]; });
   const scale = number(opt.scale, "scale", { min: 0.25, max: 8 }), picks = opt["sheet-frames"]?.split(",").map((n) => number(n, "sheet-frames", { min: 0 }));
   if (picks && (!opt.sheet || picks.length > 24)) throw usage("--sheet-frames needs --sheet and at most 24 frames");
+  const cutsAt = opt["joins-at"]?.split(",").map((n) => number(n, "joins-at", { min: 1 }));
+  if (cutsAt && !opt.joins) throw usage("--joins-at needs --joins");
   const limit = opt["max-kb"] ? number(opt["max-kb"], "max-kb", { min: 1 }) * 1000 : Infinity, dpi = opt.dpi && number(opt.dpi, "dpi", { min: 36, max: 1200 }), pageMm = number(opt["page-mm"], "page-mm", { min: 10, max: 2000 }), fps = number(opt.fps, "fps", { min: 1, max: 60 });
   if (60 % fps) throw usage("--fps must divide 60, got " + fps);
   if (limit < Infinity && !exts.some((e) => /^\.(jpe?g|webp)$/.test(e))) throw usage("--max-kb needs a .jpg or .webp --out");
   if (targets.length > 1) {
-    if (exts.some((e) => e !== ".pdf") || opt.sheet || play.length) throw usage("several pages make a .pdf; capture other files one page at a time");
+    if (exts.some((e) => e !== ".pdf") || opt.sheet || opt.joins || play.length) throw usage("several pages make a .pdf; capture other files one page at a time");
     const pages = [];
     for (const t of targets) { const s = await shootOnce(t); if (opt.twice && !s.frames[0].equals((await shootOnce(t)).frames[0])) throw new Error("not deterministic: " + t); pages.push(s.frames[0]); }
     for (const out of outs) { mkdirSync(path.dirname(out), { recursive: true }); writeFileSync(out, toPdf(pages, { dpi, pageMm, title: opt.title, alt: opt.alt })); console.log("wrote " + out + ", " + pages.length + " pages"); }
@@ -71,8 +94,12 @@ await run(HELP, { out: { type: "string", multiple: true }, frame: { type: "strin
       const video = exts.some((e) => e === ".gif" || e === ".mp4") || opt["check-join"], timed = ["loop", "film"].includes(info.kind), book = info.kind === "pages", record = video && info.kind === "world" && play.length > 0;
       if ((video && !timed && !record) || (opt.sheet && !timed && !book)) throw new Error("GIF, MP4 and --sheet need a loop or a film (stage.loop); this page is a " + info.kind + (info.kind === "world" ? ". Add --play to record a world as GIF or MP4" : ""));
       if (play.length && info.kind !== "world") throw new Error("--play needs a world page (stage.world)");
+      const cuts = opt.joins ? cutsAt ?? info.joins ?? [] : [];
+      if (opt.joins && !timed) throw new Error("--joins needs a film; this page is a " + info.kind);
+      if (opt.joins && !cuts.length) throw new Error("--joins: this film has no cuts. If it makes its shots itself, name the frames where they begin with --joins-at");
+      if (cuts.some((c) => c >= info.frames)) throw new Error("--joins-at: the film has only " + info.frames + " frames");
       const frames = [];
-      if (book || (timed && (video || opt.sheet))) for (let i = 0; i < info.frames; i++) { await tab.evaluate(HOOK + ".render(" + i + ")"); frames.push(await tab.png()); }
+      if (book || (timed && (video || opt.sheet || opt.joins))) for (let i = 0; i < info.frames; i++) { await tab.evaluate(HOOK + ".render(" + i + ")"); frames.push(await tab.png()); }
       else {
         if (timed) await tab.evaluate(HOOK + ".render(" + frame + ")");
         const every = 60 / fps;
@@ -100,9 +127,11 @@ await run(HELP, { out: { type: "string", multiple: true }, frame: { type: "strin
       }
       let sheet;
       if (opt.sheet) sheet = Buffer.from((await tab.evaluate("(() => { const h = " + HOOK + ", list = " + JSON.stringify(picks ?? null) + " ?? Array.from({ length: 8 }, (_, i) => Math.floor(i * h.frames / 8)), w = Math.min(480, h.width), k = w / h.width, hh = Math.round(h.height * k), c = document.createElement('canvas'); c.width = w * 4; c.height = hh * Math.ceil(list.length / 4); const x = c.getContext('2d'); for (let i = 0; i < list.length; i++) { h.render(list[i]); x.drawImage(h.canvas, (i % 4) * w, (i >> 2) * hh, w, hh); } return c.toDataURL('image/png'); })()")).split(",")[1], "base64");
+      let joins;
+      if (opt.joins) joins = Buffer.from((await tab.evaluate("(" + JOINS_SHEET + ")(" + HOOK + ", " + JSON.stringify(cuts) + ")")).split(",")[1], "base64");
       if (tab.errors.length) throw new Error("page reported errors:\n" + tab.errors.join("\n"));
       const state = info.kind === "world" ? await tab.evaluate("(() => { const h = " + HOOK + "; try { return JSON.stringify((h.report ? h.report() : h.state?.report?.()) ?? null); } catch (e) { return 'state.report failed: ' + e.message; } })()") : null;
-      return { info, frames, sheet, state, pictures, warnings: tab.warnings };
+      return { info, frames, sheet, joins, state, pictures, warnings: tab.warnings };
     } finally { await tab.close(); }
   };
   try {
@@ -133,5 +162,9 @@ await run(HELP, { out: { type: "string", multiple: true }, frame: { type: "strin
     console.log("wrote " + out);
   }
   if (opt.sheet) { save(opt.sheet, shot.sheet); console.log("wrote " + path.resolve(opt.sheet)); }
+  if (opt.joins) {
+    save(opt.joins, shot.joins); console.log("wrote " + path.resolve(opt.joins));
+    for (const [a, b] of stills(frames, info.fps)) console.log("warning: nothing moves from " + (a / info.fps).toFixed(2) + " s to " + ((b + 1) / info.fps).toFixed(2) + " s");
+  }
   console.log(info.kind + " " + info.width + "x" + info.height + (info.frames ? ", " + info.frames + (info.kind === "pages" ? " pages" : " frames at " + info.fps + " fps") : "") + (shot.state && shot.state !== "null" ? ", state " + shot.state : ""));
 });

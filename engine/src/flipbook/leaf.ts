@@ -18,7 +18,7 @@ export function planLeaf(long = 1016, bound: "left" | "top" = "left"): LeafPlan 
 
 /** What is seen on screen, and the picture alone on white for the printer. */
 export interface Leaf { page: OffscreenCanvas; print: Blob }
-export interface LeafMaker { finish(painting: Layer, i: number): Promise<Leaf>; cover(title: string, picture: OffscreenCanvas): Promise<Leaf>; ending(): Promise<Leaf> }
+export interface LeafMaker { finish(painting: Layer, i: number): Promise<Leaf>; cover(title: string, picture: OffscreenCanvas): Promise<Leaf>; /** Bare paper without words. */ ending(words: string): Promise<Leaf> }
 
 /** The stage must be the size of the leaf at scale 1. Its bare paper is used for every leaf. */
 export function createLeafMaker(stage: Stage, plan: LeafPlan): LeafMaker {
@@ -47,11 +47,11 @@ export function createLeafMaker(stage: Stage, plan: LeafPlan): LeafMaker {
     finish: (painting, i) => bind(trim(painting.toCanvas(), i)),
     cover(title, picture) {
       const cut = new OffscreenCanvas(art.w, art.h), ctx = cut.getContext("2d")!; ctx.drawImage(picture, art.x, art.y, art.w, art.h, 0, 0, art.w, art.h);
-      ctx.drawImage(label(art.h * 0.66, art.h * 0.22, "cover"), 0, 0); write(ctx, title, art.h * 0.772, 84 * du, art.w * 0.68, 2);
+      if (title) { ctx.drawImage(label(art.h * 0.66, art.h * 0.22, "cover"), 0, 0); write(ctx, title, art.h * 0.772, 84 * du, art.w * 0.68, 2); }
       return bind(trim(cut, 0));
     },
-    ending() {
-      const cut = new OffscreenCanvas(art.w, art.h), ctx = cut.getContext("2d")!; ctx.drawImage(label(art.h * 0.36, art.h * 0.28, "ending"), 0, 0); write(ctx, "The end", art.h * 0.5, 92 * du, art.w * 0.6);
+    ending(words) {
+      const cut = new OffscreenCanvas(art.w, art.h), ctx = cut.getContext("2d")!; if (words) { ctx.drawImage(label(art.h * 0.36, art.h * 0.28, "ending"), 0, 0); write(ctx, words, art.h * 0.5, 92 * du, art.w * 0.6); }
       return bind(cut);
     },
   };

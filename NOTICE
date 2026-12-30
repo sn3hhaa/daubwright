@@ -2,7 +2,7 @@ Daubwright
 Copyright 2026 The Daubwright contributors
 
 Licensed under the Apache License, Version 2.0 (see LICENSE).
-Pictures in gallery/, docs/media/ and docs/tutorials/images/ are licensed under CC BY 4.0 (see gallery/LICENSE).
+Pictures in gallery/ and docs/media/ are licensed under CC BY 4.0 (see gallery/LICENSE).
 
 Includes gifenc 1.0.3, copyright 2017 Matt DesLauriers, MIT licence
 (skills/daubwright/scripts/vendor/gifenc-LICENSE.md).
@@ -21,3 +21,12 @@ facefinder cascade of pico, copyright (c) 2013 Nenad Markus, MIT licence
 It also includes the U2-Netp network by Xuebin Qin and others (https://github.com/xuebinqin/U-2-Net),
 Apache License 2.0 (skills/daubwright/scripts/vendor/u2net-LICENSE.txt), converted to 16-bit weights and run by our own code,
 to tell figures from their background. It too runs only on the user's machine.
+
+The photobooth includes three networks, converted to our own file format and run
+by our own code, only on the user's machine. They find people and the features
+of their faces; they do not tell who anyone is.
+- MediaPipe SelfieMulticlass (256 x 256) and MediaPipe Face Landmarks, copyright
+  The MediaPipe Authors, Apache License 2.0 (see LICENSE), from
+  https://storage.googleapis.com/mediapipe-models.
+- YuNet (face_detection_yunet_2023mar), copyright (c) 2020 Shiqi Yu, MIT licence
+  (skills/daubwright/scripts/vendor/yunet-LICENSE.txt).

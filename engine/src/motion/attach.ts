@@ -56,12 +56,12 @@ export const attachMotion: AttachMotion = (core) => {
     ...shown,
     actor: (options) => { if (core.disposed) fail("disposed", "stage.actor: the stage was disposed"); return actors.actor(options); },
 
-    loop({ seconds, fps = 12, update, once = false, repeat = !once }: LoopOptions) {
+    loop({ seconds, fps = 12, update, once = false, repeat = !once, joins = [] }: LoopOptions) {
       const frames = frameCount(seconds, fps);
       actors.use({ frames, fps, once });
       start(once ? "film" : "loop");
       const restore = actors.save(), home = { x: core.camera.x, y: core.camera.y, zoom: core.camera.zoom };
-      let shown = -1, playing = false, origin: number | null = null;
+      let shown = -1, drawing: Promise<void> | null = null, playing = false, origin: number | null = null;
       const enter = (f: number) => { actors.at(f); update?.(timeAt(f, frames, fps)); eye.snap(); };
       const seek = (frame: number): void | Promise<void> => {
         if (!Number.isFinite(frame)) fail("bad-argument", "loop.seek: frame must be a number, got " + frame);
@@ -70,9 +70,13 @@ export const attachMotion: AttachMotion = (core) => {
           if (f !== shown + 1) { actors.at(0); restore(); Object.assign(core.camera, home); shown = -1; }
           while (shown < f) enter(++shown);
         }
-        return paint(timeAt(f, frames, fps));
+        else if (drawing) return drawing;   // the same frame, still waiting for its picture
+        const later = paint(timeAt(f, frames, fps));
+        drawing = later ? later.finally(() => { if (drawing === mine) drawing = null; }) : null;
+        const mine = drawing;
+        return drawing ?? undefined;
       };
-      const hook = publish({ kind: once ? "film" : "loop", fps, frames, render: seek });
+      const hook = publish({ kind: once ? "film" : "loop", fps, frames, joins, render: seek });
       let busy = false;
       const live = (f: number) => { const later = seek(f); if (later) { busy = true; later.catch((error) => { playing = false; window.__daubwright = { ...hook, error: String(error) }; }).finally(() => { busy = false; }); } };
       live(0);

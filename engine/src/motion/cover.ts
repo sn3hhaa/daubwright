@@ -94,5 +94,5 @@ export function schedule<T>(what: string, fps: number, shots: readonly { readonl
     return { shot, frames, over, start };
   });
   plan.forEach((p, i) => { const next = plan[i + 1]; if (next && i && p.over + next.over > p.frames) fail("bad-argument", what + ": the transitions at both ends of shot " + i + " overlap"); });
-  return { frames: end, at(frame: number) { let i = plan.length - 1; while (plan[i]!.start > frame) i--; const here = plan[i]!; return { here, last: i > 0 && frame < here.start + here.over ? plan[i - 1]! : null, progress: (frame - here.start + 1) / (here.over + 1) }; } };
+  return { frames: end, joins: plan.slice(1).map((p) => p.start + Math.floor(p.over / 2)), at(frame: number) { let i = plan.length - 1; while (plan[i]!.start > frame) i--; const here = plan[i]!; return { here, last: i > 0 && frame < here.start + here.over ? plan[i - 1]! : null, progress: (frame - here.start + 1) / (here.over + 1) }; } };
 }

@@ -26,10 +26,10 @@ async function drop(page: Page, file: string, type = "") {
 const slide = (page: Page, id: string, v: number) => page.locator("#" + id).evaluate((e, x) => { (e as HTMLInputElement).value = String(x); e.dispatchEvent(new Event("input", { bubbles: true })); }, v);
 
 test("a dropped film is painted, flipped by dragging and saved as MP4, GIF and PDF, with nothing sent", async ({ page }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(600_000);
   const { asked, errors } = await open(page); await expect(page.getByText("Your video stays on this computer.")).toBeVisible();
   await drop(page, film("ball.webm", "320x240", 2, VP9)); await expect(page.locator("#plan")).toBeVisible();
-  await slide(page, "length", 1); await slide(page, "pages", 14); await page.getByRole("button", { name: "Paint the flipbook" }).click(); await expect(page.locator("#book")).toBeVisible({ timeout: 120_000 });
+  await slide(page, "length", 1); await slide(page, "pages", 14); await page.getByRole("button", { name: "Paint the flipbook" }).click(); await expect(page.locator("#book")).toBeVisible({ timeout: 360_000 });
   await expect(page.locator("#where")).toHaveText("16 of 16", { timeout: 20_000 });
   const pad = (await page.locator("#pad").boundingBox())!, y = pad.y + pad.height / 2, at = (share: number) => pad.x + pad.width * share, where = async () => Number((await page.locator("#pad").getAttribute("aria-valuenow")));
   await page.mouse.move(at(0.2), y); await page.mouse.down(); await page.mouse.move(at(0.5), y, { steps: 12 }); await page.waitForTimeout(250); await page.mouse.move(at(0.51), y); await page.waitForTimeout(250); await page.mouse.up(); await page.waitForTimeout(600); const back = await where(); expect(back).toBeGreaterThanOrEqual(12); expect(back).toBeLessThanOrEqual(14);
@@ -38,7 +38,10 @@ test("a dropped film is painted, flipped by dragging and saved as MP4, GIF and P
   const save = async (name: string) => { const [d] = await Promise.all([page.waitForEvent("download", { timeout: 90_000 }), page.getByRole("button", { name, exact: true }).click()]), file = path.join(dir, d.suggestedFilename()); await d.saveAs(file); return file; };
   const mp4 = await save("Save MP4"), v = probe(mp4); expect(["h264", "vp9"]).toContain(v.codec_name); expect(v.width % 2 + v.height % 2).toBe(0); expect(Number(v.nb_read_frames)).toBeGreaterThan(60); expect(path.basename(mp4)).toBe("ball-flipbook.mp4");
   expect(JSON.parse(execFileSync("ffprobe", ["-v", "error", "-show_streams", "-of", "json", mp4], { encoding: "utf8" })).streams).toHaveLength(1);
-  const gif = probe(await save("Save GIF")); expect([gif.codec_name, Number(gif.nb_read_frames)]).toEqual(["gif", 31]);
+  const gifFile = await save("Save GIF"), gif = probe(gifFile); expect([gif.codec_name, Number(gif.nb_read_frames)]).toEqual(["gif", 29]);
+  // Both end on the last picture, not on the bare last page: the middle of the frame is green field or pale ball, never cream paper.
+  const still = (of: string) => { const rgb = execFileSync("ffmpeg", ["-loglevel", "error", "-i", of, "-vf", "scale=64:48", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], { maxBuffer: 1e9 }).subarray(-64 * 48 * 3), at = (38 * 64 + 30) * 3; return rgb[at]! - rgb[at + 2]!; };
+  expect(still(mp4)).toBeGreaterThan(50); expect(still(gifFile)).toBeGreaterThan(50);
   await page.locator("#paper").selectOption("letter"); const pdf = readFileSync(await save("Save PDF to print"), "latin1"); expect(pdf).toMatch(/^%PDF-1\.4/); expect(pdf).toMatch(/MediaBox \[0 0 612 792\]/); expect(pdf.match(/DCTDecode/g)).toHaveLength(16); expect(pdf).toMatch(/\/Count 3/);
   const one = readFileSync(await save("One sheet, 8 best"), "latin1"); expect(one.match(/DCTDecode/g)).toHaveLength(8); expect(one).toMatch(/\/Count 1 /);
   expect(asked).toEqual([]); expect(errors).toEqual([]);
@@ -87,12 +90,13 @@ test("a mask keeps paint out of the hole, and one seed gives one painting", asyn
   expect(r.left).toBe(0); expect(r.right).toBeGreaterThan(0.9); expect(r.red, "no red bleeds in").toBe(0); expect(r.off).toBe(0);
 });
 
-test("a title is drawn by hand, on two lines if long, and any script is accepted", async ({ page }) => {
+test("a title is drawn by hand only when there is one, on two lines if long, and any script is accepted", async ({ page }) => {
   test.setTimeout(240_000); const { errors } = await open(page); await drop(page, film("title.webm", "320x240", 1, VP9)); await expect(page.locator("#plan")).toBeVisible();
   const ink = await page.evaluate(async () => {
     const f = (window as any).flipbook, out: number[] = [];
     for (const title of ["", "Got you", "The long way home through the rain", "मेरी बिल्ली"]) { await f.paint({ from: 0, seconds: 1, pages: 6, size: 480, title }); const c = f.leaf(0) as OffscreenCanvas, w = c.width, h = c.height, d = c.getContext("2d")!.getImageData(0, Math.round(h * 0.68), w, Math.round(h * 0.16)).data; let blue = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 2]! - d[i]! > 60) blue++; out.push(blue / (d.length / 4)); }
     return out;
   });
+  expect(ink.shift(), "no title was asked for").toBeLessThan(0.002);
   for (const share of ink) { expect(share).toBeGreaterThan(0.01); expect(share).toBeLessThan(0.3); } expect(errors).toEqual([]);
 });

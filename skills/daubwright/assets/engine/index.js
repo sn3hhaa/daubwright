@@ -245,7 +245,7 @@ function schedule(what, fps, shots) {
   return plan2.forEach((p, i) => {
     let next = plan2[i + 1];
     next && i && p.over + next.over > p.frames && fail("bad-argument", what + ": the transitions at both ends of shot " + i + " overlap");
-  }), { frames: end, at(frame) {
+  }), { frames: end, joins: plan2.slice(1).map((p) => p.start + Math.floor(p.over / 2)), at(frame) {
     let i = plan2.length - 1;
     for (; plan2[i].start > frame; ) i--;
     let here = plan2[i];
@@ -902,18 +902,24 @@ var attachMotion = (core) => {
   return {
     ...shown,
     actor: (options) => (core.disposed && fail("disposed", "stage.actor: the stage was disposed"), actors.actor(options)),
-    loop({ seconds, fps = 12, update, once: once2 = !1, repeat = !once2 }) {
+    loop({ seconds, fps = 12, update, once: once2 = !1, repeat = !once2, joins = [] }) {
       let frames = frameCount(seconds, fps);
       actors.use({ frames, fps, once: once2 }), start(once2 ? "film" : "loop");
-      let restore = actors.save(), home = { x: core.camera.x, y: core.camera.y, zoom: core.camera.zoom }, shown2 = -1, playing = !1, origin = null, enter = (f) => {
+      let restore = actors.save(), home = { x: core.camera.x, y: core.camera.y, zoom: core.camera.zoom }, shown2 = -1, drawing = null, playing = !1, origin = null, enter = (f) => {
         actors.at(f), update?.(timeAt(f, frames, fps)), eye.snap();
       }, seek = (frame) => {
         Number.isFinite(frame) || fail("bad-argument", "loop.seek: frame must be a number, got " + frame);
         let f = wrap(Math.floor(frame), frames);
         if (f !== shown2)
           for (f !== shown2 + 1 && (actors.at(0), restore(), Object.assign(core.camera, home), shown2 = -1); shown2 < f; ) enter(++shown2);
-        return paint(timeAt(f, frames, fps));
-      }, hook = publish({ kind: once2 ? "film" : "loop", fps, frames, render: seek }), busy = !1, live = (f) => {
+        else if (drawing) return drawing;
+        let later = paint(timeAt(f, frames, fps));
+        drawing = later ? later.finally(() => {
+          drawing === mine && (drawing = null);
+        }) : null;
+        let mine = drawing;
+        return drawing ?? void 0;
+      }, hook = publish({ kind: once2 ? "film" : "loop", fps, frames, joins, render: seek }), busy = !1, live = (f) => {
         let later = seek(f);
         later && (busy = !0, later.catch((error) => {
           playing = !1, window.__daubwright = { ...hook, error: String(error) };
@@ -2709,13 +2715,13 @@ function createStageCore(options) {
 
 // engine/src/palettes.ts
 var palettes = {
-  "night-harbour": { paper: "#e9e4dc", air: ["#27406e", "#3c5c8f", "#6a6fa8", "#8f7fb4"], mass: ["#1e3550", "#2f5a6b", "#4f8583"], subject: ["#e8b27a", "#f4d3a0"], shade: "#8a3f5c", glow: "#f2b548", deep: "#1b2440", line: "#5a1f4a", loop: ["#f6e9cf", "#e98a8a", "#9fc1e8"], chalk: ["#f3d98b", "#a9c9e6", "#e39ab6"], accent: ["#ffcf5e", "#f4735e"] },
-  "desert-noon": { paper: "#fff1da", air: ["#a9d3d6", "#d3e4da", "#f7dcb4", "#f3bfa0"], mass: ["#b4532f", "#dc8348", "#f0b56a"], subject: ["#f6ead6", "#fff6e6"], shade: "#6a5cae", glow: "#fbd27a", deep: "#6b2a3a", line: "#4b2f86", loop: ["#fffaf0", "#e8674f", "#7fb8c9"], chalk: ["#ffe7a8", "#8ec7c4", "#e88aa0"], accent: ["#e8483f", "#2f9c95"] },
-  "winter-shore": { paper: "#f6f1ea", air: ["#cfdbe6", "#b5c3d8", "#e9d5d6", "#d9d3e6"], mass: ["#46586c", "#7d93a5", "#b4c3c9"], subject: ["#d8704f", "#eb9a72"], shade: "#6d2f4e", glow: "#f3e2c4", deep: "#2c3850", line: "#35265e", loop: ["#ffffff", "#e48e98", "#7f9ad0"], chalk: ["#ffffff", "#9db9dd", "#dba9c4"], accent: ["#e0473f", "#e9b44c"] },
-  "deep-water": { paper: "#f1ead8", air: ["#0f5a6e", "#1f7f8c", "#4fa79f", "#8cc7b2"], mass: ["#123c52", "#1d5f66", "#3f8a74"], subject: ["#f2b7a0", "#f9d8c4"], shade: "#a2386a", glow: "#a8dcc0", deep: "#10283f", line: "#6b1d55", loop: ["#eef7ea", "#f49a92", "#9adbd8"], chalk: ["#d7f0c2", "#7fd0d6", "#f2a7c0"], accent: ["#ff8a5c", "#ffe08a"] },
-  "lamplight-room": { paper: "#fbe9cf", air: ["#8f4a4c", "#b9674f", "#d8925f", "#6b4a6e"], mass: ["#5b2f45", "#8c4a3f", "#c07b45"], subject: ["#f3dcb8", "#fdf0d2"], shade: "#3f5f9e", glow: "#ffd278", deep: "#3a2140", line: "#27407f", loop: ["#fff3da", "#f0908a", "#a9b8e0"], chalk: ["#ffdf9a", "#8fb7c4", "#e39a9a"], accent: ["#ff7a59", "#5aa39a"] },
+  "night-harbour": { paper: "#e9e4dc", air: ["#27406e", "#3c5c8f", "#6a6fa8", "#8f7fb4"], mass: ["#1e3550", "#2f5a6b", "#4f8583"], subject: ["#e8b27a", "#f4d3a0"], shade: "#8a3f5c", glow: "#f2b548", deep: "#1b2440", line: "#7a2a1e", loop: ["#f6e9cf", "#e98a8a", "#9fc1e8"], chalk: ["#f3d98b", "#a9c9e6", "#e39ab6"], accent: ["#ffcf5e", "#f4735e"] },
+  "desert-noon": { paper: "#fff1da", air: ["#a9d3d6", "#d3e4da", "#f7dcb4", "#f3bfa0"], mass: ["#b4532f", "#dc8348", "#f0b56a"], subject: ["#f6ead6", "#fff6e6"], shade: "#6a5cae", glow: "#fbd27a", deep: "#6b2a3a", line: "#7d2438", loop: ["#fffaf0", "#e8674f", "#7fb8c9"], chalk: ["#ffe7a8", "#8ec7c4", "#e88aa0"], accent: ["#e8483f", "#2f9c95"] },
+  "winter-shore": { paper: "#f6f1ea", air: ["#cfdbe6", "#b5c3d8", "#e9d5d6", "#d9d3e6"], mass: ["#46586c", "#7d93a5", "#b4c3c9"], subject: ["#d8704f", "#eb9a72"], shade: "#6d2f4e", glow: "#f3e2c4", deep: "#2c3850", line: "#24503c", loop: ["#ffffff", "#e48e98", "#7f9ad0"], chalk: ["#ffffff", "#9db9dd", "#dba9c4"], accent: ["#e0473f", "#e9b44c"] },
+  "deep-water": { paper: "#f1ead8", air: ["#0f5a6e", "#1f7f8c", "#4fa79f", "#8cc7b2"], mass: ["#123c52", "#1d5f66", "#3f8a74"], subject: ["#f2b7a0", "#f9d8c4"], shade: "#a2386a", glow: "#a8dcc0", deep: "#10283f", line: "#74301a", loop: ["#eef7ea", "#f49a92", "#9adbd8"], chalk: ["#d7f0c2", "#7fd0d6", "#f2a7c0"], accent: ["#ff8a5c", "#ffe08a"] },
+  "lamplight-room": { paper: "#fbe9cf", air: ["#8f4a4c", "#b9674f", "#d8925f", "#6b4a6e"], mass: ["#5b2f45", "#8c4a3f", "#c07b45"], subject: ["#f3dcb8", "#fdf0d2"], shade: "#3f5f9e", glow: "#ffd278", deep: "#3a2140", line: "#26472f", loop: ["#fff3da", "#f0908a", "#a9b8e0"], chalk: ["#ffdf9a", "#8fb7c4", "#e39a9a"], accent: ["#ff7a59", "#5aa39a"] },
   "city-candy": { paper: "#fff3e6", air: ["#bfe0ea", "#d9d0ee", "#fbd0d4", "#fde3b8"], mass: ["#5f6fb8", "#e4798f", "#f2b45c"], subject: ["#fff3da", "#ffe4b4"], shade: "#4a56a8", glow: "#ffe08c", deep: "#3a2f6b", line: "#2f3a9a", loop: ["#ffffff", "#ef6f8f", "#7fa6e0"], chalk: ["#fff2b0", "#8fd0c4", "#c79be0"], accent: ["#f0533f", "#2fa58c"] },
-  "ink-and-one-red": { paper: "#f7f0e4", air: ["#e6ddcf", "#d5cdc3", "#c4c0bd", "#ddd6cc"], mass: ["#4f4d55", "#85828a", "#b7b2b0"], subject: ["#f2ebdf", "#fbf6ec"], shade: "#6a6872", glow: "#efe3cc", deep: "#34323c", line: "#2f2c3a", loop: ["#ffffff", "#6f6c78", "#b9b3b3"], chalk: ["#ffffff", "#6f6c78", "#a7a2a4"], accent: ["#c9382c"] }
+  "ink-and-one-red": { paper: "#f7f0e4", air: ["#e6ddcf", "#d5cdc3", "#c4c0bd", "#ddd6cc"], mass: ["#4f4d55", "#85828a", "#b7b2b0"], subject: ["#f2ebdf", "#fbf6ec"], shade: "#6a6872", glow: "#efe3cc", deep: "#34323c", line: "#3d2a1e", loop: ["#ffffff", "#6f6c78", "#b9b3b3"], chalk: ["#ffffff", "#6f6c78", "#a7a2a4"], accent: ["#c9382c"] }
 }, skins = [
   { base: ["#f3cdb4", "#fbe2cd"], shadow: "#b98aa8", flush: "#ee8078" },
   { base: ["#e3ad86", "#f1c8a4"], shadow: "#a56a86", flush: "#e2706a" },
@@ -3924,7 +3930,7 @@ function scenes(stage, list, { seed = "scenes" } = {}) {
       let plan2 = schedule("film", fps, shots.map((shot) => ({ shot, seconds: shot.seconds, over: shot.by && shot.by !== "cut" ? shot.over ?? 0.5 : 0 }))), seconds = plan2.frames / fps, enter = ({ shot, frames, start }, f) => () => {
         stage.camera.x = 0, stage.camera.y = 0, stage.camera.zoom = 1, shot.update?.({ frame: f - start, seconds: (f - start) / fps, phase: (f - start) / frames });
       };
-      return frameCount(seconds, fps), { seconds, fps, once: !0, repeat, update({ frame }) {
+      return frameCount(seconds, fps), { seconds, fps, once: !0, repeat, joins: plan2.joins, update({ frame }) {
         let { here, last, progress } = plan2.at(frame);
         now = { scene: here.shot.scene, arrive: enter(here, frame), ...last ? { from: last.shot.scene, left: enter(last, frame), by: here.shot.by ?? "cut", progress } : {} };
       } };
@@ -4417,6 +4423,23 @@ var COMMON2 = [12, 15, 24, 25, 30, 48, 50, 60], once = (el, good, ms, why) => ne
   }, yes = () => done(), bad2 = () => done(why), timer = setTimeout(() => done(why), ms);
   el.addEventListener(good, yes), el.addEventListener("error", bad2);
 }), CANNOT = "This browser cannot read that video. Try an MP4 (H.264), or open it in Chrome or Edge.";
+function arrived(v, t, within) {
+  if (!v.requestVideoFrameCallback) return async () => {
+  };
+  let id = 0, up = () => {
+  }, seen = !1, look2 = (_, m) => {
+    m.mediaTime <= t + 1e-3 && m.mediaTime > t - within ? (seen = !0, up()) : id = v.requestVideoFrameCallback(look2);
+  };
+  return id = v.requestVideoFrameCallback(look2), () => new Promise((ok) => {
+    if (seen) return ok();
+    let stop = setTimeout(() => {
+      v.cancelVideoFrameCallback(id), ok();
+    }, 333);
+    up = () => {
+      clearTimeout(stop), ok();
+    };
+  });
+}
 async function measureRate(v) {
   if (!v.requestVideoFrameCallback) return 30;
   let times = [];
@@ -4450,8 +4473,8 @@ async function openVideo(file, options = {}) {
       if (closed) throw new DaubwrightError("disposed", "video is closed");
       let t = Math.min(from + (n + 0.5) / fps, v.duration - 1e-3);
       if (Math.abs(v.currentTime - t) > 1e-6) {
-        let there = once(v, "seeked", 2e4, "The video stopped decoding at " + t.toFixed(2) + " s.");
-        v.currentTime = t, await there;
+        let there = once(v, "seeked", 2e4, "The video stopped decoding at " + t.toFixed(2) + " s."), drawn = arrived(v, t, 1.5 / fps);
+        v.currentTime = t, await there, await drawn();
       }
       return createImageBitmap(v, { resizeWidth: width, resizeHeight: height, resizeQuality: "medium" });
     };
@@ -4479,7 +4502,7 @@ async function createStage(options) {
   let core = createStageCore(options);
   return Object.assign(core, attachMotion(core, options));
 }
-var version = "0.2.0";
+var version = "0.2.1";
 export {
   DaubwrightError,
   MAX_STEPS,

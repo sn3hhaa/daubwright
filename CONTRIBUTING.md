@@ -1,6 +1,6 @@
 # Contributing
 
-Bug reports, fixes, clearer guidance, new examples and studies are all welcome. By taking part you agree to the [code of conduct](CODE_OF_CONDUCT.md).
+Bug reports, fixes, clearer guidance and new examples are all welcome. By taking part you agree to the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## Set up
 
@@ -29,7 +29,7 @@ Open an issue with the command, the full message, your system, and the versions 
 
 ## House rules
 
-- **The Skill folder stands alone.** No packages, no network, no links to files outside it.
+- **The Skill folder stands alone.** No packages, no links to files outside it, and no network, apart from the one-time hand-tracking download for finger frames.
 - **Repeatable output.** No `Math.random` and no clock in anything that paints.
 - **Tell the truth about status.** Mark what is not built. A mockup or a generated image is never called engine output.
 - **Signatures and notes move together.** When a call changes, update `engine-api.d.ts` or `space-api.d.ts`, and the page in `references/` that explains it.
@@ -37,9 +37,9 @@ Open an issue with the command, the full message, your system, and the versions 
 
 ## Pictures
 
-Add pieces to `gallery/` only if you made them and agree to CC BY 4.0. Include the source folder and a line on how it was made and who directed it. Leave out photos of private people, and anything traced from work you do not own.
+Add pieces to the [gallery](gallery/README.md) only if you made them and agree to CC BY 4.0. Put each one in its own folder under `pictures`, `posters` or `comics`, with its program and the request behind it. Leave out photos of private people, and anything traced from work you do not own.
 
-To show a piece on the front page, follow [Adding a piece](docs/showcase/README.md).
+To change the pictures in the README, follow [these steps](tools/README.md).
 
 ## Licence
 

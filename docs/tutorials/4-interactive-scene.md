@@ -1,7 +1,5 @@
 # 4. An interactive scene
 
-![A moth has lit two of five lanterns on a shelf in the dark](images/lanterns.webp)
-
 You steer a moth. Lanterns light when it touches them. When all five burn, a button starts again.
 
 ## Start

@@ -1,8 +1,8 @@
 // Do not wake the dark: the night is a cat asleep across the room. Walk along its back and stroke each knot until it purrs.
 import { blob, button, createStage, curve, limb, text, union } from "./engine/index.js";
-import { hand } from "./engine/hand.js";
+import { hand, ownLine } from "./engine/hand.js";
 
-const W = 960, H = 600, LONG = 2300, line = "#2a2147", warm = "#ffd98a";
+const W = 960, H = 600, LONG = 2300, line = "#4a1a1c", warm = "#ffd98a";
 const stage = await createStage({ width: W, height: H, seed: "night cat", paper: "#f4e6c8" }), h = hand(stage);
 const back = (x) => 452 - 66 * Math.sin((x / LONG) * Math.PI) - 16 * Math.sin(x / 190);
 
@@ -10,17 +10,17 @@ const back = (x) => 452 - 66 * Math.sin((x / LONG) * Math.PI) - 16 * Math.sin(x 
 const room = stage.plane("room", { depth: 0, parallax: 0.35, area: { x: 0, y: 0, w: 1440, h: H } });
 h.ground(room, blob([[-30, -30, 1], [1470, -30, 1], [1470, H + 30, 1], [-30, H + 30, 1]]), ["#d8a24a", "#e7bd6c", "#c28342", "#efd193"], { seed: "wall", angle: 0.7, busy: 0.2 });
 h.rub(room, blob([[1190, 40], [1420, 60], [1430, 330], [1230, 350], [1130, 200]]), "#fff0c4", { seed: "lamp", angle: 1, press: 0.6, film: 0.5 });
-h.subject(room, [blob([[1255, 150, 1], [1295, 70], [1365, 70], [1405, 150, 1]]), limb([[1330, 150], [1330, 400]], [10, 12])], { color: ["#b5533c", "#cf7450"], line, seed: "standing lamp" });
+h.subject(room, [blob([[1255, 150, 1], [1295, 70], [1365, 70], [1405, 150, 1]]), limb([[1330, 150], [1330, 400]], [10, 12])], { color: ["#b5533c", "#cf7450"], seed: "standing lamp" });
 
 // The cat is the ground: its back, two ears far off to the right, one shut eye that will open.
 const cat = stage.plane("cat", { depth: 1, area: { x: 0, y: 0, w: LONG, h: H + 30 } }), top = Array.from({ length: 24 }, (_, i) => [(i / 23) * (LONG + 80) - 40, back((i / 23) * (LONG + 80) - 40)]);
 const body = union([blob([...top.map(([x, y], i) => (i === 0 || i === 23 ? [x, y, 1] : [x, y])), [LONG + 40, H + 40, 1], [-40, H + 40, 1]]), blob([[1940, back(1940) + 20], [1972, 300, 1], [2050, back(2050) + 16]]), blob([[2130, back(2130) + 20], [2186, 306, 1], [2236, back(2236) + 16]])], { detail: 2300 });
 h.ground(cat, body, ["#4a3c66", "#5d4b77", "#392f57", "#76608a"], { seed: "fur", angle: 0.08, busy: 0.8, chalk: 1 });
-cat.contour(body, { color: line, width: 6, seed: "spine" });
+cat.contour(body, { color: ownLine(["#4a3c66", "#76608a"]), width: 6, seed: "spine" });
 const eye = curve([[2050, 492], [2090, 508], [2136, 494]]), open = stage.plane("eye", { depth: 2, area: { x: 0, y: 0, w: LONG, h: H + 30 } });
 h.loose(cat, eye, "#e9d4c0", { width: 8, press: 0.9, seed: "lid" });
 open.opacity = 0;
-h.subject(open, blob([[2044, 494, 1], [2090, 462], [2142, 494, 1], [2092, 522]]), { color: ["#f3d25e", "#dba83c"], line, seed: "open eye", inner: curve([[2092, 468], [2098, 492], [2092, 518]]) });
+h.subject(open, blob([[2044, 494, 1], [2090, 462], [2142, 494, 1], [2092, 522]]), { color: ["#f3d25e", "#dba83c"], seed: "open eye", inner: curve([[2092, 468], [2098, 492], [2092, 518]]) });
 
 // Knots of fur: tangled, then combed smooth and warm.
 const play = stage.plane("play", { depth: 3, area: { x: 0, y: 0, w: LONG, h: H + 30 } });
@@ -35,8 +35,8 @@ const knots = [420, 790, 1160, 1530, 1860].map((x, i) => {
 const coat = blob([[30, 118], [40, 66], [64, 50], [90, 68], [98, 118], [64, 126]]), face = blob([[42, 50], [46, 22], [68, 12], [90, 26], [88, 52], [66, 62]]);
 const visitor = (hold) => (s) => {
   s.stroke([curve([[52, 118], [50, 140]]), curve([[76, 118], [78, 140]])], { color: line, width: 6, seed: "legs" });
-  h.subject(s, union([coat, limb(hold ? [[78, 76], [104, 96], [116, 120]] : [[78, 76], [92, 94], [92, 108]], [18, 14, 11])]), { color: ["#dfe6dd", "#bccfcf"], line, seed: "coat", width: 3, shade: blob([[30, 90], [56, 84], [54, 126], [28, 122]]) });
-  h.subject(s, face, { color: ["#b97b55", "#a66a49"], line, seed: "face", width: 3 });
+  h.subject(s, union([coat, limb(hold ? [[78, 76], [104, 96], [116, 120]] : [[78, 76], [92, 94], [92, 108]], [18, 14, 11])]), { color: ["#dfe6dd", "#bccfcf"], seed: "coat", width: 3, shade: blob([[30, 90], [56, 84], [54, 126], [28, 122]]) });
+  h.subject(s, face, { color: ["#b97b55", "#a66a49"], seed: "face", width: 3 });
   s.wash(blob([[38, 42], [42, 14], [70, 4], [94, 20], [92, 32], [66, 24]]), { color: line, seed: "hair" }).dabs([[72, 38], [84, 38]], { color: line, size: 5, seed: "eyes" });
 };
 const hero = stage.actor({ plane: play, at: [150, back(150)], sheet: { box: { w: 130, h: 150 }, anchor: [64, 142], boil: 3, poses: { walk: visitor(false), stroke: visitor(true) } }, clips: { walk: { poses: ["walk"], holds: 1, repeat: true }, stroke: { poses: ["stroke"], holds: 1, repeat: true } } });

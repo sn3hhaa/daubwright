@@ -17,7 +17,7 @@ async function open(page: Page, code: string) {
   await page.waitForFunction(() => window.__daubwright?.ready || window.__daubwright?.error, null, { timeout: 90_000 });
   return errors;
 }
-export const openDemo = async (page: Page, name: string) => open(page, await script({ entryPoints: [path.join(here, "../../demos/motion", name + ".ts")] }));
+export const openDemo = async (page: Page, name: string) => open(page, await script({ entryPoints: [path.join(here, "../motion", name + ".ts")] }));
 /** Runs module code with the engine in scope as `d`. */
 export const openCode = async (page: Page, code: string) => open(page, await script({ stdin: { contents: "import * as d from '../../src/index.ts';\n" + code, resolveDir: here, loader: "ts" } }));
 /** A hash of the canvas. */

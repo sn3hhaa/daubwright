@@ -1,25 +1,34 @@
 # Tutorials
 
-Each one stands alone. The first four use the scripts directly; the fifth hands the work to an agent.
+Five small projects to follow step by step.
 
-| | you make | verified |
-|---|---|---|
-| [1. A first still](1-first-still.md) | a pear, as a PNG | yes |
-| [2. A looping GIF](2-looping-gif.md) | a paper boat, four seconds, seamless | yes |
-| [3. An MP4](3-mp4.md) | the same boat as video | yes |
-| [4. An interactive scene](4-interactive-scene.md) | a shelf of lanterns to light with a moth, in one HTML file | yes, by scripted keys and pointer |
-| [5. With an agent](5-with-an-agent.md) | whatever you ask for | yes, one run with a Claude agent |
+## With an agent
 
-"Verified" means every command and program on the page was copied out of it and run; [the test report](../project/TEST_REPORT.md) has the details.
+**Start here if you don't write code.** [Ask an agent for a picture](5-with-an-agent.md): add the Skill, ask in plain words, then say what to change. The page follows one real run.
 
-There is no tutorial for 3D yet. The guide is [space.md](../../skills/daubwright/references/space.md), and `--kind space` gives a place that runs.
+## For people who code
 
-## Before you start
+In these four you write the paint code yourself and run the scripts. Do tutorial 2 before tutorial 3; the others stand alone.
 
-Run everything from the root of this repository, with this shortcut set:
+| | you make |
+|---|---|
+| [1. A first still](1-first-still.md) | a pear, as a PNG |
+| [2. A looping GIF](2-looping-gif.md) | a paper boat, four seconds, with no visible join |
+| [3. An MP4](3-mp4.md) | the same boat as a video |
+| [4. An interactive scene](4-interactive-scene.md) | a shelf of lanterns to light with a moth, in one HTML file |
+
+Every command and program in these four was copied from the page and run. The [test report](../test-report.md) has the details.
+
+### Before you start
+
+You need Node.js 22 or newer and Chrome, Chromium or Edge. Get a copy of this repository and set a shortcut to the scripts:
 
 ```sh
+git clone https://github.com/sn3hhaa/daubwright
+cd daubwright
 S=skills/daubwright/scripts
 ```
 
-If you installed the Skill instead of cloning, point `S` at its `scripts` folder, for example `.claude/skills/daubwright/scripts`.
+Run every command from that folder, in the same terminal. If you open a new terminal, set `S` again. The commands are written for a Linux or Mac style terminal; on Windows, Git Bash is the closest match, though it has not been tested.
+
+There is no tutorial for 3D yet. The [3D guide](../../skills/daubwright/references/space.md) explains it, and `--kind space` gives you a small place to start from.

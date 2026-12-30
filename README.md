@@ -1,6 +1,6 @@
 <!-- showcase:banner -->
 <p align="center">
-  <img src="docs/media/banner.jpg" alt="A small girl in a yellow dress stands on a dark hill and blows a dandelion. Its seeds turn into stars and stream across the violet night sky as a glowing pink and cream Milky Way." width="100%">
+  <img src="docs/media/banner.jpg" alt="A wide painting of an orca leaping over a small red boat at sunset, where a woman sits calmly under a green umbrella with her dog." width="100%">
 </p>
 <!-- /showcase:banner -->
 
@@ -11,18 +11,17 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/image_generators-0-c9628a?style=flat-square" alt="No image generators">
-  <img src="https://img.shields.io/badge/TypeScript_%2B_GLSL-WebGL2-2e2a78?style=flat-square" alt="TypeScript, GLSL and WebGL2">
-  <img src="https://img.shields.io/badge/PNG_%C2%B7_GIF_%C2%B7_MP4-stills_to_films-6b4bab?style=flat-square" alt="PNG, GIF and MP4, from stills to films">
-  <img src="https://img.shields.io/badge/Node.js-22%2B-2e2a78?style=flat-square" alt="Node.js 22 or newer">
+  <img src="https://img.shields.io/badge/image_generators-0-d9482b?style=flat-square" alt="No image generators">
+  <img src="https://img.shields.io/badge/TypeScript_%2B_GLSL-WebGL2-14505c?style=flat-square" alt="TypeScript, GLSL and WebGL2">
+  <img src="https://img.shields.io/badge/PNG_%C2%B7_GIF_%C2%B7_MP4-stills_to_films-1f7a80?style=flat-square" alt="PNG, GIF and MP4, from stills to films">
+  <img src="https://img.shields.io/badge/Node.js-22%2B-14505c?style=flat-square" alt="Node.js 22 or newer">
   <img src="https://img.shields.io/badge/licence-Apache--2.0-c98f1e?style=flat-square" alt="Apache-2.0 licence">
 </p>
 
 <p align="center">
-  <a href="#install"><b>Install</b></a> &nbsp;·&nbsp;
+  <a href="#how-to-use-it"><b>How to use it</b></a> &nbsp;·&nbsp;
   <a href="#how-it-works"><b>How it works</b></a> &nbsp;·&nbsp;
   <a href="#built-with-capy"><b>How it was made</b></a> &nbsp;·&nbsp;
-  <a href="docs/built-with-capy.md"><b>Build your own</b></a> &nbsp;·&nbsp;
   <a href="#credits-and-licence"><b>Credits</b></a>
 </p>
 
@@ -44,30 +43,59 @@ piece and the program behind it, so you can change one leaf and keep everything 
 <!-- showcase:pieces -->
 <table align="center">
 <tr>
-<td align="center"><img src="docs/media/fireflies-walked-him-home.webp" alt="In a dark green forest at night, glowing fireflies form the shape of a large gentle bear with closed eyes, walking behind a small brown cub." width="290"><br><sub>The Fireflies Walked Him Home</sub></td>
-<td align="center"><img src="docs/media/close-enough-to-touch.webp" alt="A huge butter-yellow moon rests on a dark branch in a plum-coloured night. A small child in pale pyjamas reaches out and touches it, and rings of light spread from the hand." width="290"><br><sub>Close Enough to Touch</sub></td>
-<td align="center"><img src="docs/media/waterfalls-plait.webp" alt="Between coral cliffs, a waterfall is braided like hair and tied with a yellow ribbon above a turquoise pool. A small girl in a blue dress stands on a plank, plaiting it." width="290"><br><sub>The Waterfall's Plait</sub></td>
+<td align="center"><img src="gallery/pictures/umbrella-weather/umbrella-weather.webp" alt="An orca arcs across a burning red-orange sky over a small red boat where a woman sits under a green umbrella with her dog, in front of a huge pale sun." width="290"><br><sub>Umbrella Weather</sub></td>
+<td align="center"><img src="gallery/pictures/noon-in-the-river/noon-in-the-river.webp" alt="A dark water buffalo stands in a green river inside an arch on hot pink, a white egret on its back facing the other way." width="290"><br><sub>Noon in the River</sub></td>
+<td align="center"><img src="gallery/pictures/goose-on-duty/goose-on-duty.webp" alt="A white goose in a yellow hi-vis vest stands guard beside a traffic cone and a small puddle on an empty road in low morning light." width="290"><br><sub>Goose on Duty</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="docs/media/under-the-edge-of-the-sea.webp" alt="On a sunny beach a small girl in a coral swimsuit lifts the foamy edge of the turquoise sea like a blanket. Underneath, a little pale blue whale is asleep." width="290"><br><sub>Under the Edge of the Sea</sub></td>
-<td align="center"><img src="docs/media/the-mountain-was-cold.webp" alt="A big blue mountain with a snowy cap sleeps with a smile under a pink sky. A small child in a green coat and red hat tucks a long yellow striped scarf around it." width="290"><br><sub>The Mountain Was Cold</sub></td>
-<td align="center"><img src="docs/media/bringing-the-clouds-down.webp" alt="Below a tall blue mountain with snow, a small shepherd in an orange poncho and straw hat walks ahead of five sheep that are fluffy white clouds. A sixth is still floating down from the sky." width="290"><br><sub>Bringing the Clouds Down</sub></td>
+<td align="center"><img src="gallery/pictures/doing-its-best/doing-its-best.webp" alt="A polar bear sits on a small striped folding chair on a wide green lawn, eyes closed, enjoying the breeze from a tiny electric fan." width="290"><br><sub>Doing Its Best</sub></td>
+<td align="center"><img src="gallery/pictures/the-long-way-home/the-long-way-home.webp" alt="An ostrich in a long yellow scarf drives a turquoise open car through a red desert at sunset, with a large egg strapped into the back seat." width="290"><br><sub>The Long Way Home</sub></td>
+<td align="center"><img src="gallery/pictures/slow-light/slow-light.webp" alt="A giant snail wades through a stormy night sea carrying a red and white lighthouse on its shell, its beam sweeping over a tiny sailing boat." width="290"><br><sub>Slow Light</sub></td>
 </tr>
 </table>
 <!-- /showcase:pieces -->
 
-## Install
+<p align="center"><a href="gallery/README.md"><b>See the gallery</b></a></p>
 
-```bash
-npx skills add sn3hhaa/daubwright                               # asks which agent you use
-npx skills add sn3hhaa/daubwright -a claude-code --copy -y      # Claude Code, no questions
-```
+<a id="install"></a>
 
-Then tell your agent what you want to see. You need [Node.js](https://nodejs.org) 22 or newer and Chrome, Chromium or Edge.
-Saving MP4 files also needs [FFmpeg](https://ffmpeg.org). The painting engine comes with the Skill.
+## How to use it
 
-New to it? Start with the [tutorials](docs/tutorials/README.md), or paint without an agent using the
-[quick start](docs/quick-start.md).
+A Skill is a folder of instructions and tools that your AI agent reads. You add it once, then ask for pictures in plain words.
+
+1. **Check what you need.**
+   - Your AI agent (one that can run commands and look at pictures).
+   - [Node.js](https://nodejs.org) 22 or newer.
+   - Chrome, Edge or Chromium: the Skill paints inside it, out of sight. Most computers already have one.
+   - [FFmpeg](https://ffmpeg.org), only for MP4 videos.
+2. **Make a new folder** and open a terminal in it.
+3. **Add the Skill.** It asks which agent you use; pick yours.
+
+   ```bash
+   npx skills add sn3hhaa/daubwright
+   ```
+
+   If it asks to install a package called `skills`, say yes. That is the installer.
+
+   If your agent app takes Skills as a ZIP, download [daubwright.zip](https://github.com/sn3hhaa/daubwright/releases/latest/download/daubwright.zip) and add it there instead.
+4. **Start your agent in the same folder.**
+5. **Ask for what you want, in your own words.** For example:
+   - A picture: "Paint a fox asleep on a red armchair, late afternoon light."
+   - A poster: "Paint a poster of a lemon tree with the words SUMMER MARKET, SATURDAY 10 TO 4."
+   - A short clip: "Paint a four-second looping GIF of a paper lantern swinging in the rain."
+6. **Look at what it made and say what to change.** For example: "Make the fox bigger and the wall darker." Do this as often as you like.
+
+**If something goes wrong**
+
+- **The agent doesn't use the Skill:** close it and start it again in the same folder, or say "Use Daubwright" in your request.
+- **No browser found:** install Chrome, Chromium or Edge. If you have one already, tell your agent where it is.
+- **FFmpeg is missing:** install it, or ask for a GIF. Pictures and GIFs work without it.
+
+**Want more?**
+
+- [Tutorials](docs/tutorials/README.md): five small projects to follow step by step.
+- [Paint with code](docs/paint-with-code.md): a quick start for people who want to write the paint code themselves, without an agent.
+- [All documents](docs/README.md), in reading order.
 
 ## How it works
 
@@ -81,9 +109,9 @@ flowchart LR
   ASK --> AG --> EN --> LOOK --> OUT
   LOOK -->|repaint| AG
   OUT ~~~ END["&nbsp;<br/>&nbsp;<br/>&nbsp;"]
-  classDef make fill:#e8e3f6,stroke:#6b4bab,color:#231f4d
-  classDef look fill:#fae3ec,stroke:#c9628a,color:#231f4d
-  classDef out fill:#fdf0cf,stroke:#c98f1e,color:#231f4d
+  classDef make fill:#dcefee,stroke:#1f7a80,color:#12323a
+  classDef look fill:#fbe0d6,stroke:#d9482b,color:#12323a
+  classDef out fill:#fdf0cf,stroke:#c98f1e,color:#12323a
   class ASK,AG,EN make
   class LOOK look
   class OUT out
@@ -102,7 +130,7 @@ flowchart LR
 | Your own video and photos | [`repaint`](engine/src/repaint) paints your video again from its shapes, frame by frame. The [flipbook](skills/daubwright/assets/flipbook) and [photobooth](skills/daubwright/assets/photobooth) pages open with a double click, and your files stay on your computer. |
 | Checking and saving | [`look.mjs`](skills/daubwright/scripts/look.mjs) helps the agent judge a picture. [`capture.mjs`](skills/daubwright/scripts/capture.mjs) saves the files. |
 
-More detail is in the [architecture notes](docs/architecture.md).
+More detail is in [How the engine works](docs/how-the-engine-works.md).
 
 ## Tech stack
 
@@ -114,27 +142,32 @@ More detail is in the [architecture notes](docs/architecture.md).
 | Rendering | Headless Chrome, Chromium or Edge, driven by Node.js |
 | GIF and MP4 | gifenc (included), FFmpeg (yours) |
 | Tests | Node's test runner, Playwright |
-| Built with | Claude agents in [Capy](https://capy.ai) |
+| Built with | AI agents in [Capy](https://capy.ai) |
 
 The installed Skill has no packages to download and paints without a network. Only finger frames need a one-time download.
 
-## Where it falls short
+## Limits
 
-- Hands and small faces are simple.
-- An agent can still draw too neatly. Asking for "rougher, fewer outlines" helps.
-- Finger frames are tested on computer-made hands and a few stock clips of real ones, not yet on a clip filmed for it. They need good light and a one-time 17 MB hand-tracking download ([how](skills/daubwright/references/finger-frame.md)).
-- There is no sound, and it isn't made for photoreal, pixel-art or flat vector pictures.
-- So far it has been tested only on Linux, with Chrome and Claude agents.
+- **Small faces and hands are simple.**
+- **It can come out too neat.** Asking for "rougher, fewer outlines" helps.
+- **It takes time.** A picture takes several rounds of painting and fixing. A film takes much longer. Both use your agent's plan or credits.
+- **You won't get the same picture twice.** An agent paints the same request differently each time. Keep the program it gives you if you want to make that picture again.
+- **There is no sound.** Add it in a video editor.
+- **It isn't for photoreal, pixel-art or flat vector pictures.**
+- **Finger frames are tested on computer-made hands only**, not yet on a real person's. They need good light and a one-time 17 MB hand-tracking download ([how](skills/daubwright/references/finger-frame.md)).
+- **It is tested mainly on Linux.** On Windows there has been one small test, on one laptop: installing, starting a piece and saving a picture worked. It has not been tested on a Mac.
+
+The [test report](docs/test-report.md) has the details.
 
 ## Repository layout
 
 ```
 skills/daubwright/   the Skill, all that gets installed: guides, engine, tools, examples
-engine/              the engine's TypeScript source, demos and tests
-gallery/             the programs that painted the pictures on this page
-docs/                tutorials, the Capy guide, architecture, README media and project notes
+engine/              the engine's TypeScript source and its tests
+gallery/             pictures, posters, comics, films and clips, each with its program
+docs/                tutorials, guides, the test report and this page's banner
 tests/               checks for the Skill, its tools and this page
-tools/               fills in the pictures on this page
+tools/               the list of pictures on this page, and small scripts for maintainers
 ```
 
 To help, read [Contributing](CONTRIBUTING.md) and the [roadmap](ROADMAP.md).
@@ -144,8 +177,6 @@ To help, read [Contributing](CONTRIBUTING.md) and the [roadmap](ROADMAP.md).
 Daubwright was built in [Capy](https://capy.ai). One Captain, an agent that runs other agents, took the direction and split the
 work into parallel threads: the engine, the Skill, the tests and the art. Pictures came back, notes went in, and the threads
 repainted until they were right.
-
-**Want to make your own Skill this way?** Follow [How to build a creative Agent Skill with Capy](docs/built-with-capy.md).
 
 ## Credits and licence
 

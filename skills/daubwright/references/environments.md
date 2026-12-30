@@ -2,12 +2,36 @@
 
 ## Landscapes
 
-1. Horizon height first: low for sky and space, high for ground and path. Not in the middle.
-2. Air: three to six overlapping lobes in different sizes, one or two colours each, some `soft`, one or two hard. A brushed diagonal band (`dry: 0.4`) gives wind.
-3. Land in three planes. Each has its own colour pair, its own angle of brush, and its own edge: smooth hill, broken trees, sharp rock. A dark plane against a light one marks each step.
-4. Weather and hour change the palette, not only the sky.
-5. Give the ground a route for the eye, and let near marks grow larger.
-6. Something small that lives there: smoke, a gate, birds, a person. It sets the scale.
+A landscape has no hero to carry it. Light, distance and colour do that work, so decide these three before drawing anything.
+
+**1. One event of light.** Name it in a sentence: "the sun has reached only the top third", "a gap in the cloud lights one strip of sea". That place gets the lightest, warmest or cleanest paint and the strongest edge against a dark; everything else is quieter and a step closer together. The same light then falls on every plane from the same side: a lit face, a shaded face, a cast shadow. Light that falls evenly is the commonest reason a landscape looks dull.
+
+**2. Distance, in four to six planes.** Mix each plane toward the colour of the air, `mix(land, air, t)`: 0.75 far, 0.5, 0.25, 0 near. Start each plane from its own clean colour, and lift the chroma again after mixing, or the whole land turns grey. With distance, contrast falls, edges soften, marks shrink and detail stops. Planes overlap, differ in height and never run parallel. Let mist or a paler foot separate two of them. Something dark and near, cropped by the frame, makes all the rest far: a branch, a rock, a bank of grass. Give the eye one bent way in: a path, a stream, a shoreline, a row of footprints.
+
+**3. One family of colour.** Two thirds of the page are neighbours; the rest is one contrast, saved for the light. Put the sky's colour into the land's shaded sides and into every water and wet surface, and a little land colour into the low sky. Then nothing looks pasted together. Choose the hour freely: morning, noon, storm, snow and moonlight are as good as evening.
+
+Then: the horizon at a third or lower, or high; never the middle. One shape clearly the largest, taking about half the page. The sky is a picture too: `h.ground`, then two or three cloud masses of unequal size with a lit and a shaded side, or one long gradient of separate strokes. A landscape has no outlined hero, whatever the build table in SKILL.md says. The line colour appears as a few `h.loose` strokes along a ridge, a trunk or a bank, or as the very broken outline of one near thing. Something tiny gives the scale: a hut, a boat, two birds.
+
+```js
+const air = ["#f3dcc0", "#efc9a8", "#f7ead2"];
+h.ground(s, sky, air, { seed: "sky", angle: 0.1 });
+[[far, "#6f8fc4", 0.6], [middle, "#5f8a5a", 0.4], [close, "#6f8a35", 0.18], [bank, "#4d4a22", 0]].forEach(([shape, land, t], i) => {   // each plane has its own colour
+  const c = tint(mix(land, air[1], t), { c: 1.35 });                    // mixing dulls: give the colour back
+  h.ground(s, shape, [c, tint(c, { l: 0.04, h: 12 }), tint(c, { l: -0.04, h: -10 })], { seed: "plane" + i, angle: 0.1 + i * 0.2, busy: 0.1 + i * 0.18, chalk: 0.1 + i * 0.15 });
+});
+h.light(s, litPart, "#ffe2a0", { seed: "sun", within: middle });      // the one event of light, cut to the plane it falls on
+```
+
+| | build it from | what makes it beautiful | what spoils it |
+|---|---|---|---|
+| **mountain** | one great mass off centre with a broken ridge line running down from the summit; a lit side and a shaded side meet along it, each brushed down its own slope: paint the whole mountain in shade, then the lit side over it, so that no sky shows between them. Gullies are angular shadows that widen downhill and stop at different heights. Lower ranges in front and behind | light on one side only, down to a hard shadow edge; snow as patches that follow gullies, blue or lilac in shade; the foot lost in mist, so that it stands taller | a symmetrical triangle; a zigzag snow cap; three equal peaks |
+| **beach, sea** | a dead level horizon, as a plain `wash` strip with `wobble: 0, rough: 0.1`, because `h.ground` tears its edge; then unequal bands that bend and pinch out: deep water, a lighter shoal, foam, wet sand, dry sand. The shoreline sweeps in from a corner | wet sand carries the sky's colour; water is darkest at the horizon and clearest near the shore, light shines through a rising wave; foam is broken lace, thick near us, thin far off | straight parallel stripes; the same wave line repeated; blue sea with no sky in it |
+| **forest** | upright trunks in three depths: near ones wide, dark and cropped top and bottom, far ones thin and pale. Unequal gaps, some leaning. Leaves are a few big masses, never single leaves, with their edges broken by `h.rub` and a few `s.dabs`. Paint thin trunks as `s.wash(limb(...), { rough: 0.2, wobble: 3 })` | a pale opening deep inside, with light spilling from it on ground and trunk edges; shafts or pools of light across a dark floor; green mixed with ochre, blue and rust | a row of equal poles; one green; foliage as dots |
+| **night sky** | sky at least two thirds, and lighter than the land: several blues, plums, browns or greens, paler toward the horizon. Land a low dark shape with one small warm light | depth from a soft uneven band of light or a moon's halo, `h.rub` over `h.ground`; stars in clumps with empty places between, three sizes, a few with a colour; the glow comes back in water, snow or roofs | black; evenly scattered dots; a big yellow crescent with a face |
+
+Before finishing, look at it as a thumbnail and in grey (`look.mjs`). You should find the light in one second and count at least three distances. If not, darken what surrounds the light and push the far planes toward the air; adding detail will not help.
+
+More shapes:
 
 Terraces, ploughed land and streams follow contours: draw each level line with `curve`, close it down to the next one, and shrink the steps with distance. Paint in the order things hide each other: on a slope rising away from us, far steps first; on a slope falling away, lowest steps first. Edge each step with a dark bank and a light rim.
 

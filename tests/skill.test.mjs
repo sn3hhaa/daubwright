@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { readPng, writePng } from "../skills/daubwright/scripts/lib/png.mjs";
-import { bird, bounds, camera, curve, drift, face, inside, lettering, limb, panels, place, poly, quadruped, scatter } from "../skills/daubwright/assets/engine/index.js";
+import { bird, bounds, camera, curve, drift, face, inside, lettering, limb, panels, place, poly, quadruped, scatter, toLab } from "../skills/daubwright/assets/engine/index.js";
+import { ownLine } from "../skills/daubwright/assets/engine/hand.js";
 import { validate } from "./validate-skill.mjs";
 
 const SOURCE = path.join(path.dirname(fileURLToPath(import.meta.url)), "../skills/daubwright");
@@ -162,4 +163,37 @@ test("the hand paints uneven gouache, chalk with gaps and a line, the same way e
   const tones = new Set(); for (let y = 60; y < 340; y += 5) for (let x = 60; x < 250; x += 5) tones.add(at(x, y).map((v) => v >> 3).join()); assert.ok(tones.size > 60, "ground has " + tones.size + " tones");
   let bare = 0, solid = 0; for (let y = 50; y < 140; y++) for (let x = 340; x < 430; x++) { const v = at(x, y)[0]; bare += v > 225; solid += v < 110; } assert.ok(bare > 600 && solid > 600, "chalk: " + bare + " bare, " + solid + " solid");
   let red = 0; for (let y = 200; y < 360; y++) for (let x = 390; x < 570; x++) { const [r, g] = at(x, y); red += r > 120 && g < 70; } assert.ok(red > 300, "line: " + red);
+});
+
+test("light over blue stays warm, and a hand grows out of its arm in every pose", () => {
+  const dir = page("light", "const { mitten } = await import('./engine/hand.js');\nconst s = await F.createStage({ width: 600, height: 400, seed: 'l', paper: '#ffffff' }), h = hand(s);\ns.wash(F.rect(-20, -20, 640, 440), { color: '#4b5e94', family: 0 });\n['#ffe36e', '#f6cf6a', '#f2d024'].forEach((c, i) => h.light(s, F.rect(30 + i * 190, 30, 160, 150), c, { seed: 'l' + i }));\nfor (const pose of ['rest', 'hold', 'point', 'wave']) for (const flip of [false, true]) { const m = mitten([0, 0], [100, 0], { size: 60, pose, flip }), b = F.bounds(m.shape); if (b.x > 5 || b.w < 130 || b.w > 185 || !F.inside(m.shape, 100, 0)) throw new Error(pose + ' is not one arm and hand: ' + JSON.stringify(b)); }\nh.arm(s, [[60, 220], [120, 330], [240, 340]], { color: '#c98a5e', line: '#5a2a1a', sleeve: ['#c4543f'], pose: 'hold' });\nh.arm(s, [[360, 220], [400, 330], [500, 330]], { color: '#c98a5e', line: '#5a2a1a', pose: 'wave' });\ns.render();"), out = path.join(tmp, "light.png");
+  ok(node("capture.mjs", dir, "--out", out, "--twice")); const { rgb } = readPng(readFileSync(out));
+  let green = 0, all = 0; for (let i = 0; i < 3; i++) for (let y = 60; y < 150; y += 2) for (let x = 60 + i * 190; x < 160 + i * 190; x += 2) { const j = (y * 600 + x) * 3; all++; green += rgb[j + 1] > rgb[j] + 4; } assert.ok(green < all * 0.01, green + " green pixels of " + all);
+});
+
+test("a film shows its cuts a quarter second apart, and says where nothing moves", () => {
+  const out = path.join(tmp, "joins.png"), said = ok(node("capture.mjs", page("film joins", null, "film"), "--joins", out));
+  assert.doesNotMatch(said, /nothing moves/); const { width, height } = readPng(readFileSync(out)); assert.equal(width, 2700); assert.ok(height < 220, "one row for one cut: " + height);
+  const still = page("film still", "const s = await F.createStage({ width: 320, height: 180, seed: 'f', paper: '#ffffff' }), a = s.plane('a', { depth: 0 }), b = s.plane('b', { depth: 0 }); a.wash(F.rect(20, 20, 60, 60), { color: '#a03020' }); b.wash(F.rect(20, 20, 60, 60), { color: '#2040a0' });\nconst show = F.scenes(s, { a: { planes: [a] }, b: { planes: [b] } });\ns.loop(show.film([{ scene: 'a', seconds: 1 }, { scene: 'b', seconds: 1 }], { fps: 12 })).play();");
+  assert.match(ok(node("capture.mjs", still, "--joins", out)), /nothing moves from 0\.00 s to 1\.00 s[^]*nothing moves from 1\.00 s to 2\.00 s/);
+  assert.equal(node("capture.mjs", still, "--joins", out, "--joins-at", "40").status, 1); assert.equal(node("capture.mjs", page("no cuts", null, "loop"), "--joins", out).status, 1);
+});
+
+test("an outline is a darker shade of the thing's own colour, and lighter only when the thing is nearly black", () => {
+  const hue = (c) => { const [, a, b] = toLab(c); return Math.atan2(b, a) * 180 / Math.PI; }, turn = (a, b) => Math.abs(((hue(a) - hue(b) + 540) % 360) - 180);
+  for (const c of ["#8a5a3a", "#f3ead6", "#c4543f", "#8fb4d8", "#6f8a4a", "#dfe6ea", "#573426", "#f2cd74"]) { const line = ownLine([c]), [L] = toLab(line); assert.ok(L < 0.47 && L < toLab(c)[0] - 0.09, c + " " + line); assert.ok(turn(c, line) < 48, c + " turned to " + line); }
+  assert.ok(toLab(ownLine("#2b2530"))[0] > 0.45); assert.match(ownLine("#888888"), /^#[0-9a-f]{6}$/);
+});
+
+test("a Chromium kept by Playwright is found when none is on PATH", { skip: process.platform !== "linux" }, () => {
+  const root = path.join(tmp, "pw browsers"), find = () => spawnSync(process.execPath, ["--input-type=module", "-e", "import { findChrome } from " + JSON.stringify(new URL("../skills/daubwright/scripts/lib/browser.mjs", import.meta.url).href) + "; process.stdout.write(findChrome());"], { encoding: "utf8", env: { PATH: "/nowhere", HOME: tmp, PLAYWRIGHT_BROWSERS_PATH: root } }).stdout;
+  const put = (...p) => { const f = path.join(root, ...p); mkdirSync(path.dirname(f), { recursive: true }); writeFileSync(f, ""); return f; };
+  const shell = put("chromium_headless_shell-1300", "chrome-linux", "headless_shell"); assert.equal(find(), shell);
+  put("chromium-999", "chrome-linux", "chrome"); const newer = put("chromium-1200", "chrome-linux64", "chrome"); assert.equal(find(), newer);
+  const plain = put("chromium"); assert.equal(find(), plain);
+});
+
+test("the ZIP holds the skill folder and nothing else, within its limits", () => {
+  const out = path.join(tmp, "daubwright.zip"), r = spawnSync(process.execPath, [path.join(SOURCE, "../../tools/zip.mjs"), out], { encoding: "utf8" });
+  assert.match(ok(r), /daubwright\.zip/); const raw = readFileSync(out); assert.equal(raw.readUInt32LE(0), 0x04034b50); assert.ok(raw.includes("daubwright/SKILL.md"));
 });

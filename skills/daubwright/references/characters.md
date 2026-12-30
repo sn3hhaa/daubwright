@@ -7,10 +7,10 @@ People, portraits, groups, animals and creatures. In the house look they are **s
 ```js
 const f = figure({ x: 500, y: 760, height: 380, heads: 5.5, lean: 8, armR: [80, 120], legL: [-20, -34], legR: [16, 4] });
 const coat = blob([f.joints.shL, f.joints.shR, [560, 640], [430, 640]]);            // clothes are wider than the body
-h.subject(s, [union([f.legL, f.footL]), union([f.legR, f.footR])], { color: "#6b5a78", line, seed: "legs" });
-h.subject(s, union([coat, f.armL, f.armR]), { color: ["#e0a24c", "#c98436"], line, seed: "coat", shade: blob([[430, 560], [480, 560], [480, 650], [425, 650]]) });
-h.subject(s, union([f.neck, f.head.skull]), { color: skins[3].base, line, seed: "face" });
-s.dabs([f.head.eyes.left, f.head.eyes.right], { color: line, size: 7, seed: "eyes" });
+h.subject(s, [union([f.legL, f.footL]), union([f.legR, f.footR])], { color: "#6b5a78", seed: "legs" });
+h.subject(s, union([coat, f.armL, f.armR]), { color: ["#e0a24c", "#c98436"], seed: "coat", shade: blob([[430, 560], [480, 560], [480, 650], [425, 650]]) });
+h.subject(s, union([f.neck, f.head.skull]), { color: skins[3].base, plain: true, seed: "face" });
+s.dabs([f.head.eyes.left, f.head.eyes.right], { color: ownLine(skins[3].base), size: 7, seed: "eyes" });
 h.rub(s, ellipse(...f.head.cheeks.right, 9, 7), skins[3].flush, { seed: "cheek", width: 5, press: 0.8 });
 ```
 
@@ -44,7 +44,7 @@ const skull = blob([P(-0.4, -0.08), P(-0.3, -0.4), P(0.02, -0.5), P(0.29, -0.36)
 - Hair is one silhouette with volume beyond the skull by 8 to 20 %, then locks at its edge, then a few strokes. Draw the part behind the neck before the head, the fringe after it. Coils and tight curls: a scalloped edge and small looping strokes. Braids: a chain of overlapping `blob` links. Straight hair: long strokes with `angle` along the fall. Scarves, hijabs, turbans and hats wrap round the skull: folds follow the head.
 
 - To aim the eyes at a point on a tilted head, turn the direction back by the head's tilt before moving the iris. Kind eyes are round below, the inner corner slightly raised, the iris low; a flat upper lid makes a smirk.
-- For faces and hands use `h.subject` with `free: 0.4`, or `contour` with `wobble: 1, slip: 1, breaks: 0.02`.
+- For faces use `h.subject` with `free: 0.4, plain: true`, so that no dark patch reads as stubble, or `contour` with `wobble: 1, slip: 1, breaks: 0.02`.
 - Gaze: move the iris, not the head; both irises shift the same way and touch the lids. Two people talking look at each other's eyes.
 - Mouths: open and laughing is a dark shape first, upper teeth as one band, tongue low; cheeks rise and lids close from below. A full mouth is a bulge on one cheek with the lips shut or nearly; laughing with it full, keep the bulge and show food behind the upper teeth, coloured so that it cannot be taken for teeth.
 - Age: in children, features sit lower and the forehead is large. In old age, lids hang over the outer eye, lines run from nose to mouth corner and at the outer eye, ears and nose are longer, the neck shows cords. Three or four lines are enough; more look like scars.
@@ -93,11 +93,29 @@ Check on a real render that chin, neck and collar moved with it.
 
 - Weight: hips tilt up over the standing leg, shoulders tilt the other way.
 - Clothes are shapes of their own, wider than the body: `blob` a coat or skirt using the joints as guides. Hems curve round the body. A sleeve is a `limb` wider than the arm from shoulder to cuff; draw only the forearm that comes out of it, and give the cuff a small ellipse.
-- Hands: a mitten shape with a separate thumb, then one or two lines for fingers. When a hand holds something, draw the palm, the object, then the fingers over it. Hands are about as long as the face. An open hand is a palm `blob` plus five `limb` shapes fanned from the wrist, then `union` and one contour. A grip shows knuckles in an arc, fingers stacked, the thumb across them.
-- A line across the wrist turns a hand into a glove. Pass `without: ellipse(...)` at the wrist, or `union` hand and forearm. In a palm-up hand the thumb points away from the body and the fingers curl up behind what they hold. Shade fingers with a thin wash; hatching there looks like corn.
+- **Hands: `h.arm`.** It joins sleeve, forearm and a mitten hand, with one or two finger lines at most. See "Hands" below.
 - Seated towards us: the thighs shorten to one third or less, so draw each knee as a large round front with the shin hanging from it, and show the edge of the seat. Kneeling, crawling and crouching are not in `figure()`: place hip, knee, ankle and shoulder, elbow, wrist yourself and use `limb`.
 - Feet point where the weight goes and sit on the ground at different heights if the ground recedes. Add a contact shadow.
 - Bodies differ in age, size, build, ability. A wheelchair, cane or prosthesis is drawn with the same care as a face. Plan it first, since it sets the pose; paint it in overlap order (far wheel, person, near wheel). A wheelchair's big wheel reaches from the ground to about the seat or a little above, the hub sits under the shoulder, front casters are small, feet rest on plates.
+
+## Hands
+
+Viewers look at faces first and hands second, so a badly drawn hand spoils a good picture and a plain one never does. Use the ready hand; do not build one from separate fingers.
+
+```js
+const joints = [[620, 420], [560, 560], [440, 580]];                      // shoulder, elbow, wrist; or [f.joints.shR, f.joints.elR, f.joints.wrR]
+const { grip } = mitten(joints[1], joints[2], { size: 70, pose: "hold" });  // import { hand, mitten, ownLine } from "./engine/hand.js"
+h.thing(s, limb([[grip[0] - 70, grip[1] + 50], [grip[0] + 30, grip[1] - 20]], [8, 16]), "#a8402f", { seed: "tool" });   // the held thing first
+h.arm(s, joints, { color: skins[2].base, sleeve: ["#d8c9a4", "#efe4c8"], size: 70, pose: "hold", seed: "right arm" });
+```
+
+- `pose`: `rest` (on a table, a lap, a shoulder), `hold` (closed round a handle, a string, another hand), `point`, `wave`. `flip: true` puts the thumb on the other side: up when the hand is on a table, towards the body when it hangs. `turn` bends the wrist, up to about 0.5.
+- `size` is the hand's length: three quarters of the face, chin to brow. Too small looks weaker than too large.
+- **First ask whether the hand is needed.** If the picture is not about it, hide it: behind the thing it holds, in a pocket, under a sleeve, behind the body, outside the frame. One hand that acts and one that is hidden is better than two on show.
+- **A sleeve or bare shoulder that must run into the body:** `union` the shirt with a `limb` for the sleeve as one subject, and paint only the forearm and hand with `h.subject(s, mitten(elbow, wrist, { size, pose }).shape, { plain: true, ... })` before it. Give a sleeve lying over the body a step of lightness from it, or it vanishes.
+- Small figures (face under 40 px): let the arm `limb` end round and add nothing.
+- Holding something large, such as a box or a baby: paint the thing over the palm and show only the mitten's end round its edge, `without` the thing's shape.
+- Look at each hand with `--crop`. If it does not read, simplify it or hide it; never add fingers.
 
 ## The same person at different ages
 

@@ -23,7 +23,8 @@ const HELP = `flipbook: repaint a video as a hand-painted flipbook, or whole as 
   --start <s>       where the section begins. Default 0
   --seconds <s>     how long it is, up to 30 for a book, 60 for --film. Default: all of it, to that limit
   --pages <n>       14 to 118, without the cover and last page. Default fills whole sheets: up to 62
-  --title <text>    on the cover. Default: the file's name
+  --title <text>    on the cover. None unless given
+  --ending <text>   on the last page. None unless given: the video then ends on the last picture
   --colours <c>     own (default), a palette such as lamplight-room, or a list: "#0d4b8c,#fcd4b5,..."
   --detail <0-1>    loose to fine brushwork. Default 0.6
   --keep <x,y,size,at,for>  a spot to keep clear, such as a hand or an animal's face, from a second of the film on: shares
@@ -41,7 +42,7 @@ The page behind it, assets/flipbook/flipbook.html, does the same by hand: open i
 A film the browser cannot read is converted first if FFmpeg is installed. Sound is left out.`;
 
 const text = { type: "string" }, many = { type: "string", multiple: true };
-await run(HELP, { out: many, pair: text, film: text, drawings: { ...text, default: "12" }, page: many, start: { ...text, default: "0" }, seconds: text, pages: text, colours: { ...text, default: "own" }, detail: { ...text, default: "0.6" }, keep: many, size: text, paper: { ...text, default: "a4" }, speed: { ...text, default: "1" }, title: text, aim: many, best: text, bind: text, "one-sheet": text, "no-light": { type: "boolean" }, timeout: { ...text, default: "3600" } }, async (o, files) => {
+await run(HELP, { out: many, pair: text, ending: text, film: text, drawings: { ...text, default: "12" }, page: many, start: { ...text, default: "0" }, seconds: text, pages: text, colours: { ...text, default: "own" }, detail: { ...text, default: "0.6" }, keep: many, size: text, paper: { ...text, default: "a4" }, speed: { ...text, default: "1" }, title: text, aim: many, best: text, bind: text, "one-sheet": text, "no-light": { type: "boolean" }, timeout: { ...text, default: "3600" } }, async (o, files) => {
   const outs = (o.out ?? []).map((f) => { const kind = KINDS[path.extname(f).toLowerCase()]; if (!kind) throw usage("--out must end in .mp4, .gif or .pdf, got " + f); return { file: path.resolve(f), kind }; });
   if (o.pair) { if (path.extname(o.pair).toLowerCase() !== ".mp4") throw usage("--pair must end in .mp4"); outs.push({ file: path.resolve(o.pair), kind: "pair" }); }
   if (o["one-sheet"]) { if (path.extname(o["one-sheet"]).toLowerCase() !== ".pdf") throw usage("--one-sheet must end in .pdf"); outs.push({ file: path.resolve(o["one-sheet"]), kind: "sheet" }); }
@@ -70,7 +71,7 @@ await run(HELP, { out: many, pair: text, film: text, drawings: { ...text, defaul
       ({ clip, said } = await open(copy)); if (!clip) throw new Error(said); start = 0; for (const k of [...keep, ...aims]) k.at -= from; console.log("converted with FFmpeg first, because the browser cannot read this film");
     }
     if (start >= clip.seconds) throw usage("--start " + from + " is past the end: the film lasts " + clip.seconds.toFixed(1) + " s");
-    const seconds = Math.min(asked ?? 30, 30, clip.seconds - start), pages = wanted ?? await browser.evaluate("flipbook.fitPages(" + seconds + ")"), title = o.title ?? path.basename(film, path.extname(film)).replace(/[-_]+/g, " ").slice(0, 40);
+    const seconds = Math.min(asked ?? 30, 30, clip.seconds - start), pages = wanted ?? await browser.evaluate("flipbook.fitPages(" + seconds + ")"), title = o.title ?? "", ending = o.ending;
     if (asked && seconds < asked - 0.05) console.log("only " + seconds.toFixed(1) + " s are left after --start; using those");
     for (const s of shots) if (s.i < 0 || s.i >= pages + 2) throw usage("--page " + (s.i + 1) + " is outside the book's " + (pages + 2) + " leaves");
     const write = async (file, make) => {
@@ -85,7 +86,7 @@ await run(HELP, { out: many, pair: text, film: text, drawings: { ...text, defaul
       const spent = (Date.now() - began) / 1000; console.log("painted " + n + " paintings in " + spent.toFixed(1) + " s, " + (spent / n).toFixed(2) + " s each, on " + await browser.evaluate("flipbook.painter"));
     }
     if (!booked) return;
-    const began = Date.now(); await browser.evaluate("flipbook.paint(" + JSON.stringify({ from: start, seconds, pages, colours, detail, keep, size, aims, best, light, title, bound: o.bind }) + ")"); const spent = (Date.now() - began) / 1000;
+    const began = Date.now(); await browser.evaluate("flipbook.paint(" + JSON.stringify({ from: start, seconds, pages, colours, detail, keep, size, aims, best, light, title, ending, bound: o.bind }) + ")"); const spent = (Date.now() - began) / 1000;
     console.log("painted " + pages + " pages in " + spent.toFixed(1) + " s, " + (spent / pages).toFixed(2) + " s each, on " + await browser.evaluate("flipbook.painter"));
     for (const { i, file } of shots) await write(file, "await flipbook.leaf(" + i + ").convertToBlob()");
     for (const { file, kind } of outs) await write(file, "await (async () => { const r = await flipbook.save(" + JSON.stringify(kind) + ", " + JSON.stringify({ paper: o.paper, speed }) + "); window.__note = r.note; return r.file; })()").then(async () => { const note = await browser.evaluate("window.__note"); if (note) console.log(note); });
