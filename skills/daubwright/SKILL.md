@@ -64,8 +64,9 @@ If you cannot view images, say so; numbers do not replace looking.
 | is a **comic, book, balloon** | `panels`, `paintPanel`, `say`, `stage.pages` |
 | is **played with**: a game, a scene that answers | `stage.world`: [references/interactive.md](references/interactive.md) |
 | is a **place to walk through** | `--kind space`: [references/space.md](references/space.md) |
+| is **drawn on, added to or put around** a photo that stays real | the photo on a back plane with `Layer.paste`, strokes with `to` on a plane above: [references/workflows.md](references/workflows.md) |
 | is **their photo**, one or many | [references/photobooth.md](references/photobooth.md): `photobooth.mjs` paints it as it is; or draw it anew: [references/workflows.md](references/workflows.md) |
-| is **one photo that should move**, painted, calm or like an old film | `photo-clip.mjs`, painted, or with the face, the person or the whole photo kept real (`--keep`): [references/photo-clip.md](references/photo-clip.md) |
+| is **one photo that turns into a painting**, becomes a memory video, moves, or is wanted in chalk, pencil, watercolour, oil or the house look | `photo-clip.mjs`. The photo is painted, whatever is made from it, unless they say to keep it real. `--reveal` begins with the real photo and paints over it, `--look` is the material, `--still` one picture, `--keep` what stays real: [references/photo-clip.md](references/photo-clip.md) |
 | is **their video or GIF** | `flipbook.mjs`, as a flipbook or, with `--film`, painted whole: [references/flipbook.md](references/flipbook.md); fingers framing a view: [references/finger-frame.md](references/finger-frame.md) |
 | ends as **PNG, JPG, WebP, GIF, MP4, PDF** | `capture.mjs`, at any size |
 

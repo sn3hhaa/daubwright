@@ -104,7 +104,9 @@ h.subject(s, near, { color });
 
 ## Pages and words
 
-Large words on a poster, a cover or a title are `h.letters`. Small words are `lettering`, thin pen capitals: `panels`, `balloon`, `lettering`, `say` are in [stories.md](stories.md). `text`, `button`: see [interactive.md](interactive.md).
+Large words on a poster, a cover or a title are `h.letters`. Small words are `lettering`, thin pen capitals. Both draw every letter as a capital: words that must keep their small letters go in `text(stage, words, { plane, at, font })`, which keeps them as written.
+
+For comics, `panels`, `balloon`, `lettering`, `say` are in [stories.md](stories.md). `text`, `button`: see [interactive.md](interactive.md).
 
 ## Stage
 

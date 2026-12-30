@@ -143,7 +143,7 @@ flowchart LR
 | Paper and grain | [`tiles.ts`](engine/src/tiles.ts) builds the paper tooth, edge grit and brush bristles from fixed seeds, so the same program paints the same picture again on your computer. |
 | Movement | [`motion`](engine/src/motion) has the rigs, walks, cameras and cuts, and [`film`](engine/src/film) makes a whole film from a cast of drawings and a story. It moves finished paintings, so the paint doesn't flicker. |
 | 3D | [`space`](engine/src/space) builds places you can walk into, made of paint. |
-| Your own video and photos | [`repaint`](engine/src/repaint) paints your video again from its shapes, frame by frame. [`photo-clip.mjs`](skills/daubwright/scripts/photo-clip.mjs) turns one photo into a painted clip that gently moves. The [flipbook](skills/daubwright/assets/flipbook) and [photobooth](skills/daubwright/assets/photobooth) pages open with a double click, and your files stay on your computer. |
+| Your own video and photos | [`repaint`](engine/src/repaint) paints your video again from its shapes, frame by frame. [`photo-clip.mjs`](skills/daubwright/scripts/photo-clip.mjs) paints one photo in the house look, chalk, pencil, watercolour or oil: as a picture, a clip that gently moves, or a film in which the real photo turns into its painting. The [flipbook](skills/daubwright/assets/flipbook) and [photobooth](skills/daubwright/assets/photobooth) pages open with a double click, and your files stay on your computer. |
 | Checking and saving | [`look.mjs`](skills/daubwright/scripts/look.mjs) helps the agent judge a picture. [`capture.mjs`](skills/daubwright/scripts/capture.mjs) saves the files. |
 
 More detail is in [How the engine works](docs/how-the-engine-works.md).
@@ -164,9 +164,9 @@ The installed Skill has no packages to download and paints without a network. On
 
 ## Limits
 
-- **Photos of people can come out blotchy.** The ready-made photo tool paints in thick oil only, and faces suffer most. Other looks, such as chalk or pencil, take the agent more work.
+- **A painted photo is simpler than the photo.** People can be recognised by hair, glasses, beard, pose and colours, not by every feature, and an eye behind glasses or a small, dark or half-hidden face can come out wrong. Ask for a realistic painting, or to keep the real photo, if that matters more.
 - **Small faces and hands are simple.**
-- **Lettering is best in capitals.** The painted alphabets have no small letters.
+- **Lettering is best in capitals.** The painted alphabets have no small letters; for words that need them, ask for a font.
 - **It can come out too neat.** Asking for "rougher, fewer outlines" helps.
 - **It takes time.** A picture takes several rounds of painting and fixing. A film takes much longer. Both use your agent's plan or credits. Exporting a 5-second 1280x720 video at 24 fps took about a minute on one Windows PC, not counting the agent's painting and fixing rounds.
 - **You won't get the same picture twice.** An agent paints the same request differently each time. Keep the program it gives you if you want to make that picture again.

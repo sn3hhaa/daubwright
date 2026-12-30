@@ -23,7 +23,7 @@ Choose your agent when asked, then start it in this folder. The [README](../../R
 - With a photo, say what must stay the same, such as the face, the pose or the clothes.
 - For a video, ask for a still first. When you like it, ask for it to move.
 
-The README lists the [limits](../../README.md#limits). Two to know before you start: the ready-made photo tool paints in thick oil only and faces can come out blotchy, and lettering is best in capitals.
+The README lists the [limits](../../README.md#limits). One to know before you start: lettering is best in capitals. For words that must keep their small letters, ask for a font.
 
 ## Ask
 
