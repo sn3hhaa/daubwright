@@ -10,8 +10,6 @@ node "$S/scripts/serve.mjs" piece                                         # try 
 
 `piece` is the folder, or a path to its HTML page.
 
-Drafts go to `piece/out/`. The finished file goes where the person is working, with a plain name, and you tell them its full path: PNG for a picture, MP4 for anything that moves. A page is a result only when they asked for a page, a game or a place to explore.
-
 | want | do |
 |---|---|
 | larger picture | `capture.mjs piece --scale 2 --out big.png` for stills, or `createStage({ scale: 2 })` for loops, films and worlds. Design coordinates stay; output is multiplied |
@@ -28,7 +26,7 @@ Drafts go to `piece/out/`. The finished file goes where the person is working, w
 | social sizes | 1080 x 1350, 1080 x 1080, 1080 x 1920, 1200 x 630. Paint for the shape |
 | web page | the bundled HTML, or the piece's folder on any static host. Modules do not load from `file://`; the bundle does |
 | page with images | `bundle.mjs` inlines scripts only; put images in a module as data URLs first |
-| editable delivery, besides the finished file | the piece's folder: `main.js`, `engine/`, `BRIEF.md` |
+| editable delivery | the piece's folder: `main.js`, `engine/`, `BRIEF.md` |
 
 For a tablet or phone, a link is safer than an attached HTML file: file previews often do not run scripts. The bundle needs a browser with import maps (2023 or later).
 

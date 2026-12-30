@@ -87,12 +87,13 @@ test("a mask keeps paint out of the hole, and one seed gives one painting", asyn
   expect(r.left).toBe(0); expect(r.right).toBeGreaterThan(0.9); expect(r.red, "no red bleeds in").toBe(0); expect(r.off).toBe(0);
 });
 
-test("a title is drawn by hand, on two lines if long, and any script is accepted", async ({ page }) => {
+test("a title is drawn by hand only when there is one, on two lines if long, and any script is accepted", async ({ page }) => {
   test.setTimeout(240_000); const { errors } = await open(page); await drop(page, film("title.webm", "320x240", 1, VP9)); await expect(page.locator("#plan")).toBeVisible();
   const ink = await page.evaluate(async () => {
     const f = (window as any).flipbook, out: number[] = [];
     for (const title of ["", "Got you", "The long way home through the rain", "मेरी बिल्ली"]) { await f.paint({ from: 0, seconds: 1, pages: 6, size: 480, title }); const c = f.leaf(0) as OffscreenCanvas, w = c.width, h = c.height, d = c.getContext("2d")!.getImageData(0, Math.round(h * 0.68), w, Math.round(h * 0.16)).data; let blue = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 2]! - d[i]! > 60) blue++; out.push(blue / (d.length / 4)); }
     return out;
   });
+  expect(ink.shift(), "no title was asked for").toBeLessThan(0.002);
   for (const share of ink) { expect(share).toBeGreaterThan(0.01); expect(share).toBeLessThan(0.3); } expect(errors).toEqual([]);
 });

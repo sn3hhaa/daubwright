@@ -165,7 +165,7 @@ engine/              the engine's TypeScript source and its tests
 gallery/             pictures, posters, comics, films and clips, each with its program
 docs/                tutorials, guides, the test report and this page's banner
 tests/               checks for the Skill, its tools and this page
-tools/               the list of pictures on this page, and the script that fills them in
+tools/               the list of pictures on this page, and small scripts for maintainers
 ```
 
 To help, read [Contributing](CONTRIBUTING.md) and the [roadmap](ROADMAP.md).
