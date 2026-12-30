@@ -11,11 +11,20 @@ npx skills add sn3hhaa/daubwright
 
 Choose your agent when asked, then start it in this folder. The [README](../../README.md#how-to-use-it) has the same steps in more detail. The agent must be able to run commands, and Chrome, Chromium or Edge must be on the machine. It should also be able to view images: looking at its own picture is most of the method.
 
+## Before you ask
+
+- Start a new chat after adding the Skill. An old one may not see it.
+- If your agent doesn't mention Daubwright, start your request with "Use Daubwright to".
+- With a photo, say what must stay the same, such as the face, the pose or the clothes.
+- For a video, ask for a still first. When you like it, ask for it to move.
+
+The README lists the [limits](../../README.md#limits). Two to know before you start: the ready-made photo tool paints in thick oil only and faces can come out blotchy, and lettering is best in capitals.
+
 ## Ask
 
 > I need a birthday card picture for my dad. He loves old cars.
 
-No style words are needed; the painted look is the default. If you care about something, say it: who is doing what, where and when, the size, the file, a colour. The rest is left open.
+No style words are needed; the painted look is the default. If you want another style, name it. If you care about something, say it: who is doing what, where and when, the size, the file, a colour, any words to show. The rest is left open.
 
 ## What happened
 
