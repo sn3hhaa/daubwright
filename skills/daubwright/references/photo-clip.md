@@ -20,7 +20,7 @@ node "$S/scripts/photo-clip.mjs" photo.jpg --camera still --life 0.6 --loop --se
 | `--loop` | ends where it began |
 | `--face x,y,size` | a face it missed: its middle and height, as shares of the photo |
 
-**Choose `--keep` from their words.** "Keep the face the same", "a real moment", "don't change the picture": `--keep photo`, or `person` when they also want paint. "Paint this", "as a painting": none. A small or half-hidden face that loses its likeness in paint: `person`, or `face` with a higher `--detail`. When something is not right, change these options; there is no need for a script of your own.
+**Choose `--keep` from their words.** "Keep the face the same", "a real moment", "don't change the picture": `--keep photo`, or `person` when they also want paint. "Paint this", "as a painting": none. A small or half-hidden face that loses its likeness in paint: `person`, or `face` with a higher `--detail`. When something is not right, change these options. The film look, the grain, the blink and the shake are all in here: do not grade the clip again or add them with a script of your own.
 
 Open the sheet beside the photo before saving the clip: is it plainly the same person, and is nothing torn at the edge of the figure? Read every `look:` line.
 
