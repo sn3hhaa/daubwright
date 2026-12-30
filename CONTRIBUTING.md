@@ -37,7 +37,7 @@ Open an issue with the command, the full message, your system, and the versions 
 
 ## Pictures
 
-Add pieces to the [gallery](gallery/README.md) only if you made them and agree to CC BY 4.0. Put each one in its own folder under `pictures`, `posters` or `comics`, with its program and the request behind it. Leave out photos of private people, and anything traced from work you do not own.
+Add pieces to the [gallery](gallery/README.md) only if you made them and agree to CC BY 4.0. Put each one in its own folder in the section it belongs to, with its program and the request behind it. Keep videos out of the repository: add a moving WebP preview of about 1.5 MB or less, and a maintainer will put the video in the [gallery-videos release](https://github.com/sn3hhaa/daubwright/releases/tag/gallery-videos). Leave out photos of private people, and anything traced from work you do not own.
 
 To change the pictures in the README, follow [these steps](tools/README.md).
 
