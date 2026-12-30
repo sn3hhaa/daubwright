@@ -1,8 +1,14 @@
 # Changelog
 
-Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html). There are no tagged releases yet; the `main` branch is what gets installed.
+Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The first tagged release is 0.2.1. `npx skills add` installs what is on the `main` branch.
 
-## 0.2.1
+## Unreleased
+
+### Added
+
+- Films, clips and a photo strip in the gallery, and the exact prompt behind every piece.
+
+## [0.2.1](https://github.com/sn3hhaa/daubwright/releases/tag/v0.2.1), 2026-12-30
 
 ### Added
 

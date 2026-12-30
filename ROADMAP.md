@@ -11,7 +11,6 @@ Working: stills, comics and books, loops, films, browser scenes and games, real 
 - the finger frame tested on real hands
 - a gallery of larger pieces with source: a comic strip, a short film, a 3D place, a complete small game, a storybook
 - a clean-install test on macOS, a full test on Windows, and tests in more agents
-- a first tagged release
 - a tutorial for 3D, and video versions of the others
 
 ## Not planned for version 1
