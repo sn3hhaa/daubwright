@@ -159,7 +159,7 @@ The installed Skill has no packages to download and paints without a network. On
 
 ## Limits
 
-- **Photos of people can come out blotchy.** The ready-made photo tool paints in thick oil only, and faces suffer most. Other looks, such as chalk or pencil, take the agent more work.
+- **Small features in a photo soften in paint.** Faces stay recognisable in every look, but an eye behind glasses or a small, dark or half-hidden face loses detail. Ask to keep the real faces if that matters more than paint.
 - **Small faces and hands are simple.**
 - **Lettering is best in capitals.** The painted alphabets have no small letters.
 - **It can come out too neat.** Asking for "rougher, fewer outlines" helps.
