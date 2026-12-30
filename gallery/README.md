@@ -2,7 +2,7 @@
 
 Made with Daubwright, by asking an agent in plain words.
 
-<p align="center"><a href="#pictures"><b>Pictures</b></a> &nbsp;·&nbsp; <a href="#posters"><b>Posters</b></a> &nbsp;·&nbsp; <a href="#comics"><b>Comics</b></a> &nbsp;·&nbsp; <a href="#films"><b>Films</b></a> &nbsp;·&nbsp; <a href="#clips"><b>Clips</b></a> &nbsp;·&nbsp; <a href="#photo-strips"><b>Photo strips</b></a> &nbsp;·&nbsp; <a href="#paint-one-yourself"><b>Paint one yourself</b></a></p>
+<p align="center"><a href="#pictures"><b>Pictures</b></a> &nbsp;·&nbsp; <a href="#posters"><b>Posters</b></a> &nbsp;·&nbsp; <a href="#comics"><b>Comics</b></a> &nbsp;·&nbsp; <a href="#films"><b>Films</b></a> &nbsp;·&nbsp; <a href="#clips"><b>Clips</b></a> &nbsp;·&nbsp; <a href="#flipbooks"><b>Flipbooks</b></a> &nbsp;·&nbsp; <a href="#photo-strips"><b>Photo strips</b></a> &nbsp;·&nbsp; <a href="#paint-one-yourself"><b>Paint one yourself</b></a></p>
 
 ## Pictures
 
@@ -71,6 +71,14 @@ Made with Daubwright, by asking an agent in plain words.
 </tr>
 </table>
 
+## Flipbooks
+
+<table align="center">
+<tr>
+<td align="center" valign="top"><img src="flipbooks/kitten/kitten.gif" alt="A short clip of a kitten rolling on a carpet, above a painted flipbook of the same moment. The pages turn as the kitten rolls over, gets up and rushes at the camera, and the book stops on its painted face, very close." width="430"><br><b>Kitten</b><details><summary>Prompt &nbsp;·&nbsp; <a href="../skills/daubwright/references/flipbook.md">How flipbooks work</a> &nbsp;·&nbsp; <a href="https://github.com/sn3hhaa/daubwright/raw/main/gallery/flipbooks/kitten/kitten.mp4">Download the video</a></summary><br>A painted flipbook of this kitten clip, face close-up readable, no blue lines round the kitten.</details><sub>Clip: <a href="https://commons.wikimedia.org/wiki/File:Cat_Jumpscare.webm">“Cat Jumpscare”</a> by Panini!, CC0</sub></td>
+</tr>
+</table>
+
 ## Photo strips
 
 <table align="center">
@@ -96,10 +104,10 @@ For a film, a clip or a photo strip, copy the whole folder and the rest of the e
 ```sh
 node skills/daubwright/scripts/new-study.mjs ../my-film
 cp skills/daubwright/assets/engine/*.js ../my-film/engine/
-cp -r gallery/films/the-calm-ride/. ../my-film/
+cp -r gallery/clips/the-waterfalls-plait/. ../my-film/
 node skills/daubwright/scripts/capture.mjs ../my-film --out ../my-film/film.mp4 --timeout 900
 ```
 
-Capytanic has [its own steps](films/capytanic/README.md). The Last Bath of the Day is a page to click: open it with `node skills/daubwright/scripts/serve.mjs ../my-film`.
+The Calm Ride is much longer: painting it and saving only eight of its 612 frames took 22 minutes on a small computer without a graphics card. Capytanic has [its own steps](films/capytanic/README.md). The Last Bath of the Day is a page to click: open it with `node skills/daubwright/scripts/serve.mjs ../my-film`.
 
 Small details can differ from the pictures here, which were made with engine 0.2.0. Licence for the pictures: [CC BY 4.0](LICENSE).

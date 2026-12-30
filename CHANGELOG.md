@@ -6,7 +6,7 @@ Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic V
 
 ### Added
 
-- Films, clips and a photo strip in the gallery, and the exact prompt behind every piece.
+- Films, clips, a flipbook and a photo strip in the gallery, and the exact prompt behind every piece.
 
 ## [0.2.1](https://github.com/sn3hhaa/daubwright/releases/tag/v0.2.1), 2026-12-30
 
