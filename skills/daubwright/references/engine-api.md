@@ -10,7 +10,7 @@ Signatures are in [../assets/engine/engine-api.d.ts](../assets/engine/engine-api
 | `hand.js` | works; made of the engine's own marks |
 | `space.js`: walkable 3D places with painted ground, cards, mist, figures, weather, lamps, isometric rooms, camera, film | works; see [space.md](space.md) |
 | the motion calls listed under "More motion calls" below | work |
-| a painted flipbook from the person's video; finger-frame video | **not implemented**; guidance only, in [stories.md](stories.md) |
+| a painted flipbook from the person's video; a finger-frame video | `flipbook.mjs`: [flipbook.md](flipbook.md); [finger-frame.md](finger-frame.md) |
 | sound, multiplayer, level editor, imported 3D models | outside this version |
 
 ## Behaviour

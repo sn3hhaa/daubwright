@@ -119,7 +119,7 @@ Also:
 
 ## Flipbook drawn from scratch
 
-Use `stage.pages` for turning pages, or `stage.loop` at 8 to 12 drawings a second for the flipping itself. Each page changes by one small step; 24 to 60 pages. Keep the action near the outer edge, where the thumb shows it, and the spine side quiet. The last page should send the reader back to the first. A page turned by dragging and print sheets with cut marks are not here yet.
+Use `stage.pages` for turning pages, or `stage.loop` at 8 to 12 drawings a second for the flipping itself. Each page changes by one small step; 24 to 60 pages. Keep the action near the outer edge, where the thumb shows it, and the spine side quiet. The last page should send the reader back to the first. A book turned by dragging, and print sheets with cut marks, are in `assets/engine/flipbook.js`: see the end of [flipbook.md](flipbook.md).
 
 ## Flipbook from the person's own video
 
