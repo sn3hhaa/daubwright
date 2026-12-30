@@ -19,7 +19,7 @@ Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic V
 - Films, clips, a flipbook and a photo strip in the gallery, and the prompt behind every piece.
 - More pictures, clips and a film in the gallery, and a section for soft pictures. The first eight pictures now show the request as it was recorded.
 - Moving previews in the gallery are small WebP files, and the videos are in the [gallery-videos release](https://github.com/sn3hhaa/daubwright/releases/tag/gallery-videos), so the repository stays light.
-- Six films, three worlds to walk in or click and a finger frame film in the gallery. The worlds are single HTML files in the same release.
+- Six films, videos of three painted worlds and a finger frame film in the gallery.
 
 ### Changed
 
