@@ -128,6 +128,15 @@ export function cutHands(picture: Picture, hands: readonly Hand[], opening: Open
   return m;
 }
 
+/**
+ * The same from the drawn finger shapes alone. When the hands are painted, the paint decides where they are, not the picture:
+ * a face or a bare arm seen through the frame has the colour of a hand and would close it.
+ */
+export function shapeHands(hands: readonly Hand[], opening: Opening, width: number, height: number): Matte {
+  const r = regionOf(opening, width, height), hand = boneField(hands, r); for (let i = 0; i < hand.length; i++) hand[i] = clamp01((1.25 - hand[i]!) * 5);
+  const m = { region: r, hand, inside: fillLoop(opening.loop, r), clear: 0 }; onlyLargest(m); m.clear = roomiest(m) / opening.size; return m;
+}
+
 /** How far the most open point is from anything shut, px. Area would call a squeezed frame open for the corner left by a thumb. */
 function roomiest({ region: { w, h }, hand, inside }: Matte): number {
   const d = new Float32Array(w * h); let most = 0;
